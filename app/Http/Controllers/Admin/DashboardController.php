@@ -20,6 +20,20 @@ class DashboardController extends Controller
             ->groupBy('day')
             ->pluck('total', 'day');
 
+        $registrationsPerDay = User::query()
+            ->where('created_at', '>=', $since)
+            ->selectRaw('date(created_at) as day')
+            ->selectRaw('sum(case when email_verified_at is not null then 1 else 0 end) as verified')
+            ->selectRaw('sum(case when email_verified_at is null then 1 else 0 end) as non_verified')
+            ->groupBy('day')
+            ->get()
+            ->keyBy('day');
+        $linkCreationsPerDay = Hyperlink::query()
+            ->where('created_at', '>=', $since)
+            ->selectRaw('date(created_at) as day, count(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'users' => User::count(),
@@ -33,7 +47,21 @@ class DashboardController extends Controller
 
                 return ['date' => $date, 'total' => (int) ($redirectsPerDay[$date] ?? 0)];
             })->values(),
-            'recentUsers' => User::latest()->limit(5)->get(['id', 'name', 'email', 'created_at']),
+            'registrationsDaily' => collect(range(0, 29))->map(function ($day) use ($since, $registrationsPerDay) {
+                $date = $since->copy()->addDays($day)->toDateString();
+                $counts = $registrationsPerDay->get($date);
+
+                return [
+                    'date' => $date,
+                    'verified' => (int) ($counts?->verified ?? 0),
+                    'nonVerified' => (int) ($counts?->non_verified ?? 0),
+                ];
+            })->values(),
+            'linkCreationsDaily' => collect(range(0, 29))->map(function ($day) use ($since, $linkCreationsPerDay) {
+                $date = $since->copy()->addDays($day)->toDateString();
+
+                return ['date' => $date, 'total' => (int) ($linkCreationsPerDay[$date] ?? 0)];
+            })->values(),
         ]);
     }
 }
