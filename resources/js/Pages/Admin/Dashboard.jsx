@@ -1,5 +1,4 @@
 import AdminLayout from "@/Layouts/AdminLayout"
-import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 
 const fmt = (v) => Number(v).toLocaleString()
@@ -82,7 +81,120 @@ function RedirectTrend({ daily }) {
     )
 }
 
-export default function Dashboard({ auth, stats, redirectsDaily, recentUsers }) {
+function RegistrationTrend({ daily }) {
+    const maxTotal = Math.max(
+        ...daily.map((day) => Math.max(day.verified, day.nonVerified)),
+        1
+    )
+    const verifiedPoints = daily.map((day, index) => {
+        const x = 56 + (index * 924) / (daily.length - 1)
+        const y = 166 - (day.verified / maxTotal) * 148
+
+        return { ...day, x, y }
+    })
+    const nonVerifiedPoints = daily.map((day, index) => {
+        const x = 56 + (index * 924) / (daily.length - 1)
+        const y = 166 - (day.nonVerified / maxTotal) * 148
+
+        return { ...day, x, y }
+    })
+    const dateLabel = (date) =>
+        new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+
+    return (
+        <section className="mt-12 border border-line bg-white/40 p-5 sm:p-6">
+            <div className="flex items-baseline justify-between gap-4">
+                <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                        User registrations · last 30 days
+                    </p>
+                    <p className="mt-2 flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                        <span className="inline-flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-ink" />
+                            Verified
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-muted" />
+                            Non-verified
+                        </span>
+                    </p>
+                </div>
+                <p className="font-mono text-xs tabular-nums text-muted">
+                    {fmt(daily.reduce((sum, day) => sum + day.verified + day.nonVerified, 0))} total
+                </p>
+            </div>
+            <div className="mt-5 overflow-x-auto">
+                <svg
+                    viewBox="0 0 1000 220"
+                    role="img"
+                    aria-label="Daily verified and non-verified user registrations over the last 30 days"
+                    className="min-w-[640px] w-full"
+                >
+                    {[0, 0.5, 1].map((fraction) => {
+                        const y = 166 - fraction * 148
+                        const value = Math.round(maxTotal * fraction)
+
+                        return (
+                            <g key={fraction}>
+                                <line x1="56" x2="980" y1={y} y2={y} stroke="#e5e2dc" strokeWidth="1" />
+                                <text
+                                    x="44"
+                                    y={y + 4}
+                                    textAnchor="end"
+                                    className="fill-muted font-mono text-[10px]"
+                                >
+                                    {value}
+                                </text>
+                            </g>
+                        )
+                    })}
+                    <polyline
+                        points={verifiedPoints.map(({ x, y }) => `${x},${y}`).join(" ")}
+                        fill="none"
+                        stroke="#111111"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                    />
+                    <polyline
+                        points={nonVerifiedPoints.map(({ x, y }) => `${x},${y}`).join(" ")}
+                        fill="none"
+                        stroke="#8a8379"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        strokeDasharray="8 6"
+                    />
+                    {verifiedPoints.map((day) => (
+                        <circle key={`verified-${day.date}`} cx={day.x} cy={day.y} r="4" fill="#111111">
+                            <title>{`${dateLabel(day.date)}: ${fmt(day.verified)} verified registrations`}</title>
+                        </circle>
+                    ))}
+                    {nonVerifiedPoints.map((day) => (
+                        <circle key={`non-verified-${day.date}`} cx={day.x} cy={day.y} r="4" fill="#8a8379">
+                            <title>{`${dateLabel(day.date)}: ${fmt(day.nonVerified)} non-verified registrations`}</title>
+                        </circle>
+                    ))}
+                    {verifiedPoints
+                        .filter((_, index) => index % 7 === 0 || index === verifiedPoints.length - 1)
+                        .map((day) => (
+                            <text
+                                key={day.date}
+                                x={day.x}
+                                y="198"
+                                textAnchor={day === verifiedPoints[verifiedPoints.length - 1] ? "end" : "middle"}
+                                className="fill-muted font-mono text-[10px]"
+                            >
+                                {dateLabel(day.date)}
+                            </text>
+                        ))}
+                </svg>
+            </div>
+        </section>
+    )
+}
+
+export default function Dashboard({ auth, stats, redirectsDaily, registrationsDaily }) {
     const cards = [
         { label: "Users", value: stats.users },
         { label: "Verified users", value: stats.verifiedUsers },
@@ -125,36 +237,7 @@ export default function Dashboard({ auth, stats, redirectsDaily, recentUsers }) 
                 </div>
 
                 <RedirectTrend daily={redirectsDaily} />
-
-                <div className="mt-12">
-                    <div className="flex items-center justify-between">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                            Recent sign-ups
-                        </p>
-                        <Link
-                            href={route("admin.users")}
-                            className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink hover:text-accent-dark"
-                        >
-                            All users ↗
-                        </Link>
-                    </div>
-                    <div className="mt-4 border-t border-line">
-                        {recentUsers.map((u) => (
-                            <div
-                                key={u.id}
-                                className="flex items-center justify-between gap-4 border-b border-line py-3"
-                            >
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm text-ink">{u.name}</p>
-                                    <p className="truncate text-sm text-muted">{u.email}</p>
-                                </div>
-                                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                    {new Date(u.created_at).toLocaleDateString()}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <RegistrationTrend daily={registrationsDaily} />
             </div>
         </AdminLayout>
     )
