@@ -28,6 +28,11 @@ class DashboardController extends Controller
             ->groupBy('day')
             ->get()
             ->keyBy('day');
+        $linkCreationsPerDay = Hyperlink::query()
+            ->where('created_at', '>=', $since)
+            ->selectRaw('date(created_at) as day, count(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
@@ -51,6 +56,11 @@ class DashboardController extends Controller
                     'verified' => (int) ($counts?->verified ?? 0),
                     'nonVerified' => (int) ($counts?->non_verified ?? 0),
                 ];
+            })->values(),
+            'linkCreationsDaily' => collect(range(0, 29))->map(function ($day) use ($since, $linkCreationsPerDay) {
+                $date = $since->copy()->addDays($day)->toDateString();
+
+                return ['date' => $date, 'total' => (int) ($linkCreationsPerDay[$date] ?? 0)];
             })->values(),
         ]);
     }
