@@ -68,12 +68,12 @@ export default function Links({ auth, links, search }) {
                             {links.data.map((link) => (
                                 <tr key={link.id} className="border-b border-line last:border-b-0">
                                     <td className="px-4 py-3 font-mono text-xs text-muted">{link.shot_slug}</td>
-                                    <td className="px-4 py-3 text-muted">
+                                    <td className="max-w-[28rem] px-4 py-3 align-top text-muted">
                                         <a
                                             href={link.url}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="text-ink underline-offset-2 hover:underline"
+                                            className="break-all text-ink underline-offset-2 hover:underline"
                                         >
                                             {link.url}
                                         </a>
