@@ -3,7 +3,21 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'url-shortener-api'));
+        ->where('posts.0.slug', 'track-short-links-click-analytics-utm'));
+});
+
+test('short link tracking article renders its metadata, comparison, and internal links', function () {
+    $this->get('/blog/track-short-links-click-analytics-utm')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'How to Track Short Links with a URL Shortener with Tracking')
+        ->where('post.description', 'Learn how to track short links with click analytics and UTM parameters. Follow a practical guide to measuring campaigns and organizing links.')
+        ->where('post.tags', ['short-link-tracking', 'url-shortener-analytics', 'utm-parameters', 'campaign-tracking'])
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'utm_source=newsletter'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/what-is-a-url-shortener"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/your-qr-code-is-forever-your-url-isnt"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/url-shortener-api"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/best-url-shorteners-2026"')));
 });
 
 test('URL shortener API article renders its metadata and service links', function () {
@@ -42,5 +56,6 @@ test('sitemap includes blog pages', function () {
     $this->get('/sitemap.xml')
         ->assertSee('<loc>https://301p.ing/blog</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/what-is-a-url-shortener</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/track-short-links-click-analytics-utm</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/url-shortener-api</loc>', false);
 });
