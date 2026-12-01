@@ -9,6 +9,7 @@ import ArrowIcon from "@/Components/Home/ArrowIcon"
 import Modal from "@/Components/Modal"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { useToast } from "@/Components/ToastProvider"
+import CodeBlock from "@/Components/CodeBlock"
 
 const requestExample = `{
   "url": "https://example.com/very/long/url"
@@ -30,7 +31,8 @@ const responseExamples = [
         example: `{
   "status": true,
   "message": "Shortened Url created successfully",
-  "short_url": "https://301p.ing/HDq"
+  "short_url": "https://301p.ing/HDq",
+  "qr_code": "https://301p.ing/storage/qrcodes/HDq.png"
 }`
     },
     {
@@ -55,23 +57,6 @@ const responseExamples = [
 }`
     }
 ]
-
-function CodeBlock({ children, label }) {
-    return (
-        <div className="overflow-hidden bg-ink text-paper">
-            {label && (
-                <div className="border-b border-paper/15 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/55">
-                    {label}
-                </div>
-            )}
-            <pre className="overflow-x-auto p-5 sm:p-6 ">
-                <code className="!p-0 font-mono text-xs leading-6  sm:text-sm text-white">
-                    <pre>{children}</pre>
-                </code>
-            </pre>
-        </div>
-    )
-}
 
 function SectionLabel({ children }) {
     return <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{children}</p>
@@ -174,7 +159,7 @@ export default function ApiDocumentation() {
                             <Reveal delay={80} className="lg:col-span-5 lg:border-l lg:border-line lg:pl-6">
                                 <p className="max-w-md text-lg text-muted">
                                     Use the 301 ping API to turn a destination URL into a shareable short link.
-                                    Send one authenticated JSON request and get a link back.
+                                    Send one authenticated JSON request and get a short link plus its QR code.
                                 </p>
                                 <a
                                     href="#shorten-url"

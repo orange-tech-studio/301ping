@@ -3,6 +3,7 @@
 use App\Models\Hyperlink;
 use App\Models\User;
 use App\Support\Plans;
+use chillerlan\QRCode\QRCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -69,6 +70,9 @@ test('it stores the generated qr code png on the public disk with valid image co
 
     $content = Storage::disk('public')->get($filePath);
     expect(substr($content, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
+
+    $qrCodeResult = (new QRCode)->readFromBlob($content);
+    expect((string) $qrCodeResult)->toBe(url('/' . $hyperlink->shot_slug));
 });
 
 test('it returns an existing shortened URL if the same URL is provided', function () {

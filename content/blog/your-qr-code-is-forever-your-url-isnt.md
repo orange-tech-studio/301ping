@@ -1,5 +1,5 @@
 ---
-title: 'URL Shortener for QR Codes: Keep Printed Links Flexible'
+title: "URL Shortener for QR Codes: Keep Printed Links Flexible"
 description: Learn why a URL shortener for QR codes makes printed links easier to update, organize, and measure, plus how to test a QR code before printing.
 date: 2026-11-02
 updated: 2026-11-19

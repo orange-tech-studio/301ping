@@ -17,9 +17,7 @@
     "paths": {
         "/api/shorten": {
             "post": {
-                "tags": [
-                    "Hyperlinks"
-                ],
+                "tags": ["Hyperlinks"],
                 "summary": "Shorten a URL",
                 "description": "Creates a new shortened URL or returns the existing shortened URL for the provided URL.",
                 "operationId": "shortenUrl",
@@ -118,9 +116,7 @@
             "StoreHyperlinkRequest": {
                 "title": "Store Hyperlink Request",
                 "description": "Request payload to shorten a URL",
-                "required": [
-                    "url"
-                ],
+                "required": ["url"],
                 "properties": {
                     "url": {
                         "description": "The original destination URL to shorten",

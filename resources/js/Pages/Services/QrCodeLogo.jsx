@@ -121,8 +121,8 @@ export default function QrCodeLogo() {
                                 URL shortener with <span className="text-accent">QR codes.</span>
                             </h1>
                             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                                Turn a saved 301 Ping short link into a QR code for print or digital sharing.
-                                On paid plans, add your own logo at the center.
+                                Turn a saved 301 Ping short link into a QR code for print or digital sharing. On
+                                paid plans, add your own logo at the center.
                             </p>
                             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                                 <Link

@@ -1,5 +1,5 @@
 ---
-title: 'Best URL Shortener in 2026: Bitly, 301 Ping & TinyURL'
+title: "Best URL Shortener in 2026: Bitly, 301 Ping & TinyURL"
 description: Compare the best URL shorteners in 2026, including Bitly, 301 Ping, and TinyURL. See their features, analytics, QR codes, trade-offs, and best use cases.
 date: 2026-11-09
 updated: 2026-11-19

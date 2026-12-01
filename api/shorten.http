@@ -1,0 +1,43 @@
+### Variables
+@host = https://301ping-fxzfy4.runkiri.cloud/
+@token = 642ec842de0fe779f8f057f8bec34ccde95bd174fbdd7d153a18fda56923068c
+
+### Shorten a URL
+# Creates a new shortened URL or returns the existing shortened URL for the provided URL.
+POST {{host}}/api/shorten
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "url": "https://example.com/very/long/url"
+}
+
+### Shorten a URL - Unauthorized (Missing or Invalid Token)
+POST {{host}}/api/shorten
+Authorization: Bearer invalid_token
+Content-Type: application/json
+Accept: application/json
+
+{
+  "url": "https://example.com/very/long/url"
+}
+
+### Shorten a URL - Validation Error (Missing URL)
+POST {{host}}/api/shorten
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+}
+
+### Shorten a URL - Validation Error (Invalid URL Format)
+POST {{host}}/api/shorten
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "url": "not-a-valid-url"
+}
