@@ -44,10 +44,10 @@ export default function Hero({ activeLinkCount }) {
                             id="hero-heading"
                             className="font-editorial text-[clamp(1.5rem,10vw,3.25rem)] leading-[0.92] tracking-[-0.04em] text-ink sm:text-[clamp(3.25rem,6vw,6.5rem)] lg:text-[min(11cqw,5.25rem)]"
                         >
-                            <span className="whitespace-nowrap">Free URL shortener.</span>
+                            <span className="whitespace-nowrap">Free URL shortener, Yes</span>
                             <br />
-                            <span className="relative inline-block text-accent-dark">
-                                Better links.
+                            <span className="relative inline-block whitespace-nowrap text-accent-dark">
+                                Just URL shortener, No.
                                 <span
                                     className="absolute -bottom-2 left-0 h-1 w-2/3 -rotate-1 bg-accent sm:h-1.5"
                                     aria-hidden="true"
@@ -60,7 +60,7 @@ export default function Hero({ activeLinkCount }) {
                         </p>
                     </div>
 
-                    <div className="relative hidden lg:col-span-4 lg:flex lg:flex-col lg:pt-12">
+                    <div className="relative hidden lg:col-span-4 lg:flex lg:flex-col lg:pt-12 lg:scale-[0.8] lg:origin-top-right">
                         <div
                             className="absolute right-8 top-8 h-44 w-44 rounded-full bg-accent"
                             aria-hidden="true"
@@ -109,7 +109,7 @@ export default function Hero({ activeLinkCount }) {
                                 <span>Not just a shortener</span>
                                 <span>01 → ∞</span>
                             </div>
-                            <p className="mt-4 font-mono text-sm font-bold uppercase tracking-[0.1em] text-ink">
+                            <p className="mt-4 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink">
                                 301p.ing/something ↗
                             </p>
                             <p className="mt-3 font-editorial text-[clamp(1.25rem,7vw,1.875rem)] leading-none text-ink">
