@@ -7,7 +7,7 @@ import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
  * (POST service.shorten -> { short_url, qr_code }), redesigned as a single
  * typographic instrument instead of a rounded "SaaS card".
  */
-export default function UrlShortener({ onSuccess } = {}) {
+export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [url, setUrl] = useState("")
     const [error, setError] = useState(null)
     const [shortUrl, setShortUrl] = useState(null)
@@ -99,7 +99,9 @@ export default function UrlShortener({ onSuccess } = {}) {
                 </label>
 
                 <div className="border-t-2 border-ink" />
-                <div className="flex items-end gap-4 py-4 border-b border-line focus-within:border-b-2 focus-within:border-accent focus-within:pb-[15px] transition-[padding,border] duration-200">
+                <div
+                    className={`flex gap-4 py-4 border-b border-line focus-within:border-b-2 focus-within:border-accent focus-within:pb-[15px] transition-[padding,border] duration-200 ${home ? "flex-col items-stretch sm:flex-row sm:items-end" : "items-end"}`}
+                >
                     <input
                         type="text"
                         name="url"
@@ -117,7 +119,7 @@ export default function UrlShortener({ onSuccess } = {}) {
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1"
+                        className={`group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1 ${home ? "self-end" : ""}`}
                     >
                         {submitting ? "Generating" : "Generate"}
                         <ArrowIcon />
