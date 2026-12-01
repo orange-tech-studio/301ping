@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Health;
+use App\Enums\Source;
 use App\Models\Hyperlink;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,6 +24,7 @@ class HyperlinkFactory extends Factory
             'shot_slug' => $this->faker->unique()->lexify('????'),
             'visits' => 0,
             'health' => Health::Healthy,
+            'source' => Source::Web,
             'last_visit' => now(),
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Health;
+use App\Enums\Source;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_slug_edited
  * @property bool $is_destination_edited
  * @property Health|string $health
+ * @property Source|string $source
  * @property string $last_visit
  * @property string $user_id
  * @property string $logo_id
@@ -44,14 +46,20 @@ class Hyperlink extends Model
         'is_slug_edited',
         'is_destination_edited',
         'health',
+        'source',
         'last_visit',
         'logo_id',
+    ];
+
+    protected $attributes = [
+        'source' => Source::Web,
     ];
 
     protected $casts = [
         'is_slug_edited' => 'boolean',
         'is_destination_edited' => 'boolean',
         'health' => Health::class,
+        'source' => Source::class,
     ];
 
     protected $keyType = 'string';
