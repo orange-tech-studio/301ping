@@ -1,9 +1,9 @@
 openapi: 3.0.0
 info:
-    title: "MS0 API"
+    title: "301 ping API"
     description: "API documentation for URL shortening service"
     contact:
-        email: support@ms0.io
+        email: hello@301p.ing
     version: 1.0.0
 servers:
     - url: /
@@ -24,13 +24,13 @@ paths:
                         schema:
                             $ref: "#/components/schemas/StoreHyperlinkRequest"
             responses:
-                200:
+                "200":
                     description: "URL shortened successfully or existing short URL returned"
                     content:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/HyperlinkResource"
-                401:
+                "401":
                     description: "Unauthorized - invalid or missing access token"
                     content:
                         application/json:
@@ -40,7 +40,16 @@ paths:
                                         type: string
                                         example: Unauthorized
                                 type: object
-                422:
+                "429":
+                    description: "Daily limit reached (Free: 40, Redirect: 100, Redirect Plus: 300 new links per day)"
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    message:
+                                        type: string
+                                type: object
+                "422":
                     description: "Validation error - invalid URL or unsafe URL"
                     content:
                         application/json:
@@ -91,6 +100,11 @@ components:
                     type: string
                     format: uri
                     example: "http://localhost/abc1234"
+                qr_code:
+                    description: "Direct link to the PNG QR code image of the shortened URL in public storage"
+                    type: string
+                    format: uri
+                    example: "http://localhost/storage/qrcodes/abc1234.png"
             type: object
     securitySchemes:
         bearerAuth:

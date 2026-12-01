@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\BuildDestinationUrl;
+use App\Actions\GenerateQrCode;
 use App\Enums\Plan;
 use App\Http\Requests\StoreHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkDestinationRequest;
-use App\Http\Requests\UpdateHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkSlugRequest;
 use App\Jobs\CheckHyperlinkHealthJob;
 use App\Jobs\RecordAnalyticsJob;
@@ -212,7 +212,7 @@ class HyperlinkController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreHyperlinkRequest $request): JsonResponse
+    public function store(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode): JsonResponse
     {
         $hyperlinkExists = Hyperlink::query()->where('url', $request->string('url'));
 
@@ -229,6 +229,7 @@ class HyperlinkController extends Controller
                 'status' => true,
                 'message' => 'Shortened Url Already Exists',
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
+                'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
             ]);
         }
 
@@ -254,15 +255,8 @@ class HyperlinkController extends Controller
             'status' => true,
             'message' => 'Shortened Url created successfully',
             'short_url' => url('/' . $shotSlug),
+            'qr_code' => $generateQrCode->handle($shotSlug),
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -285,22 +279,6 @@ class HyperlinkController extends Controller
         }
 
         abort(404);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Hyperlink $hyperlink)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateHyperlinkRequest $request, Hyperlink $hyperlink)
-    {
-        //
     }
 
     /**

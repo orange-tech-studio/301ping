@@ -9,6 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "chillerlan/php-qrcode": "^6.0",
         "darkaonline/l5-swagger": "^11.2",
         "inertiajs/inertia-laravel": "^3.5",
         "laravel/cashier-paddle": "^2.8",

@@ -1,22 +1,26 @@
 import { useState } from "react"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
+import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
 
 /**
  * The core product interaction. Same request/response contract as before
- * (POST service.shorten -> { short_url }), redesigned as a single
+ * (POST service.shorten -> { short_url, qr_code }), redesigned as a single
  * typographic instrument instead of a rounded "SaaS card".
  */
 export default function UrlShortener({ onSuccess } = {}) {
     const [url, setUrl] = useState("")
     const [error, setError] = useState(null)
     const [shortUrl, setShortUrl] = useState(null)
+    const [qrCode, setQrCode] = useState(null)
     const [copied, setCopied] = useState(false)
+    const [downloading, setDownloading] = useState(false)
     const [submitting, setSubmitting] = useState(false)
 
     const handleSubmit = (e) => {
         e.preventDefault()
         setError(null)
         setShortUrl(null)
+        setQrCode(null)
 
         if (!url) {
             setError("A URL is required.")
@@ -31,6 +35,7 @@ export default function UrlShortener({ onSuccess } = {}) {
                 .post(route("service.shorten"), { url: parsed.href })
                 .then((response) => {
                     setShortUrl(response.data.short_url)
+                    setQrCode(response.data.qr_code)
                     if (onSuccess) {
                         onSuccess(response.data)
                     }
@@ -50,6 +55,37 @@ export default function UrlShortener({ onSuccess } = {}) {
         navigator.clipboard.writeText(shortUrl)
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
+    }
+
+    const handleDownloadQr = async () => {
+        if (!qrCode && !shortUrl) return
+        setDownloading(true)
+        try {
+            if (qrCode) {
+                const res = await fetch(qrCode)
+                const blob = await res.blob()
+                const blobUrl = window.URL.createObjectURL(blob)
+                const link = document.createElement("a")
+                link.href = blobUrl
+                const slug = shortUrl ? shortUrl.split("/").pop() : "qrcode"
+                link.download = `${slug}-qrcode.png`
+                document.body.appendChild(link)
+                link.click()
+                document.body.removeChild(link)
+                window.URL.revokeObjectURL(blobUrl)
+            } else if (shortUrl) {
+                const slug = shortUrl.split("/").pop()
+                await downloadQrCodeWithLogo(shortUrl, `${slug}-qrcode.png`)
+            }
+        } catch (err) {
+            console.error("Failed to download QR code", err)
+            if (shortUrl) {
+                const slug = shortUrl.split("/").pop()
+                await downloadQrCodeWithLogo(shortUrl, `${slug}-qrcode.png`)
+            }
+        } finally {
+            setDownloading(false)
+        }
     }
 
     return (
@@ -83,7 +119,7 @@ export default function UrlShortener({ onSuccess } = {}) {
                         disabled={submitting}
                         className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1"
                     >
-                        {submitting ? "Shortening" : "Shorten"}
+                        {submitting ? "Generating" : "Generate"}
                         <ArrowIcon />
                     </button>
                 </div>
@@ -121,14 +157,25 @@ export default function UrlShortener({ onSuccess } = {}) {
                             >
                                 {shortUrl}
                             </a>
-                            <button
-                                type="button"
-                                onClick={handleCopy}
-                                className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark transition-colors"
-                            >
-                                {copied ? "Copied" : "Copy"}
-                                <ArrowIcon />
-                            </button>
+                            <div className="flex flex-wrap items-center gap-6">
+                                <button
+                                    type="button"
+                                    onClick={handleCopy}
+                                    className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark transition-colors"
+                                >
+                                    {copied ? "Copied" : "Copy"}
+                                    <ArrowIcon />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleDownloadQr}
+                                    disabled={downloading}
+                                    className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 transition-colors"
+                                >
+                                    {downloading ? "Downloading..." : "Download QR Code"}
+                                    <ArrowIcon />
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

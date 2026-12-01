@@ -29,10 +29,10 @@ Most importantly, **a click is not necessarily a unique person or a conversion**
 
 Short-link analytics and UTM parameters answer related but different questions.
 
-| Method | What it measures or identifies | Where data appears | When to use it |
-|---|---|---|---|
-| Short-link analytics | Requests or clicks on a particular short link; some services provide additional context | The link-shortening service's dashboard | To see whether a specific shared link is being used |
-| UTM parameters | Campaign labels attached to visits arriving at a destination | A website analytics platform that collects and reports them | To compare campaign traffic and, where configured, subsequent on-site actions |
+| Method               | What it measures or identifies                                                          | Where data appears                                          | When to use it                                                                |
+| -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Short-link analytics | Requests or clicks on a particular short link; some services provide additional context | The link-shortening service's dashboard                     | To see whether a specific shared link is being used                           |
+| UTM parameters       | Campaign labels attached to visits arriving at a destination                            | A website analytics platform that collects and reports them | To compare campaign traffic and, where configured, subsequent on-site actions |
 
 For example, short-link analytics can show activity on the link in a newsletter. UTM parameters can help your website analytics platform classify the resulting traffic as coming from that newsletter and associate it with a campaign.
 

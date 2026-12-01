@@ -30,6 +30,13 @@ use OpenApi\Attributes as OA;
             format: 'uri',
             example: 'http://localhost/abc1234'
         ),
+        new OA\Property(
+            property: 'qr_code',
+            description: 'Direct link to the PNG QR code image of the shortened URL in public storage',
+            type: 'string',
+            format: 'uri',
+            example: 'http://localhost/storage/qrcodes/abc1234.png'
+        ),
     ]
 )]
 class HyperlinkResource extends JsonResource
@@ -52,6 +59,7 @@ class HyperlinkResource extends JsonResource
             'status' => true,
             'message' => $this->resource['message'],
             'short_url' => $this->resource['short_url'],
+            'qr_code' => $this->resource['qr_code'],
         ];
     }
 }

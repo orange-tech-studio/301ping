@@ -46,15 +46,17 @@ function TrendPanel({ eyebrow, title, totalLabel, legend, children }) {
 }
 
 function TrendChart({ daily, ariaLabel, series }) {
-    const maxValue = Math.max(
-        ...daily.flatMap((day) => series.map((item) => Number(day[item.field] ?? 0))),
-        1
-    )
+    const maxValue = Math.max(...daily.flatMap((day) => series.map((item) => Number(day[item.field] ?? 0))), 1)
     const xAxisPoints = buildSeriesPoints(daily, series[0].field, maxValue)
     const xLabels = daily.filter((_, index) => index % 7 === 0 || index === daily.length - 1)
 
     return (
-        <svg viewBox={`0 0 ${CHART_BOX.width} ${CHART_BOX.height}`} role="img" aria-label={ariaLabel} className="min-w-[640px] w-full">
+        <svg
+            viewBox={`0 0 ${CHART_BOX.width} ${CHART_BOX.height}`}
+            role="img"
+            aria-label={ariaLabel}
+            className="min-w-[640px] w-full"
+        >
             {[0, 0.5, 1].map((fraction) => {
                 const { width, left, right, top, bottom, height } = CHART_BOX
                 const chartHeight = height - top - bottom
@@ -63,8 +65,20 @@ function TrendChart({ daily, ariaLabel, series }) {
 
                 return (
                     <g key={fraction} className="text-line">
-                        <line x1={left} x2={width - right} y1={y} y2={y} stroke="currentColor" strokeWidth="1" />
-                        <text x={left - 12} y={y + 4} textAnchor="end" className="fill-muted font-mono text-[10px]">
+                        <line
+                            x1={left}
+                            x2={width - right}
+                            y1={y}
+                            y2={y}
+                            stroke="currentColor"
+                            strokeWidth="1"
+                        />
+                        <text
+                            x={left - 12}
+                            y={y + 4}
+                            textAnchor="end"
+                            className="fill-muted font-mono text-[10px]"
+                        >
                             {value}
                         </text>
                     </g>
@@ -86,7 +100,13 @@ function TrendChart({ daily, ariaLabel, series }) {
                             strokeDasharray={item.strokeDasharray}
                         />
                         {points.map((day) => (
-                            <circle key={`${item.field}-${day.date}`} cx={day.x} cy={day.y} r="3.5" className={item.dotClass}>
+                            <circle
+                                key={`${item.field}-${day.date}`}
+                                cx={day.x}
+                                cy={day.y}
+                                r="3.5"
+                                className={item.dotClass}
+                            >
                                 <title>{`${dateLabel(day.date)}: ${fmt(day[item.field])} ${item.titleSuffix}`}</title>
                             </circle>
                         ))}
@@ -128,7 +148,9 @@ export default function Dashboard({ auth, stats, redirectsDaily, registrationsDa
             user={auth.user}
             header={
                 <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Administration</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                        Administration
+                    </p>
                     <h2 className="mt-1 font-editorial text-3xl text-ink">Dashboard</h2>
                 </div>
             }
@@ -143,22 +165,30 @@ export default function Dashboard({ auth, stats, redirectsDaily, registrationsDa
                 <section className="border border-line bg-white/45 p-6 md:p-8">
                     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
                         <div>
-                            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Operational pulse</p>
-                            <h3 className="mt-3 font-editorial text-4xl leading-tight text-ink">Activity, growth, and link performance in one place</h3>
+                            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                                Operational pulse
+                            </p>
+                            <h3 className="mt-3 font-editorial text-4xl leading-tight text-ink">
+                                Activity, growth, and link performance in one place
+                            </h3>
                             <p className="mt-4 max-w-2xl font-grotesk text-sm text-muted">
-                                A single, consistent view of platform health over the last 30 days. Trendlines below track
-                                redirects, link creation velocity, and registration quality signals.
+                                A single, consistent view of platform health over the last 30 days. Trendlines
+                                below track redirects, link creation velocity, and registration quality signals.
                             </p>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                             <article className="border border-line bg-paper/70 p-4">
-                                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Redirects · 30 days</p>
+                                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                    Redirects · 30 days
+                                </p>
                                 <p className="mt-2 font-mono text-3xl tabular-nums text-ink">
                                     {fmt(redirectsDaily.reduce((sum, day) => sum + day.total, 0))}
                                 </p>
                             </article>
                             <article className="border border-line bg-paper/70 p-4">
-                                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Links created · 30 days</p>
+                                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                    Links created · 30 days
+                                </p>
                                 <p className="mt-2 font-mono text-3xl tabular-nums text-ink">
                                     {fmt(linkCreationsDaily.reduce((sum, day) => sum + day.total, 0))}
                                 </p>
@@ -169,8 +199,13 @@ export default function Dashboard({ auth, stats, redirectsDaily, registrationsDa
 
                 <section className="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-5">
                     {cards.map((card) => (
-                        <article key={card.label} className="border-b border-r border-line bg-white/45 p-4 sm:p-5">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:text-[10px]">{card.label}</p>
+                        <article
+                            key={card.label}
+                            className="border-b border-r border-line bg-white/45 p-4 sm:p-5"
+                        >
+                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:text-[10px]">
+                                {card.label}
+                            </p>
                             <p className="mt-3 font-mono text-3xl tabular-nums text-ink">{fmt(card.value)}</p>
                         </article>
                     ))}

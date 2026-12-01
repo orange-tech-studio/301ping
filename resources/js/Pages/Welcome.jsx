@@ -6,6 +6,7 @@ import Hero from "@/Components/Home/Hero"
 import BrowserExtension from "@/Components/Home/BrowserExtension"
 import Features from "@/Components/Home/Features"
 import QRCodeFeature from "@/Components/Home/QRCodeFeature"
+import ApiFeature from "@/Components/Home/ApiFeature"
 import Process from "@/Components/Home/Process"
 import Testimonial from "@/Components/Home/Testimonial"
 import AccountPanel from "@/Components/Home/AccountPanel"
@@ -40,6 +41,7 @@ export default function Welcome({ activeLinkCount }) {
                 <BrowserExtension />
                 <Features />
                 <QRCodeFeature />
+                <ApiFeature />
                 <Process />
                 <LinkPromise />
                 <Testimonial />

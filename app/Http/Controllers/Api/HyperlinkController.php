@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\GenerateQrCode;
+use App\Enums\Source;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreHyperlinkRequest;
 use App\Http\Resources\HyperlinkResource;
@@ -79,7 +81,7 @@ class HyperlinkController extends Controller
             ),
         ]
     )]
-    public function shorten(StoreHyperlinkRequest $request): HyperlinkResource|JsonResponse
+    public function shorten(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode): HyperlinkResource|JsonResponse
     {
         $hyperlinkExists = Hyperlink::query()
             ->where('url', $request->string('url'))
@@ -90,6 +92,7 @@ class HyperlinkController extends Controller
             return new HyperlinkResource([
                 'message' => 'Shortened Url Already Exists',
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
+                'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
             ]);
         }
 
@@ -111,6 +114,7 @@ class HyperlinkController extends Controller
             'shot_slug' => $shotSlug,
             'last_visit' => now(),
             'user_id' => $request->user->id,
+            'source' => Source::Api,
         ];
 
         $hyperlink = Hyperlink::create($hyperLinkData);
@@ -120,6 +124,7 @@ class HyperlinkController extends Controller
         return new HyperlinkResource([
             'message' => 'Shortened Url created successfully',
             'short_url' => url('/' . $shotSlug),
+            'qr_code' => $generateQrCode->handle($shotSlug),
         ]);
     }
 }
