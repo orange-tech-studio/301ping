@@ -1,10 +1,10 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "MS0 API",
+        "title": "301 ping API",
         "description": "API documentation for URL shortening service",
         "contact": {
-            "email": "support@ms0.io"
+            "email": "hello@301p.ing"
         },
         "version": "1.0.0"
     },
@@ -17,7 +17,9 @@
     "paths": {
         "/api/shorten": {
             "post": {
-                "tags": ["Hyperlinks"],
+                "tags": [
+                    "Hyperlinks"
+                ],
                 "summary": "Shorten a URL",
                 "description": "Creates a new shortened URL or returns the existing shortened URL for the provided URL.",
                 "operationId": "shortenUrl",
@@ -52,6 +54,21 @@
                                         "message": {
                                             "type": "string",
                                             "example": "Unauthorized"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Daily limit reached (Free: 40, Redirect: 100, Redirect Plus: 300 new links per day)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
                                         }
                                     },
                                     "type": "object"
@@ -101,7 +118,9 @@
             "StoreHyperlinkRequest": {
                 "title": "Store Hyperlink Request",
                 "description": "Request payload to shorten a URL",
-                "required": ["url"],
+                "required": [
+                    "url"
+                ],
                 "properties": {
                     "url": {
                         "description": "The original destination URL to shorten",
@@ -131,6 +150,12 @@
                         "type": "string",
                         "format": "uri",
                         "example": "http://localhost/abc1234"
+                    },
+                    "qr_code": {
+                        "description": "Direct link to the PNG QR code image of the shortened URL in public storage",
+                        "type": "string",
+                        "format": "uri",
+                        "example": "http://localhost/storage/qrcodes/abc1234.png"
                     }
                 },
                 "type": "object"

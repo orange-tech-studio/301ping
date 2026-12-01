@@ -5,12 +5,15 @@ use App\Models\User;
 use App\Support\Plans;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    Storage::fake('public');
+
     $this->user = User::factory()->create([
         'access_token' => 'test-token',
     ]);
@@ -24,21 +27,48 @@ test('it can shorten a new URL', function () {
             'url' => $url,
         ]);
 
+    $hyperlink = Hyperlink::where('url', $url)->first();
+
+    Storage::disk('public')->assertExists('qrcodes/' . $hyperlink->shot_slug . '.png');
+
     $response->assertStatus(200)
         ->assertJson([
             'status' => true,
             'message' => 'Shortened Url created successfully',
+            'short_url' => url('/' . $hyperlink->shot_slug),
+            'qr_code' => Storage::disk('public')->url('qrcodes/' . $hyperlink->shot_slug . '.png'),
         ])
         ->assertJsonStructure([
             'status',
             'message',
             'short_url',
+            'qr_code',
         ]);
 
     $this->assertDatabaseHas('hyperlinks', [
         'url' => $url,
         'user_id' => $this->user->id,
     ]);
+});
+
+test('it stores the generated qr code png on the public disk with valid image content', function () {
+    $url = 'https://example.com/qr-test';
+
+    $response = $this->withHeader('Authorization', 'Bearer test-token')
+        ->postJson('/api/shorten', [
+            'url' => $url,
+        ]);
+
+    $hyperlink = Hyperlink::where('url', $url)->first();
+    $filePath = 'qrcodes/' . $hyperlink->shot_slug . '.png';
+
+    Storage::disk('public')->assertExists($filePath);
+
+    $qrCodeUrl = $response->json('qr_code');
+    expect($qrCodeUrl)->toBe(Storage::disk('public')->url($filePath));
+
+    $content = Storage::disk('public')->get($filePath);
+    expect(substr($content, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
 });
 
 test('it returns an existing shortened URL if the same URL is provided', function () {
@@ -56,11 +86,20 @@ test('it returns an existing shortened URL if the same URL is provided', functio
             'url' => $url,
         ]);
 
+    Storage::disk('public')->assertExists('qrcodes/' . $hyperlink->shot_slug . '.png');
+
     $response->assertStatus(200)
         ->assertJson([
             'status' => true,
             'message' => 'Shortened Url Already Exists',
             'short_url' => url('/' . $hyperlink->shot_slug),
+            'qr_code' => Storage::disk('public')->url('qrcodes/' . $hyperlink->shot_slug . '.png'),
+        ])
+        ->assertJsonStructure([
+            'status',
+            'message',
+            'short_url',
+            'qr_code',
         ]);
 
     $this->assertEquals(1, Hyperlink::count());
@@ -169,7 +208,7 @@ test('it enforces daily rate limit of 100 short links for redirect plan users', 
     SubscriptionItem::create([
         'subscription_id' => $subscription->id,
         'product_id' => 'pro_redirect',
-        'price_id' => Plans::REDIRECT_MONTHLY,
+        'price_id' => Plans::all()['redirect_monthly']['price_id'],
         'status' => 'active',
         'quantity' => 1,
     ]);
@@ -205,7 +244,7 @@ test('it enforces daily rate limit of 300 short links for redirect plus plan use
     SubscriptionItem::create([
         'subscription_id' => $subscription->id,
         'product_id' => 'pro_redirect_plus',
-        'price_id' => Plans::REDIRECT_PLUS_MONTHLY,
+        'price_id' => Plans::all()['redirect_plus_monthly']['price_id'],
         'status' => 'active',
         'quantity' => 1,
     ]);

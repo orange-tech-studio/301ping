@@ -6,7 +6,6 @@ use App\Actions\BuildDestinationUrl;
 use App\Enums\Plan;
 use App\Http\Requests\StoreHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkDestinationRequest;
-use App\Http\Requests\UpdateHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkSlugRequest;
 use App\Jobs\CheckHyperlinkHealthJob;
 use App\Jobs\RecordAnalyticsJob;
@@ -258,14 +257,6 @@ class HyperlinkController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Display the specified resource.
      */
     public function show(Request $request, BuildDestinationUrl $buildDestinationUrl)
@@ -285,22 +276,6 @@ class HyperlinkController extends Controller
         }
 
         abort(404);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Hyperlink $hyperlink)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateHyperlinkRequest $request, Hyperlink $hyperlink)
-    {
-        //
     }
 
     /**
