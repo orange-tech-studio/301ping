@@ -2,6 +2,8 @@ import { useState } from "react"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
 
+const getCharacterCount = (value) => [...value].length
+
 /**
  * The core product interaction. Same request/response contract as before
  * (POST service.shorten -> { short_url, qr_code }), redesigned as a single
@@ -11,6 +13,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [url, setUrl] = useState("")
     const [error, setError] = useState(null)
     const [shortUrl, setShortUrl] = useState(null)
+    const [originalUrlCharacterCount, setOriginalUrlCharacterCount] = useState(null)
     const [qrCode, setQrCode] = useState(null)
     const [copied, setCopied] = useState(false)
     const [downloading, setDownloading] = useState(false)
@@ -20,6 +23,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         e.preventDefault()
         setError(null)
         setShortUrl(null)
+        setOriginalUrlCharacterCount(null)
         setQrCode(null)
 
         if (!url) {
@@ -30,11 +34,13 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
 
         try {
             const parsed = new URL(url)
+            const submittedUrlCharacterCount = getCharacterCount(url)
             setSubmitting(true)
             axios
                 .post(route("service.shorten"), { url: parsed.href })
                 .then((response) => {
                     setShortUrl(response.data.short_url)
+                    setOriginalUrlCharacterCount(submittedUrlCharacterCount)
                     setQrCode(response.data.qr_code)
                     if (onSuccess) {
                         onSuccess(response.data)
@@ -109,7 +115,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         inputMode="url"
                         autoComplete="off"
                         placeholder="https://your-long-url.com/..."
-                        aria-describedby={error ? "url-error" : undefined}
+                        aria-describedby={error ? "url-error url-character-count" : "url-character-count"}
                         aria-invalid={!!error}
                         value={url}
                         onChange={(e) => setUrl(e.target.value)}
@@ -125,6 +131,9 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         <ArrowIcon />
                     </button>
                 </div>
+                <p id="url-character-count" className="mt-2 font-mono text-xs text-muted" aria-live="polite">
+                    Pasted URL: {getCharacterCount(url)} characters
+                </p>
             </form>
 
             <div
@@ -178,6 +187,26 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     <ArrowIcon />
                                 </button>
                             </div>
+                        </div>
+                        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+                            <p className="font-mono text-xs leading-5 text-muted" aria-live="polite">
+                                Original URL: {originalUrlCharacterCount} characters · Short URL:{" "}
+                                {getCharacterCount(shortUrl ?? "")} characters
+                            </p>
+                            {originalUrlCharacterCount > getCharacterCount(shortUrl ?? "") && (
+                                <p
+                                    className="inline-flex items-center gap-2 border border-ink bg-ink px-3 py-1.5 font-mono text-xs font-semibold text-paper"
+                                    aria-live="polite"
+                                >
+                                    <span className="text-[10px] uppercase tracking-[0.12em] text-paper/70">
+                                        You saved
+                                    </span>
+                                    <span>
+                                        {originalUrlCharacterCount - getCharacterCount(shortUrl ?? "")}{" "}
+                                        characters
+                                    </span>
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
