@@ -1,4 +1,5 @@
 import Checkbox from "@/Components/Checkbox"
+import GoogleAuthButton from "@/Components/GoogleAuthButton"
 import GuestLayout from "@/Layouts/GuestLayout"
 import InputError from "@/Components/InputError"
 import InputLabel from "@/Components/InputLabel"
@@ -115,6 +116,8 @@ export default function Login({ status, canResetPassword }) {
                         </button>
                     </div>
                 </form>
+
+                <GoogleAuthButton />
             </GuestLayout>
         </>
     )

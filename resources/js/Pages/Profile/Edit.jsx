@@ -5,7 +5,7 @@ import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationFor
 import SeoHead from "@/Components/SeoHead"
 import { useState, useEffect } from "react"
 
-export default function Edit({ auth, mustVerifyEmail, status }) {
+export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
     const [animateSections, setAnimateSections] = useState(false)
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window !== "undefined") {
@@ -220,7 +220,10 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                                             </p>
                                         </div>
                                         <div className="p-6">
-                                            <UpdatePasswordForm className="max-w-2xl" />
+                                            <UpdatePasswordForm
+                                                hasPassword={hasPassword}
+                                                className="max-w-2xl"
+                                            />
                                         </div>
                                     </div>
                                 )}

@@ -1,4 +1,5 @@
 import GuestLayout from "@/Layouts/GuestLayout"
+import GoogleAuthButton from "@/Components/GoogleAuthButton"
 import InputError from "@/Components/InputError"
 import InputLabel from "@/Components/InputLabel"
 import TextInput from "@/Components/TextInput"
@@ -147,16 +148,18 @@ export default function Register() {
                             {processing ? "Creating account..." : "Create account"}
                         </button>
                     </div>
-
-                    <div className="mt-8 border-t border-line pt-5 text-center">
-                        <Link
-                            href={route("login")}
-                            className="font-grotesk text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent-dark"
-                        >
-                            Already have an account? Sign in
-                        </Link>
-                    </div>
                 </form>
+
+                <GoogleAuthButton />
+
+                <div className="mt-8 border-t border-line pt-5 text-center">
+                    <Link
+                        href={route("login")}
+                        className="font-grotesk text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent-dark"
+                    >
+                        Already have an account? Sign in
+                    </Link>
+                </div>
             </GuestLayout>
         </>
     )
