@@ -42,7 +42,8 @@ test('google callback registers and logs in a new user', function () {
 
     $user = User::where('email', 'newuser@example.com')->first();
     expect($user->email_verified_at)->not->toBeNull()
-        ->and($user->access_token)->not->toBeNull();
+        ->and($user->access_token)->not->toBeNull()
+        ->and($user->password)->toBeNull();
 });
 
 test('google callback logs in an existing user with email and links google_id', function () {
