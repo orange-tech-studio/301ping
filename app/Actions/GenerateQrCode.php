@@ -47,6 +47,7 @@ class GenerateQrCode
             'outputBase64' => false,
             'scale' => self::SCALE,
             'eccLevel' => EccLevel::H,
+            'versionMin' => 5,
             'addLogoSpace' => true,
             'logoSpaceWidth' => self::LOGO_SPACE_MODULES,
             'logoSpaceHeight' => self::LOGO_SPACE_MODULES,
@@ -87,16 +88,12 @@ class GenerateQrCode
                     $logoWidth,
                     $logoHeight
                 );
-
-                imagedestroy($logoImage);
             }
         }
 
         ob_start();
         imagepng($qrImage);
         $pngData = (string) ob_get_clean();
-
-        imagedestroy($qrImage);
 
         return $pngData;
     }

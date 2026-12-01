@@ -1,7 +1,7 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import { useToast } from "@/Components/ToastProvider"
 import LinkTags from "@/Components/LinkTags"
-import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
+import { DEFAULT_LOGO, downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import axios from "axios"
@@ -368,7 +368,7 @@ export default function LinkDetails({
             await downloadQrCodeWithLogo(
                 link.shortened_url,
                 `${link.shot_slug}-qrcode.png`,
-                selectedLogo?.url || "/favicon.svg"
+                selectedLogo?.url || DEFAULT_LOGO
             )
         } catch (error) {
             console.error("Failed to generate and download QR code", error)
