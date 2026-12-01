@@ -22,8 +22,11 @@ const CAPABILITIES = [
 
 export default function Hero({ activeLinkCount }) {
     return (
-        <section className="overflow-hidden border-b border-line bg-paper" aria-labelledby="hero-heading">
-            <div className="mx-auto max-w-[1280px] px-6 pb-6 pt-6 md:px-10 lg:px-12">
+        <section
+            className="flex min-h-[calc(100svh-65px)] overflow-hidden border-b border-line bg-paper sm:min-h-[calc(100svh-73px)]"
+            aria-labelledby="hero-heading"
+        >
+            <div className="mx-auto flex w-full max-w-[1280px] flex-col px-6 pb-6 pt-6 md:px-10 lg:px-12">
                 <div className="flex items-center justify-between gap-4 border-b border-line pb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:text-[11px]">
                     <span className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
@@ -32,7 +35,7 @@ export default function Hero({ activeLinkCount }) {
                     <span className="hidden sm:inline">Make more of every click / 301 Ping</span>
                 </div>
 
-                <div className="relative grid gap-x-8 lg:grid-cols-12">
+                <div className="relative mb-10 grid flex-1 content-center gap-x-8 lg:grid-cols-12">
                     <div className="relative pt-10 sm:pt-12 lg:col-span-8 lg:pb-10 lg:[container-type:inline-size]">
                         <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                             For creators, marketers &amp; developers
@@ -171,7 +174,7 @@ export default function Hero({ activeLinkCount }) {
                     </div>
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                     <span>For everyday links—not custom domains or deep campaign analytics.</span>
                     <a
                         href="#features"
