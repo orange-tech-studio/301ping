@@ -1,7 +1,11 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import { useToast } from "@/Components/ToastProvider"
 import LinkTags from "@/Components/LinkTags"
+import Modal from "@/Components/Modal"
+import SecondaryButton from "@/Components/SecondaryButton"
+import DangerButton from "@/Components/DangerButton"
 import { DEFAULT_LOGO, downloadQrCodeWithLogo } from "@/Utils/qrCode"
+import { DialogTitle } from "@headlessui/react"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import axios from "axios"
@@ -256,6 +260,7 @@ export default function LinkDetails({
     const [savingDestination, setSavingDestination] = useState(false)
     const [slugError, setSlugError] = useState("")
     const [savingSlug, setSavingSlug] = useState(false)
+    const [confirmingSlugChange, setConfirmingSlugChange] = useState(false)
     const [copied, setCopied] = useState(false)
     const [downloadingQr, setDownloadingQr] = useState(false)
     const [logoId, setLogoId] = useState(link.logo_id ? String(link.logo_id) : "")
@@ -300,8 +305,19 @@ export default function LinkDetails({
         }
     }
 
-    const saveSlug = async (e) => {
+    const submitSlug = (e) => {
         e.preventDefault()
+        if (!editingSlug || savingSlug || slugInput === link.shot_slug) return
+
+        if (link.visits > 0) {
+            setConfirmingSlugChange(true)
+        } else {
+            saveSlug()
+        }
+    }
+
+    const saveSlug = async () => {
+        setConfirmingSlugChange(false)
         setSlugError("")
         try {
             setSavingSlug(true)
@@ -435,7 +451,7 @@ export default function LinkDetails({
                                         {copied ? "Copied" : "Copy short link"}
                                     </button>
                                 </div>
-                                <form onSubmit={saveSlug} className="mt-8 border-t border-line pt-6">
+                                <form onSubmit={submitSlug} className="mt-8 border-t border-line pt-6">
                                     <div className="mb-3 flex items-center justify-between gap-3">
                                         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                                             Customize short link
@@ -682,6 +698,29 @@ export default function LinkDetails({
                     </div>
                 </section>
             </main>
+            <Modal show={confirmingSlugChange} onClose={() => setConfirmingSlugChange(false)} maxWidth="md">
+                <div className="border-t-4 border-accent bg-paper p-6">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
+                        Confirm change
+                    </p>
+                    <DialogTitle className="mt-2 font-editorial text-2xl text-ink">
+                        Change short link?
+                    </DialogTitle>
+                    <p className="mt-4 font-grotesk text-sm text-muted">
+                        This link has {link.visits} {link.visits === 1 ? "visit" : "visits"}. Changing its
+                        back-half means the old short link will no longer work, including links already shared.
+                    </p>
+                    <div className="mt-4 break-all border border-line bg-white p-3 font-mono text-xs text-ink">
+                        {link.shortened_url}
+                    </div>
+                    <div className="mt-6 flex justify-end gap-3">
+                        <SecondaryButton onClick={() => setConfirmingSlugChange(false)}>Cancel</SecondaryButton>
+                        <DangerButton type="button" onClick={saveSlug}>
+                            Change link
+                        </DangerButton>
+                    </div>
+                </div>
+            </Modal>
         </AuthenticatedLayout>
     )
 }
