@@ -99,6 +99,12 @@ test('it can shorten a URL as a guest', function () {
         ->assertJson([
             'status' => true,
             'message' => 'Shortened Url created successfully',
+        ])
+        ->assertJsonStructure([
+            'status',
+            'message',
+            'short_url',
+            'qr_code',
         ]);
 
     $this->assertDatabaseHas('hyperlinks', [
@@ -120,12 +126,50 @@ test('it can shorten a URL as an authenticated user', function () {
         ->assertJson([
             'status' => true,
             'message' => 'Shortened Url created successfully',
+        ])
+        ->assertJsonStructure([
+            'status',
+            'message',
+            'short_url',
+            'qr_code',
         ]);
 
     $this->assertDatabaseHas('hyperlinks', [
         'url' => $url,
         'user_id' => $user->id,
     ]);
+});
+
+test('it returns existing short link with qr code if same URL is shortened again', function () {
+    $url = 'https://example.com/unique';
+
+    $firstResponse = $this->postJson('/service/shorten', [
+        'url' => $url,
+    ]);
+
+    $firstResponse->assertStatus(200)
+        ->assertJsonStructure([
+            'status',
+            'message',
+            'short_url',
+            'qr_code',
+        ]);
+
+    $secondResponse = $this->postJson('/service/shorten', [
+        'url' => $url,
+    ]);
+
+    $secondResponse->assertStatus(200)
+        ->assertJson([
+            'status' => true,
+            'message' => 'Shortened Url Already Exists',
+        ])
+        ->assertJsonStructure([
+            'status',
+            'message',
+            'short_url',
+            'qr_code',
+        ]);
 });
 
 test('it associates guest link with user if they shorten it after logging in', function () {

@@ -13,7 +13,7 @@ export default function UrlShortenerPanel({ onSuccess }) {
                 />
                 <p className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-black">
                     <span>Start here</span>
-                    <span>Long link → short link</span>
+                    <span>Long link → short link + QR code</span>
                 </p>
                 <UrlShortener onSuccess={onSuccess} />
             </div>

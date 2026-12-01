@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\BuildDestinationUrl;
+use App\Actions\GenerateQrCode;
 use App\Enums\Plan;
 use App\Http\Requests\StoreHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkDestinationRequest;
@@ -211,7 +212,7 @@ class HyperlinkController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreHyperlinkRequest $request): JsonResponse
+    public function store(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode): JsonResponse
     {
         $hyperlinkExists = Hyperlink::query()->where('url', $request->string('url'));
 
@@ -228,6 +229,7 @@ class HyperlinkController extends Controller
                 'status' => true,
                 'message' => 'Shortened Url Already Exists',
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
+                'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
             ]);
         }
 
@@ -253,6 +255,7 @@ class HyperlinkController extends Controller
             'status' => true,
             'message' => 'Shortened Url created successfully',
             'short_url' => url('/' . $shotSlug),
+            'qr_code' => $generateQrCode->handle($shotSlug),
         ]);
     }
 
