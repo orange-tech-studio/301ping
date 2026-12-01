@@ -26,7 +26,7 @@ export default function Hero({ activeLinkCount }) {
             className="flex min-h-[calc(100svh-65px)] overflow-hidden border-b border-line bg-paper sm:min-h-[calc(100svh-73px)]"
             aria-labelledby="hero-heading"
         >
-            <div className="mx-auto flex w-full max-w-[1280px] flex-col px-6 pb-6 pt-6 md:px-10 lg:px-12">
+            <div className="mx-auto flex w-full max-w-grid flex-col px-6 pb-6 pt-6 md:px-10 lg:px-16">
                 <div className="flex items-center justify-between gap-4 border-b border-line pb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:text-[11px]">
                     <span className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
@@ -36,17 +36,17 @@ export default function Hero({ activeLinkCount }) {
                 </div>
 
                 <div className="relative mb-10 grid flex-1 content-center gap-x-8 lg:grid-cols-12">
-                    <div className="relative pt-10 sm:pt-12 lg:col-span-8 lg:pb-10 lg:[container-type:inline-size]">
+                    <div className="relative min-w-0 pt-10 sm:pt-12 lg:col-span-8 lg:pb-10 lg:[container-type:inline-size]">
                         <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                             For creators, marketers &amp; developers
                         </p>
                         <h1
                             id="hero-heading"
-                            className="font-editorial text-[clamp(1.5rem,10vw,3.25rem)] leading-[0.92] tracking-[-0.04em] text-ink sm:text-[clamp(3.25rem,6vw,6.5rem)] lg:text-[min(11cqw,5.25rem)]"
+                            className="font-editorial text-[clamp(1.5rem,10vw,3.25rem)] leading-[1.05] tracking-[-0.04em] text-ink sm:text-[clamp(3.25rem,6vw,6.5rem)] lg:text-[min(11cqw,5.25rem)]"
                         >
-                            <span className="whitespace-nowrap">Free URL shortener, Yes</span>
+                            <span>Free URL shortener, Yes</span>
                             <br />
-                            <span className="relative inline-block whitespace-nowrap text-accent-dark">
+                            <span className="relative inline-block text-accent-dark">
                                 Just URL shortener, No.
                                 <span
                                     className="absolute -bottom-2 left-0 h-1 w-2/3 -rotate-1 bg-accent sm:h-1.5"
@@ -60,20 +60,20 @@ export default function Hero({ activeLinkCount }) {
                         </p>
                     </div>
 
-                    <div className="relative hidden lg:col-span-4 lg:flex lg:flex-col lg:pt-12 lg:scale-[0.8] lg:origin-top-right">
+                    <div className="relative hidden lg:col-span-4 lg:flex lg:flex-col lg:pt-12">
                         <div
-                            className="absolute right-8 top-8 h-44 w-44 rounded-full bg-accent"
+                            className="absolute right-6 top-8 h-36 w-36 rounded-full bg-accent"
                             aria-hidden="true"
                         />
                         <div className="relative w-full">
-                            <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
+                            <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                                 <span>Not just a shortener</span>
                                 <span>01 → ∞</span>
                             </div>
                             <div className="mt-14 border-y border-ink bg-paper px-4 py-3 font-mono text-sm font-bold uppercase tracking-[0.1em] text-ink">
                                 301p.ing/something ↗
                             </div>
-                            <p className="relative mt-4 ml-auto w-fit bg-paper px-2 py-1 font-editorial text-3xl leading-none text-ink">
+                            <p className="relative mt-4 ml-auto w-fit bg-paper px-2 py-1 font-editorial text-2xl leading-none text-ink">
                                 One link.
                                 <br />
                                 <span className="whitespace-nowrap">Many directions.</span>
