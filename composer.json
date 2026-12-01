@@ -15,6 +15,7 @@
         "laravel/cashier-paddle": "^2.8",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.3",
+        "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
         "league/commonmark": "^2.10",
         "symfony/yaml": "^8.1",
