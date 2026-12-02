@@ -5,6 +5,15 @@ import SeoHead from "@/Components/SeoHead"
 const fmt = (v) => Number(v).toLocaleString()
 const dateLabel = (date) =>
     new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+const pageLabel = (page) =>
+    page && page !== "—" ? page.replace(/[-_/]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : "—"
+const elementLabel = (item) => (item.element || item.name).replace(/^(?:link|btn)-/i, "")
+const elementType = (item) => {
+    const element = item.element || item.name
+    if (/^(?:link|ext)-/i.test(element)) return "link"
+    if (/^btn-/i.test(element)) return "button"
+    return "element"
+}
 
 const PAGE_SIZE = 50
 
@@ -196,13 +205,11 @@ export default function Dashboard({
                 !query ||
                 item.name.toLowerCase().includes(query) ||
                 (item.page && item.page.toLowerCase().includes(query)) ||
-                (item.element && item.element.toLowerCase().includes(query))
+                (item.element && item.element.toLowerCase().includes(query)) ||
+                pageLabel(item.page).toLowerCase().includes(query) ||
+                elementLabel(item).toLowerCase().includes(query)
 
-            const isLink = item.name.includes("link-") || item.name.includes("ext-")
-            const isButton = item.name.includes("btn-")
-
-            if (panFilter === "link" && !isLink) return false
-            if (panFilter === "button" && !isButton) return false
+            if (panFilter !== "all" && elementType(item) !== panFilter) return false
             if (panPageFilter !== "all" && item.page !== panPageFilter) return false
 
             return matchesSearch
@@ -309,7 +316,8 @@ export default function Dashboard({
                                 Links & Buttons Interaction Tracking
                             </h3>
                             <p className="mt-1 max-w-2xl font-grotesk text-sm text-muted">
-                                Privacy-friendly hover and click tracking powered by Pan for all interface elements across pages.
+                                Privacy-friendly hover and click tracking powered by Pan for all interface
+                                elements across pages.
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -374,7 +382,7 @@ export default function Dashboard({
                                     <option value="all">All Pages</option>
                                     {availablePages.map((p) => (
                                         <option key={p} value={p}>
-                                            /{p === "home" ? "" : p}
+                                            {pageLabel(p)}
                                         </option>
                                     ))}
                                 </select>
@@ -419,7 +427,12 @@ export default function Dashboard({
                                     />
                                 </div>
                             )}
-                            {(panSearch || panPageFilter !== "all" || panFilter !== "all" || panDateRange !== "7d" || customStartDate || customEndDate) && (
+                            {(panSearch ||
+                                panPageFilter !== "all" ||
+                                panFilter !== "all" ||
+                                panDateRange !== "7d" ||
+                                customStartDate ||
+                                customEndDate) && (
                                 <button
                                     onClick={() => {
                                         setPanSearch("")
@@ -470,25 +483,18 @@ export default function Dashboard({
                                 </thead>
                                 <tbody className="divide-y divide-line bg-white/70">
                                     {paginatedPanAnalytics.map((item) => {
-                                        const isLink = item.name.includes("link-") || item.name.includes("ext-")
-                                        const isButton = item.name.includes("btn-")
+                                        const type = elementType(item)
+                                        const isLink = type === "link"
+                                        const isButton = type === "button"
                                         const typeLabel = isLink ? "Link" : isButton ? "Button" : "Element"
-                                        const displayPage =
-                                            item.page && item.page !== "—"
-                                                ? item.page === "home"
-                                                    ? "/"
-                                                    : `/${item.page}`
-                                                : "—"
 
                                         return (
                                             <tr key={item.id} className="hover:bg-paper/40 transition-colors">
-                                                <td className="px-4 py-3">
-                                                    <span className="inline-flex rounded border border-line bg-paper px-2 py-0.5 font-mono text-xs text-ink">
-                                                        {displayPage}
-                                                    </span>
+                                                <td className="px-4 py-3 font-mono text-xs text-ink">
+                                                    {pageLabel(item.page)}
                                                 </td>
                                                 <td className="px-4 py-3 font-mono text-xs font-semibold text-ink">
-                                                    {item.element || item.name}
+                                                    {elementLabel(item)}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <span
@@ -496,8 +502,8 @@ export default function Dashboard({
                                                             isLink
                                                                 ? "bg-sky-100 text-sky-800"
                                                                 : isButton
-                                                                ? "bg-amber-100 text-amber-800"
-                                                                : "bg-gray-100 text-gray-800"
+                                                                  ? "bg-indigo-100 text-indigo-800"
+                                                                  : "bg-gray-100 text-gray-800"
                                                         }`}
                                                     >
                                                         {typeLabel}
@@ -528,8 +534,12 @@ export default function Dashboard({
                     {filteredPanAnalytics.length > 0 && (
                         <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-line/60 pt-4 sm:flex-row font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
                             <div>
-                                Showing <span className="font-semibold text-ink">{startItem}</span>–<span className="font-semibold text-ink">{endItem}</span> of{" "}
-                                <span className="font-semibold text-ink">{fmt(filteredPanAnalytics.length)}</span> elements
+                                Showing <span className="font-semibold text-ink">{startItem}</span>–
+                                <span className="font-semibold text-ink">{endItem}</span> of{" "}
+                                <span className="font-semibold text-ink">
+                                    {fmt(filteredPanAnalytics.length)}
+                                </span>{" "}
+                                elements
                                 {filteredPanAnalytics.length !== panAnalytics.length && (
                                     <span className="ml-1 text-muted/70">
                                         (filtered from {fmt(panAnalytics.length)})
