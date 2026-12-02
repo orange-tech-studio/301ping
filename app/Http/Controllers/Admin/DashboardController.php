@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Analytic;
 use App\Models\Hyperlink;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,6 +35,49 @@ class DashboardController extends Controller
             ->groupBy('day')
             ->pluck('total', 'day');
 
+        $panRows = DB::table('pan_analytics')
+            ->where(function ($query) {
+                $query->where('hovers', '>', 0)
+                    ->orWhere('clicks', '>', 0);
+            })
+            ->orderByDesc('clicks')
+            ->orderByDesc('hovers')
+            ->get();
+
+        $panAnalytics = $panRows->map(function ($row) {
+            $rawName = (string) $row->name;
+            $page = '—';
+            $element = $rawName;
+
+            if (str_contains($rawName, '__')) {
+                [$page, $element] = explode('__', $rawName, 2);
+            } elseif (preg_match('/^\[(.*?)\]\s*(.*)$/', $rawName, $matches)) {
+                $page = $matches[1];
+                $element = $matches[2];
+            } elseif (preg_match('/^(.*?)\s*>\s*(.*)$/', $rawName, $matches)) {
+                $page = $matches[1];
+                $element = $matches[2];
+            } elseif (preg_match('/^(.*?)\s*:\s*(.*)$/', $rawName, $matches)) {
+                $page = $matches[1];
+                $element = $matches[2];
+            }
+
+            return [
+                'id' => (int) $row->id,
+                'name' => $rawName,
+                'page' => $page,
+                'element' => $element,
+                'hovers' => (int) $row->hovers,
+                'clicks' => (int) $row->clicks,
+            ];
+        })->values();
+
+        $panTotals = [
+            'elements' => $panAnalytics->count(),
+            'hovers' => (int) $panAnalytics->sum('hovers'),
+            'clicks' => (int) $panAnalytics->sum('clicks'),
+        ];
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'users' => User::count(),
@@ -42,6 +86,8 @@ class DashboardController extends Controller
                 'links' => Hyperlink::count(),
                 'visits' => (int) Hyperlink::sum('visits'),
             ],
+            'panTotals' => $panTotals,
+            'panAnalytics' => $panAnalytics,
             'redirectsDaily' => collect(range(0, 29))->map(function ($day) use ($since, $redirectsPerDay) {
                 $date = $since->copy()->addDays($day)->toDateString();
 
