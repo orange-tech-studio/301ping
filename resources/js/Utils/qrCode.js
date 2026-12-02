@@ -81,7 +81,13 @@ export async function renderQrCodeToCanvas(canvas, text, logoSrc = DEFAULT_LOGO,
     const logoEndModule = logoStartModule + logoModuleSpan - 1
 
     const isLogoModule = (row, col) => {
-        return Boolean(logoSrc) && row >= logoStartModule && row <= logoEndModule && col >= logoStartModule && col <= logoEndModule
+        return (
+            Boolean(logoSrc) &&
+            row >= logoStartModule &&
+            row <= logoEndModule &&
+            col >= logoStartModule &&
+            col <= logoEndModule
+        )
     }
 
     // Draw all QR modules with sharp, standard contrast
