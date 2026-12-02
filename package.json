@@ -31,5 +31,8 @@
         "@heycatch/sdk": "^0.8.5",
         "prettier": "^3.3.3",
         "qrcode": "^1.5.4"
+    },
+    "optionalDependencies": {
+        "@rollup/rollup-darwin-arm64": "^4.69.3"
     }
 }

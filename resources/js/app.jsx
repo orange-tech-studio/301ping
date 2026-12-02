@@ -7,6 +7,9 @@ import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers"
 import { ToastProvider } from "@/Components/ToastProvider"
 import { analytics } from "@heycatch/sdk"
 import { identifyUser } from "@/analytics"
+import { initPanAutoTracking } from "@/panAutoTrack"
+
+initPanAutoTracking()
 
 analytics.init({
     projectKey: "hck_pk_ZobCWlEPAY4LxuUwiZnGRW0LIFgD7lF2",
