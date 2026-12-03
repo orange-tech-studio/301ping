@@ -106,10 +106,12 @@ export default function ClaimLinks({ auth, links = [] }) {
                         <div className="flex flex-col gap-4 border border-line bg-sand/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                             <div>
                                 <h2 className="font-serif text-base font-semibold text-ink">
-                                    {claimableLinks.length} {claimableLinks.length === 1 ? "Link" : "Links"} ready to claim
+                                    {claimableLinks.length} {claimableLinks.length === 1 ? "Link" : "Links"}{" "}
+                                    ready to claim
                                 </h2>
                                 <p className="mt-0.5 text-xs text-muted font-grotesk">
-                                    Claim individual links or add all of them to your account with a single click.
+                                    Claim individual links or add all of them to your account with a single
+                                    click.
                                 </p>
                             </div>
                             <button
@@ -120,9 +122,24 @@ export default function ClaimLinks({ auth, links = [] }) {
                             >
                                 {claimingAll ? (
                                     <>
-                                        <svg className="h-4 w-4 animate-spin text-paper" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                                        <svg
+                                            className="h-4 w-4 animate-spin text-paper"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <circle
+                                                className="opacity-25"
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                strokeWidth="4"
+                                            />
+                                            <path
+                                                className="opacity-75"
+                                                fill="currentColor"
+                                                d="M4 12a8 8 0 018-8v8H4z"
+                                            />
                                         </svg>
                                         Claiming all...
                                     </>
@@ -148,21 +165,43 @@ export default function ClaimLinks({ auth, links = [] }) {
                                         {claimableLinks.map((link) => {
                                             const isClaiming = claimingId === link.id
                                             return (
-                                                <tr key={link.id} className="transition-colors hover:bg-sand/10">
+                                                <tr
+                                                    key={link.id}
+                                                    className="transition-colors hover:bg-sand/10"
+                                                >
                                                     <td className="py-4 px-4 md:px-6 align-middle font-mono">
                                                         <div className="flex items-center gap-2">
-                                                            <span className="font-medium text-ink">{link.shot_slug}</span>
+                                                            <span className="font-medium text-ink">
+                                                                {link.shot_slug}
+                                                            </span>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => copyToClipboard(link.shortened_url, link.shot_slug)}
+                                                                onClick={() =>
+                                                                    copyToClipboard(
+                                                                        link.shortened_url,
+                                                                        link.shot_slug
+                                                                    )
+                                                                }
                                                                 title="Copy short link"
                                                                 className="text-muted hover:text-ink transition"
                                                             >
                                                                 {copiedSlug === link.shot_slug ? (
-                                                                    <span className="text-[10px] text-emerald-600 font-mono">Copied</span>
+                                                                    <span className="text-[10px] text-emerald-600 font-mono">
+                                                                        Copied
+                                                                    </span>
                                                                 ) : (
-                                                                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                                                    <svg
+                                                                        className="h-3.5 w-3.5"
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                        stroke="currentColor"
+                                                                    >
+                                                                        <path
+                                                                            strokeLinecap="round"
+                                                                            strokeLinejoin="round"
+                                                                            strokeWidth="2"
+                                                                            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                                                        />
                                                                     </svg>
                                                                 )}
                                                             </button>
@@ -194,9 +233,24 @@ export default function ClaimLinks({ auth, links = [] }) {
                                                         >
                                                             {isClaiming ? (
                                                                 <>
-                                                                    <svg className="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24">
-                                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                                                                    <svg
+                                                                        className="h-3.5 w-3.5 animate-spin"
+                                                                        fill="none"
+                                                                        viewBox="0 0 24 24"
+                                                                    >
+                                                                        <circle
+                                                                            className="opacity-25"
+                                                                            cx="12"
+                                                                            cy="12"
+                                                                            r="10"
+                                                                            stroke="currentColor"
+                                                                            strokeWidth="4"
+                                                                        />
+                                                                        <path
+                                                                            className="opacity-75"
+                                                                            fill="currentColor"
+                                                                            d="M4 12a8 8 0 018-8v8H4z"
+                                                                        />
                                                                     </svg>
                                                                     Claiming...
                                                                 </>
@@ -216,13 +270,25 @@ export default function ClaimLinks({ auth, links = [] }) {
                 ) : (
                     <div className="border border-line bg-paper p-8 md:p-12 text-center max-w-xl mx-auto space-y-4">
                         <div className="mx-auto flex h-12 w-12 items-center justify-center border border-line bg-sand/30">
-                            <svg className="h-6 w-6 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <svg
+                                className="h-6 w-6 text-ink"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="1.5"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
                             </svg>
                         </div>
                         <h2 className="font-serif text-xl font-bold text-ink">No claimable links</h2>
                         <p className="font-grotesk text-sm text-muted leading-relaxed">
-                            There are no guest links to claim in this session. All links created in this browser profile are already associated with your account, or none were created prior to signing up.
+                            There are no guest links to claim in this session. All links created in this browser
+                            profile are already associated with your account, or none were created prior to
+                            signing up.
                         </p>
                         <div className="pt-2">
                             <Link

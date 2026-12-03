@@ -7,10 +7,10 @@ import { Link, useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import { identifyUser } from "@/analytics"
 
-export default function Register() {
+export default function Register({ email = "" }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: "",
-        email: "",
+        email,
         password: "",
         password_confirmation: ""
     })

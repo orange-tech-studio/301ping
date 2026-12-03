@@ -17,6 +17,7 @@ test('it issues a guest session token cookie when a guest shortens a URL', funct
     ]);
 
     $response->assertStatus(200)
+        ->assertJsonPath('unclaimed_links_count', 1)
         ->assertPlainCookie(GuestSessionService::COOKIE_NAME);
 
     $rawCookie = $response->getCookie(GuestSessionService::COOKIE_NAME, false)->getValue();
@@ -37,13 +38,13 @@ test('it associates multiple guest links with the same guest session token', fun
         ->post('/service/shorten', [
             'url' => 'https://example.com/link-1',
         ]);
-    $response1->assertStatus(200);
+    $response1->assertStatus(200)->assertJsonPath('unclaimed_links_count', 1);
 
     $response2 = $this->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
         ->post('/service/shorten', [
             'url' => 'https://example.com/link-2',
         ]);
-    $response2->assertStatus(200);
+    $response2->assertStatus(200)->assertJsonPath('unclaimed_links_count', 2);
 
     $this->assertDatabaseHas('hyperlinks', [
         'url' => 'https://example.com/link-1',
@@ -56,6 +57,39 @@ test('it associates multiple guest links with the same guest session token', fun
         'user_id' => null,
         'guest_session_id' => $guestSessionId,
     ]);
+});
+
+test('guest shortening only reuses links claimable by the current session', function () {
+    $rawToken = Str::random(64);
+    $other = Hyperlink::factory()->create([
+        'url' => 'https://example.com/shared-destination',
+        'user_id' => null,
+        'guest_session_id' => GuestSessionService::hashToken(Str::random(64)),
+    ]);
+
+    $response = $this->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
+        ->post('/service/shorten', ['url' => $other->url])
+        ->assertOk()
+        ->assertJsonPath('unclaimed_links_count', 1);
+
+    expect($response->json('short_url'))->not->toBe(url('/' . $other->shot_slug));
+    $this->assertDatabaseHas('hyperlinks', [
+        'url' => $other->url,
+        'user_id' => null,
+        'guest_session_id' => GuestSessionService::hashToken($rawToken),
+    ]);
+
+    $this->post('/service/shorten', ['url' => $other->url])
+        ->assertOk()
+        ->assertJsonPath('short_url', $response->json('short_url'))
+        ->assertJsonPath('unclaimed_links_count', 1);
+});
+
+test('authenticated shortening does not report guest links for the prompt', function () {
+    $this->actingAs(User::factory()->create())
+        ->post('/service/shorten', ['url' => 'https://example.com/authenticated-link'])
+        ->assertOk()
+        ->assertJsonPath('unclaimed_links_count', null);
 });
 
 test('guest links can be viewed on the claim page after registration', function () {

@@ -4,6 +4,7 @@ use App\Enums\Health;
 use App\Models\Hyperlink;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\GuestSessionService;
 use App\Support\Plans;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -155,9 +156,9 @@ test('it returns existing short link with qr code if same URL is shortened again
             'qr_code',
         ]);
 
-    $secondResponse = $this->postJson('/service/shorten', [
-        'url' => $url,
-    ]);
+    $rawToken = $firstResponse->getCookie(GuestSessionService::COOKIE_NAME, false)->getValue();
+    $secondResponse = $this->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
+        ->post('/service/shorten', ['url' => $url]);
 
     $secondResponse->assertStatus(200)
         ->assertJson([

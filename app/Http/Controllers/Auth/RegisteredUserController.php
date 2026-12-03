@@ -58,8 +58,12 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Register');
+        $email = $request->query('email');
+
+        return Inertia::render('Auth/Register', [
+            'email' => is_string($email) ? mb_substr($email, 0, 255) : '',
+        ]);
     }
 }

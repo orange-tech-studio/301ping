@@ -1,6 +1,7 @@
 import { useState } from "react"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
+import GuestClaimModal from "@/Components/GuestClaimModal"
 
 const getCharacterCount = (value) => [...value].length
 
@@ -18,6 +19,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [copied, setCopied] = useState(false)
     const [downloading, setDownloading] = useState(false)
     const [submitting, setSubmitting] = useState(false)
+    const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(null)
+    const [showClaimModal, setShowClaimModal] = useState(false)
 
     const handleReset = () => {
         setUrl("")
@@ -51,6 +54,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                     setShortUrl(response.data.short_url)
                     setOriginalUrlCharacterCount(submittedUrlCharacterCount)
                     setQrCode(response.data.qr_code)
+                    setUnclaimedLinksCount(response.data.unclaimed_links_count)
                     if (onSuccess) {
                         onSuccess(response.data)
                     }
@@ -67,13 +71,21 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     }
 
     const handleCopy = () => {
-        navigator.clipboard.writeText(shortUrl)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
+        navigator.clipboard
+            .writeText(shortUrl)
+            .then(() => {
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+            })
+            .catch(() => {
+                setError("Could not copy the link. Please try again.")
+            })
+        if (unclaimedLinksCount > 0) setShowClaimModal(true)
     }
 
     const handleDownloadQr = async () => {
         if (!qrCode && !shortUrl) return
+        if (unclaimedLinksCount > 0) setShowClaimModal(true)
         setDownloading(true)
         try {
             if (qrCode) {
@@ -105,6 +117,11 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
 
     return (
         <div className="w-full">
+            <GuestClaimModal
+                show={showClaimModal}
+                count={unclaimedLinksCount}
+                onClose={() => setShowClaimModal(false)}
+            />
             <form onSubmit={handleSubmit} noValidate>
                 <label
                     htmlFor="url"

@@ -18,8 +18,12 @@ class GoogleAuthController extends Controller
     /**
      * Redirect the user to the Google authentication page.
      */
-    public function redirect(): RedirectResponse
+    public function redirect(Request $request): RedirectResponse
     {
+        if ($request->query('claim') === '1') {
+            $request->session()->put('url.intended', route('links.claim', absolute: false));
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -74,6 +78,10 @@ class GoogleAuthController extends Controller
         $request->session()->regenerate();
 
         if ($isNew) {
+            if ($request->session()->get('url.intended') === route('links.claim', absolute: false)) {
+                $request->session()->forget('url.intended');
+            }
+
             return redirect()->route('links.claim');
         }
 

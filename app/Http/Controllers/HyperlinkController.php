@@ -229,7 +229,8 @@ class HyperlinkController extends Controller
         if (auth()->check()) {
             $hyperlinkExists->where('user_id', auth()->id());
         } else {
-            $hyperlinkExists->whereNull('user_id');
+            $hyperlinkExists->whereNull('user_id')
+                ->where(fn ($query) => $query->where('guest_session_id', $guestSessionId)->orWhereNull('guest_session_id'));
         }
 
         $hyperlinkExists = $hyperlinkExists->first();
@@ -251,6 +252,7 @@ class HyperlinkController extends Controller
                 'message' => 'Shortened Url Already Exists',
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
                 'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
+                'unclaimed_links_count' => $guestSessionId ? $this->guestLinksCount($guestSessionId) : null,
             ]);
         }
 
@@ -279,7 +281,13 @@ class HyperlinkController extends Controller
             'message' => 'Shortened Url created successfully',
             'short_url' => url('/' . $shotSlug),
             'qr_code' => $generateQrCode->handle($shotSlug),
+            'unclaimed_links_count' => $guestSessionId ? $this->guestLinksCount($guestSessionId) : null,
         ]);
+    }
+
+    private function guestLinksCount(string $guestSessionId): int
+    {
+        return Hyperlink::query()->whereNull('user_id')->where('guest_session_id', $guestSessionId)->count();
     }
 
     /**

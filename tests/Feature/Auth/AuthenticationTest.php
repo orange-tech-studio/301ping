@@ -20,6 +20,14 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+test('login from the claim prompt returns to the claim page', function () {
+    $user = User::factory()->create();
+
+    $this->get(route('links.claim'))->assertRedirect(route('login'));
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(route('links.claim'));
+});
+
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 

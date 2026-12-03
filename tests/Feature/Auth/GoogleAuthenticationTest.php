@@ -16,6 +16,23 @@ test('google redirect route redirects to provider', function () {
     $response->assertRedirect('https://accounts.google.com/o/oauth2/v2/auth');
 });
 
+test('google sign in from the claim prompt returns an existing user to their links', function () {
+    $user = User::factory()->create(['email' => 'claim@example.com']);
+    $googleUser = Mockery::mock(SocialiteUser::class);
+    $googleUser->shouldReceive('getId')->andReturn('google-claim');
+    $googleUser->shouldReceive('getEmail')->andReturn($user->email);
+    $googleUser->shouldReceive('getAvatar')->andReturn(null);
+
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('redirect')->once()->andReturn(redirect('https://accounts.google.com'));
+    $provider->shouldReceive('user')->once()->andReturn($googleUser);
+    Socialite::shouldReceive('driver')->with('google')->twice()->andReturn($provider);
+
+    $this->get(route('auth.google', ['claim' => 1]))->assertRedirect('https://accounts.google.com');
+    $this->get(route('auth.google.callback'))->assertRedirect(route('links.claim', absolute: false));
+    $this->assertAuthenticatedAs($user);
+});
+
 test('google callback registers and logs in a new user', function () {
     $abstractUser = Mockery::mock(SocialiteUser::class);
     $abstractUser->shouldReceive('getId')->andReturn('google-123456');
