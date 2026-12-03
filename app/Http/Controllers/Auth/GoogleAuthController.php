@@ -48,6 +48,7 @@ class GoogleAuthController extends Controller
             ->orWhere('email', $googleUser->getEmail())
             ->first();
 
+        $isNew = false;
         if ($user) {
             $user->forceFill([
                 'google_id' => $user->google_id ?? $googleUser->getId(),
@@ -65,11 +66,16 @@ class GoogleAuthController extends Controller
             ]);
 
             event(new Registered($user));
+            $isNew = true;
         }
 
         Auth::login($user, true);
 
         $request->session()->regenerate();
+
+        if ($isNew) {
+            return redirect()->route('links.claim');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

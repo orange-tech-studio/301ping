@@ -15,10 +15,12 @@ use App\Models\Hyperlink;
 use App\Models\Logo;
 use App\Models\Tag;
 use App\Services\AnalyticsService;
+use App\Services\GuestSessionService;
 use App\Shortener;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Random\RandomException;
@@ -214,6 +216,14 @@ class HyperlinkController extends Controller
      */
     public function store(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode): JsonResponse
     {
+        $guestSessionId = null;
+        if (! auth()->check()) {
+            [$guestSessionId, $cookie] = GuestSessionService::getOrCreateGuestSessionId($request);
+            if ($cookie) {
+                Cookie::queue($cookie);
+            }
+        }
+
         $hyperlinkExists = Hyperlink::query()->where('url', $request->string('url'));
 
         if (auth()->check()) {
@@ -225,6 +235,17 @@ class HyperlinkController extends Controller
         $hyperlinkExists = $hyperlinkExists->first();
 
         if ($hyperlinkExists) {
+            if (auth()->check() && ! $hyperlinkExists->user_id) {
+                $hyperlinkExists->update([
+                    'user_id' => auth()->id(),
+                    'guest_session_id' => null,
+                ]);
+            } elseif (! auth()->check() && ! $hyperlinkExists->guest_session_id && $guestSessionId) {
+                $hyperlinkExists->update([
+                    'guest_session_id' => $guestSessionId,
+                ]);
+            }
+
             return response()->json([
                 'status' => true,
                 'message' => 'Shortened Url Already Exists',
@@ -243,6 +264,8 @@ class HyperlinkController extends Controller
 
         if (auth()->check()) {
             $hyperLinkData['user_id'] = auth()->id();
+        } else {
+            $hyperLinkData['guest_session_id'] = $guestSessionId;
         }
 
         $hyperlink = Hyperlink::create($hyperLinkData);

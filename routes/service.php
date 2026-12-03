@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\ProfileController;
@@ -14,6 +15,9 @@ Route::get('/plans', [SubscriptionController::class, 'plans'])->name('service.pl
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');
     Route::get('/api-token', [DashboardController::class, 'token'])->name('service.api-token');
+
+    Route::post('/links/claim-all', [HyperlinkClaimController::class, 'claimAll'])->name('service.links.claim-all');
+    Route::post('/links/{hyperlink}/claim', [HyperlinkClaimController::class, 'claim'])->name('service.links.claim');
 
     Route::controller(HyperlinkController::class)->group(function () {
         Route::get('/links/export', 'export')->name('service.links.export');

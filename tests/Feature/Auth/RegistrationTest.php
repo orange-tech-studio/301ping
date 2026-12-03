@@ -15,7 +15,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('links.claim', absolute: false));
 });
 
 test('registration blocks disposable emails when safety rule is enforced', function () {
@@ -60,5 +60,5 @@ test('registration allows valid real email domains when safety rule is enforced'
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('links.claim', absolute: false));
 });

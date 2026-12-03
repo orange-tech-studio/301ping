@@ -8,6 +8,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\ProfileController;
@@ -16,6 +17,10 @@ use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/links/claim', [HyperlinkClaimController::class, 'index'])->name('links.claim');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');

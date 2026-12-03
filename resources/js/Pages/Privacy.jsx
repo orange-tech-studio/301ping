@@ -5,20 +5,30 @@ const sections = [
         title: "Information we collect",
         paragraphs: [
             "When you create an account, we collect your name and email address, a securely hashed password, and an API access token for authenticated API requests.",
-            "When you create a short link, we store the destination URL and its short code. For each redirect, we update the link's visit count and most recent visit time."
+            "When you create a short link, we store the destination URL and its short code. For each redirect, we update the link's visit count and most recent visit time.",
+            "When you use 301 ping as a guest without signing in, we generate a high-entropy guest session token stored in an HttpOnly cookie so you can preserve and claim your created links if you choose to register."
         ]
     },
     {
         title: "How we use information",
         paragraphs: [
-            "We use this information to provide and maintain 301 ping, authenticate your account and API requests, manage your links, show link activity, and protect the service from misuse. We may also use your email address for account-related messages such as verification and password resets."
+            "We use this information to provide and maintain 301 ping, authenticate your account and API requests, associate guest-created links with your registered profile upon claim, show link activity, and protect the service from misuse. We may also use your email address for account-related messages such as verification and password resets."
         ]
     },
     {
-        title: "Cookies and technical information",
+        title: "Cookies and tracking technologies",
         paragraphs: [
-            "301 ping uses session cookies and related session data to support sign-in and secure interactions with the service. When you connect to the site, our hosting environment may also process technical request information, such as your IP address and browser user-agent, as part of operating and securing the service.",
-            "We use HeyCatch analytics to understand visits and interactions with the site. HeyCatch may process identifiers, IP address, browser and device information, page views, and clicks. If you sign in, we also associate analytics with your account ID, name, email address, plan, and signup date."
+            "301 ping uses first-party cookies and browser storage strictly necessary for the operation, security, and integrity of the service:",
+            "• Strictly necessary cookies: We use session cookies (laravel_session) to maintain sign-in state, security tokens (XSRF-TOKEN) to prevent cross-site request forgery, and guest session tokens (guest_session_token) to track links created by unregistered visitors so they can be securely claimed upon registration.",
+            "• Performance & analytics: With your consent, we use HeyCatch and Pan telemetry to understand traffic patterns, page load times, and interface interactions. HeyCatch and Pan process technical identifiers, browser and device metadata, page views, and clicks. If you are signed in, analytics may be associated with your account ID and subscription tier to help us troubleshoot and improve the platform.",
+            "• Cookie consent preferences: We store your cookie consent preferences in your browser's local storage to honor your choices across subsequent visits."
+        ]
+    },
+    {
+        title: "Managing your cookie choices",
+        paragraphs: [
+            "You can choose whether to allow optional analytics cookies. When you first visit 301 ping, you can accept all cookies, choose essential cookies only, or customize your preferences.",
+            "You can change your cookie preferences at any time by clicking 'Cookie Settings' in the footer of any page. You can also block or clear cookies using your browser settings, though disabling strictly necessary cookies may impact login sessions and guest link retention."
         ]
     },
     {
