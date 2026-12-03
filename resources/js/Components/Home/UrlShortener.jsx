@@ -157,9 +157,26 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         <ArrowIcon />
                     </button>
                 </div>
-                <p id="url-character-count" className="mt-2 font-mono text-xs text-muted" aria-live="polite">
-                    Pasted URL: {getCharacterCount(url)} characters
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <p id="url-character-count" className="font-mono text-xs text-muted" aria-live="polite">
+                        Pasted URL: {getCharacterCount(url)} characters
+                    </p>
+                    {url && (
+                        <>
+                            <span className="font-mono text-xs text-muted" aria-hidden="true">
+                                |
+                            </span>
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                disabled={submitting || downloading}
+                                className="font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
+                            >
+                                Reset
+                            </button>
+                        </>
+                    )}
+                </div>
             </form>
 
             <div
@@ -211,14 +228,6 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 >
                                     {downloading ? "Downloading..." : "Download QR Code"}
                                     <ArrowIcon />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    disabled={downloading}
-                                    className="shrink-0 font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
-                                >
-                                    Reset
                                 </button>
                             </div>
                         </div>
