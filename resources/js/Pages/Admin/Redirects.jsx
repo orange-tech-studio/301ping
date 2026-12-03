@@ -68,7 +68,9 @@ export default function Redirects({ auth, redirects, search }) {
                         <tbody>
                             {redirects.data.map((item) => {
                                 const destinationUrl = item.hyperlink?.url || item.url
-                                const location = [item.city, item.country_code || item.country].filter(Boolean).join(", ")
+                                const location = [item.city, item.country_code || item.country]
+                                    .filter(Boolean)
+                                    .join(", ")
                                 const clientInfo = [item.browser, item.os].filter(Boolean).join(" / ")
 
                                 return (
@@ -99,7 +101,10 @@ export default function Redirects({ auth, redirects, search }) {
                                             )}
                                         </td>
                                         <td className="max-w-[14rem] px-4 py-3 text-xs text-muted">
-                                            <span className="truncate block" title={item.referer || item.referer_host || "Direct"}>
+                                            <span
+                                                className="truncate block"
+                                                title={item.referer || item.referer_host || "Direct"}
+                                            >
                                                 {item.referer_host || item.referer || "Direct"}
                                             </span>
                                         </td>

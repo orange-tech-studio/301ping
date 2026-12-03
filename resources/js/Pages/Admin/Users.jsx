@@ -60,38 +60,55 @@ export default function Users({ auth, users, search, adminIds }) {
                                 <th className={th}>ID</th>
                                 <th className={th}>Name</th>
                                 <th className={th}>Email</th>
+                                <th className={th}>Subscription</th>
                                 <th className={th}>Verified</th>
                                 <th className={th}>Links</th>
                                 <th className={th}>Joined</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {users.data.map((u) => (
-                                <tr key={u.id} className="border-b border-line last:border-b-0">
-                                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-muted">
-                                        {u.id}
-                                    </td>
-                                    <td className="px-4 py-3 text-ink">
-                                        {u.name}
-                                        {adminIds.includes(u.id) && (
-                                            <span className="ml-2 border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent-dark">
-                                                Admin
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3 text-muted">{u.email}</td>
-                                    <td className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                        {u.email_verified_at ? "Yes" : "No"}
-                                    </td>
-                                    <td className="px-4 py-3 font-mono tabular-nums">{u.hyperlinks_count}</td>
-                                    <td className="px-4 py-3 font-mono text-xs text-muted">
-                                        {new Date(u.created_at).toLocaleDateString()}
-                                    </td>
-                                </tr>
-                            ))}
+                            {users.data.map((u) => {
+                                const tier = u.subscription?.tier || "Free"
+                                const isSubscribed = Boolean(u.subscription?.is_subscribed)
+
+                                return (
+                                    <tr key={u.id} className="border-b border-line last:border-b-0">
+                                        <td className="px-4 py-3 font-mono text-xs tabular-nums text-muted">
+                                            {u.id}
+                                        </td>
+                                        <td className="px-4 py-3 text-ink">
+                                            {u.name}
+                                            {adminIds.includes(u.id) && (
+                                                <span className="ml-2 border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent-dark">
+                                                    Admin
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 text-muted">{u.email}</td>
+                                        <td className="px-4 py-3 font-mono text-xs">
+                                            {isSubscribed ? (
+                                                <span className="border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-accent-dark">
+                                                    {tier}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted">Free</span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                            {u.email_verified_at ? "Yes" : "No"}
+                                        </td>
+                                        <td className="px-4 py-3 font-mono tabular-nums">
+                                            {u.hyperlinks_count}
+                                        </td>
+                                        <td className="px-4 py-3 font-mono text-xs text-muted">
+                                            {new Date(u.created_at).toLocaleDateString()}
+                                        </td>
+                                    </tr>
+                                )
+                            })}
                             {users.data.length === 0 && (
                                 <tr>
-                                    <td colSpan={6} className="px-4 py-8 text-center text-muted">
+                                    <td colSpan={7} className="px-4 py-8 text-center text-muted">
                                         No users found.
                                     </td>
                                 </tr>

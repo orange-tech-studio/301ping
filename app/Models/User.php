@@ -181,7 +181,7 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         $firstItem = $subscription->items->first();
-        $priceId = $firstItem ? $firstItem->price_id : null;
+        $priceId = $firstItem?->price_id;
         $plan = Plans::findByPriceId($priceId);
 
         return [

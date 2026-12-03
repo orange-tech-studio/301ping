@@ -15,6 +15,7 @@ class UserController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $users = User::query()
+            ->with(['subscriptions.items'])
             ->withCount('hyperlinks')
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%' . addcslashes($search, '%_\\') . '%';
@@ -22,7 +23,18 @@ class UserController extends Controller
             })
             ->latest()
             ->paginate(15, ['id', 'name', 'email', 'email_verified_at', 'created_at'])
-            ->withQueryString();
+            ->withQueryString()
+            ->through(function (User $user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'email_verified_at' => $user->email_verified_at,
+                    'created_at' => $user->created_at,
+                    'hyperlinks_count' => $user->hyperlinks_count,
+                    'subscription' => $user->subscriptionSummary(),
+                ];
+            });
 
         return Inertia::render('Admin/Users', [
             'users' => $users,

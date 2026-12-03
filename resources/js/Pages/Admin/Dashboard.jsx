@@ -17,16 +17,6 @@ const elementType = (item) => {
 
 const PAGE_SIZE = 50
 
-const DATE_RANGE_OPTIONS = [
-    { value: "7d", label: "Last 7 days (1 week)" },
-    { value: "24h", label: "Last 24 hours" },
-    { value: "14d", label: "Last 14 days (2 weeks)" },
-    { value: "30d", label: "Last 30 days" },
-    { value: "90d", label: "Last 90 days" },
-    { value: "all", label: "All time" },
-    { value: "custom", label: "Custom range..." }
-]
-
 const CHART_BOX = {
     width: 1000,
     height: 230,
@@ -168,23 +158,7 @@ export default function Dashboard({
     const [panSearch, setPanSearch] = useState("")
     const [panFilter, setPanFilter] = useState("all") // 'all', 'link', 'button'
     const [panPageFilter, setPanPageFilter] = useState("all")
-    const [panDateRange, setPanDateRange] = useState("7d") // '7d' (default 1 week), '24h', '14d', '30d', '90d', 'all', 'custom'
-    const [customStartDate, setCustomStartDate] = useState("")
-    const [customEndDate, setCustomEndDate] = useState("")
     const [panCurrentPage, setPanCurrentPage] = useState(1)
-
-    const activeDateRangeLabel = useMemo(() => {
-        const selected = DATE_RANGE_OPTIONS.find((opt) => opt.value === panDateRange)
-        if (panDateRange === "custom") {
-            if (customStartDate && customEndDate) {
-                return `${dateLabel(customStartDate)} – ${dateLabel(customEndDate)}`
-            }
-            if (customStartDate) return `From ${dateLabel(customStartDate)}`
-            if (customEndDate) return `Until ${dateLabel(customEndDate)}`
-            return "Custom Range"
-        }
-        return selected ? selected.label : "Last 7 days (1 week)"
-    }, [panDateRange, customStartDate, customEndDate])
 
     const availablePages = useMemo(() => {
         const pages = new Set()
@@ -322,9 +296,6 @@ export default function Dashboard({
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="inline-flex items-center rounded border border-line bg-paper px-2.5 py-1 font-mono text-xs text-muted">
-                                Range: {activeDateRangeLabel}
-                            </span>
-                            <span className="inline-flex items-center rounded border border-line bg-paper px-2.5 py-1 font-mono text-xs text-muted">
                                 {panTotals.elements} tracked elements
                             </span>
                         </div>
@@ -387,60 +358,12 @@ export default function Dashboard({
                                     ))}
                                 </select>
                             )}
-                            <select
-                                value={panDateRange}
-                                onChange={(e) => {
-                                    setPanDateRange(e.target.value)
-                                    setPanCurrentPage(1)
-                                }}
-                                aria-label="Filter by date range"
-                                className="border border-line bg-paper px-2.5 py-1.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-                            >
-                                {DATE_RANGE_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
-                                ))}
-                            </select>
-                            {panDateRange === "custom" && (
-                                <div className="flex items-center gap-1.5 font-mono text-xs text-muted">
-                                    <input
-                                        type="date"
-                                        value={customStartDate}
-                                        onChange={(e) => {
-                                            setCustomStartDate(e.target.value)
-                                            setPanCurrentPage(1)
-                                        }}
-                                        aria-label="Start date"
-                                        className="border border-line bg-paper px-2 py-1 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-                                    />
-                                    <span>–</span>
-                                    <input
-                                        type="date"
-                                        value={customEndDate}
-                                        onChange={(e) => {
-                                            setCustomEndDate(e.target.value)
-                                            setPanCurrentPage(1)
-                                        }}
-                                        aria-label="End date"
-                                        className="border border-line bg-paper px-2 py-1 font-mono text-xs text-ink focus:border-accent focus:outline-none"
-                                    />
-                                </div>
-                            )}
-                            {(panSearch ||
-                                panPageFilter !== "all" ||
-                                panFilter !== "all" ||
-                                panDateRange !== "7d" ||
-                                customStartDate ||
-                                customEndDate) && (
+                            {(panSearch || panPageFilter !== "all" || panFilter !== "all") && (
                                 <button
                                     onClick={() => {
                                         setPanSearch("")
                                         setPanPageFilter("all")
                                         setPanFilter("all")
-                                        setPanDateRange("7d")
-                                        setCustomStartDate("")
-                                        setCustomEndDate("")
                                         setPanCurrentPage(1)
                                     }}
                                     className="font-mono text-xs text-muted hover:text-ink underline"
