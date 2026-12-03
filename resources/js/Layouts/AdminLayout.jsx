@@ -4,7 +4,8 @@ import { Link } from "@inertiajs/react"
 const navItems = [
     { key: "admin.dashboard", label: "Dashboard", index: "01" },
     { key: "admin.users", label: "Users", index: "02" },
-    { key: "admin.links", label: "Links", index: "03" }
+    { key: "admin.links", label: "Links", index: "03" },
+    { key: "admin.redirects", label: "Redirects", index: "04" }
 ]
 
 export default function AdminLayout({ user, header, children }) {
