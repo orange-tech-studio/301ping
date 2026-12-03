@@ -17,7 +17,10 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [originalUrlCharacterCount, setOriginalUrlCharacterCount] = useState(null)
     const [qrCode, setQrCode] = useState(null)
     const [copied, setCopied] = useState(false)
+    const [shareCopied, setShareCopied] = useState(false)
     const [downloading, setDownloading] = useState(false)
+    const [sharing, setSharing] = useState(false)
+    const [socialShareOpen, setSocialShareOpen] = useState(false)
     const [submitting, setSubmitting] = useState(false)
     const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(null)
     const [showClaimModal, setShowClaimModal] = useState(false)
@@ -29,6 +32,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setOriginalUrlCharacterCount(null)
         setQrCode(null)
         setCopied(false)
+        setShareCopied(false)
+        setSocialShareOpen(false)
     }
 
     const handleSubmit = (e) => {
@@ -37,6 +42,9 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setShortUrl(null)
         setOriginalUrlCharacterCount(null)
         setQrCode(null)
+        setCopied(false)
+        setShareCopied(false)
+        setSocialShareOpen(false)
 
         if (!url) {
             setError("A URL is required.")
@@ -81,6 +89,41 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                 setError("Could not copy the link. Please try again.")
             })
         if (unclaimedLinksCount > 0) setShowClaimModal(true)
+    }
+
+    const handleShare = async () => {
+        if (!shortUrl || sharing) return
+        if (unclaimedLinksCount > 0) setShowClaimModal(true)
+
+        if (!navigator.share) {
+            navigator.clipboard
+                .writeText(shortUrl)
+                .then(() => {
+                    setShareCopied(true)
+                    setTimeout(() => setShareCopied(false), 2000)
+                })
+                .catch(() => {
+                    setError("Could not copy the link. Please try again.")
+                })
+            return
+        }
+
+        setSharing(true)
+        try {
+            await navigator.share({ url: shortUrl })
+        } catch (err) {
+            if (err?.name !== "AbortError") {
+                setError("Could not share the link. Please try again.")
+            }
+        } finally {
+            setSharing(false)
+        }
+    }
+
+    const handleSocialShareToggle = () => {
+        const isOpening = !socialShareOpen
+        setSocialShareOpen(isOpening)
+        if (isOpening && unclaimedLinksCount > 0) setShowClaimModal(true)
     }
 
     const handleDownloadQr = async () => {
@@ -229,8 +272,67 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     {downloading ? "Downloading..." : "Download QR Code"}
                                     <ArrowIcon />
                                 </button>
+                                <button
+                                    type="button"
+                                    onClick={handleShare}
+                                    disabled={sharing}
+                                    className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 transition-colors"
+                                >
+                                    {sharing ? "Sharing..." : shareCopied ? "Copied" : "Share"}
+                                    <ArrowIcon />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSocialShareToggle}
+                                    aria-expanded={socialShareOpen}
+                                    aria-controls="social-share-options"
+                                    className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark transition-colors"
+                                >
+                                    {socialShareOpen ? "Close socials" : "Social share"}
+                                    <ArrowIcon
+                                        className={`h-4 w-4 ${socialShareOpen ? "rotate-180 text-accent-dark" : ""}`}
+                                    />
+                                </button>
                             </div>
                         </div>
+                        {socialShareOpen && (
+                            <div
+                                id="social-share-options"
+                                className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4"
+                            >
+                                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                                    Share on
+                                </span>
+                                {[
+                                    {
+                                        name: "Facebook",
+                                        href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shortUrl)}`
+                                    },
+                                    {
+                                        name: "X",
+                                        href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shortUrl)}`
+                                    },
+                                    {
+                                        name: "WhatsApp",
+                                        href: `https://wa.me/?text=${encodeURIComponent(shortUrl)}`
+                                    },
+                                    {
+                                        name: "LinkedIn",
+                                        href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shortUrl)}`
+                                    }
+                                ].map(({ name, href }) => (
+                                    <a
+                                        key={name}
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="font-mono text-xs text-ink underline underline-offset-4 hover:text-accent-dark"
+                                    >
+                                        {name}
+                                    </a>
+                                ))}
+                            </div>
+                        )}
                         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                             <p className="font-mono text-xs leading-5 text-muted" aria-live="polite">
                                 Original URL: {originalUrlCharacterCount} characters · Short URL:{" "}
