@@ -17,7 +17,9 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [originalUrlCharacterCount, setOriginalUrlCharacterCount] = useState(null)
     const [qrCode, setQrCode] = useState(null)
     const [copied, setCopied] = useState(false)
+    const [shareCopied, setShareCopied] = useState(false)
     const [downloading, setDownloading] = useState(false)
+    const [sharing, setSharing] = useState(false)
     const [submitting, setSubmitting] = useState(false)
     const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(null)
     const [showClaimModal, setShowClaimModal] = useState(false)
@@ -29,6 +31,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setOriginalUrlCharacterCount(null)
         setQrCode(null)
         setCopied(false)
+        setShareCopied(false)
     }
 
     const handleSubmit = (e) => {
@@ -37,6 +40,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setShortUrl(null)
         setOriginalUrlCharacterCount(null)
         setQrCode(null)
+        setCopied(false)
+        setShareCopied(false)
 
         if (!url) {
             setError("A URL is required.")
@@ -81,6 +86,35 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                 setError("Could not copy the link. Please try again.")
             })
         if (unclaimedLinksCount > 0) setShowClaimModal(true)
+    }
+
+    const handleShare = async () => {
+        if (!shortUrl || sharing) return
+        if (unclaimedLinksCount > 0) setShowClaimModal(true)
+
+        if (!navigator.share) {
+            navigator.clipboard
+                .writeText(shortUrl)
+                .then(() => {
+                    setShareCopied(true)
+                    setTimeout(() => setShareCopied(false), 2000)
+                })
+                .catch(() => {
+                    setError("Could not copy the link. Please try again.")
+                })
+            return
+        }
+
+        setSharing(true)
+        try {
+            await navigator.share({ url: shortUrl })
+        } catch (err) {
+            if (err?.name !== "AbortError") {
+                setError("Could not share the link. Please try again.")
+            }
+        } finally {
+            setSharing(false)
+        }
     }
 
     const handleDownloadQr = async () => {
@@ -157,9 +191,26 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         <ArrowIcon />
                     </button>
                 </div>
-                <p id="url-character-count" className="mt-2 font-mono text-xs text-muted" aria-live="polite">
-                    Pasted URL: {getCharacterCount(url)} characters
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <p id="url-character-count" className="font-mono text-xs text-muted" aria-live="polite">
+                        Pasted URL: {getCharacterCount(url)} characters
+                    </p>
+                    {url && (
+                        <>
+                            <span className="font-mono text-xs text-muted" aria-hidden="true">
+                                |
+                            </span>
+                            <button
+                                type="button"
+                                onClick={handleReset}
+                                disabled={submitting || downloading}
+                                className="font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
+                            >
+                                Reset
+                            </button>
+                        </>
+                    )}
+                </div>
             </form>
 
             <div
@@ -214,13 +265,50 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={handleReset}
-                                    disabled={downloading}
-                                    className="shrink-0 font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
+                                    onClick={handleShare}
+                                    disabled={sharing}
+                                    className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 transition-colors"
                                 >
-                                    Reset
+                                    {sharing ? "Sharing..." : shareCopied ? "Copied" : "Share"}
+                                    <ArrowIcon />
                                 </button>
                             </div>
+                        </div>
+                        <div
+                            id="social-share-options"
+                            className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4"
+                        >
+                            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                                Share on
+                            </span>
+                            {[
+                                {
+                                    name: "Facebook",
+                                    href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shortUrl)}`
+                                },
+                                {
+                                    name: "X",
+                                    href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shortUrl)}`
+                                },
+                                {
+                                    name: "WhatsApp",
+                                    href: `https://wa.me/?text=${encodeURIComponent(shortUrl)}`
+                                },
+                                {
+                                    name: "LinkedIn",
+                                    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shortUrl)}`
+                                }
+                            ].map(({ name, href }) => (
+                                <a
+                                    key={name}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-mono text-xs text-ink underline underline-offset-4 hover:text-accent-dark"
+                                >
+                                    {name}
+                                </a>
+                            ))}
                         </div>
                         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                             <p className="font-mono text-xs leading-5 text-muted" aria-live="polite">

@@ -90,7 +90,7 @@ export default function Hero({ activeLinkCount }) {
                         </div>
                     </div>
 
-                    <div className="relative mt-8 lg:col-span-7 lg:col-start-6 lg:row-start-2 lg:mt-0">
+                    <div className="relative mt-8 lg:col-span-8 lg:col-start-5 lg:row-start-2 lg:mt-0">
                         <div
                             className="pointer-events-none absolute right-full top-10 hidden w-16 border-t-2 border-ink lg:block"
                             aria-hidden="true"
@@ -103,7 +103,7 @@ export default function Hero({ activeLinkCount }) {
                         </p>
                     </div>
 
-                    <div className="relative mt-10 lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:pr-8">
+                    <div className="relative mt-10 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:pr-8">
                         <div className="mb-6 border-l-2 border-accent pl-4 lg:hidden">
                             <div className="flex justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
                                 <span>Not just a shortener</span>
