@@ -52,14 +52,18 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('links.claim', absolute: false));
     }
 
     /**
      * Display the registration view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Register');
+        $email = $request->query('email');
+
+        return Inertia::render('Auth/Register', [
+            'email' => is_string($email) ? mb_substr($email, 0, 255) : '',
+        ]);
     }
 }

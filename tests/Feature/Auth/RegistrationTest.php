@@ -1,9 +1,21 @@
 <?php
 
+use Inertia\Testing\AssertableInertia as Assert;
+
 test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200);
+});
+
+test('registration accepts an email to prefill the form', function () {
+    $this->get(route('register', ['email' => 'guest+links@example.com']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Auth/Register')
+            ->where('email', 'guest+links@example.com'));
+
+    $this->get('/register?email[]=invalid')
+        ->assertInertia(fn (Assert $page) => $page->where('email', ''));
 });
 
 test('new users can register', function () {
@@ -15,7 +27,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('links.claim', absolute: false));
 });
 
 test('registration blocks disposable emails when safety rule is enforced', function () {
@@ -60,5 +72,5 @@ test('registration allows valid real email domains when safety rule is enforced'
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('links.claim', absolute: false));
 });

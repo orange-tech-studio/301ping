@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
 
+        $middleware->encryptCookies(except: [
+            'guest_session_token',
+        ]);
+
         $middleware->prepend(AddStrictTransportSecurityHeader::class);
         $middleware->append(RedirectWwwToApex::class);
 

@@ -4,8 +4,16 @@ const sections = [
     {
         title: "Using 301 ping",
         paragraphs: [
-            "301 ping lets you create and manage short links and related tools. By using the service, you agree to these terms. If you use 301 ping on behalf of an organization, you confirm that you have authority to accept these terms for it.",
+            "301 ping lets you create and manage short links and related tools, both as a registered user and as a guest. By accessing or using the service, you agree to these terms. If you use 301 ping on behalf of an organization, you confirm that you have authority to accept these terms for it.",
             "You must be able to form a binding agreement where you live. You are responsible for keeping your account credentials secure and for activity carried out through your account."
+        ]
+    },
+    {
+        title: "Guest links and claiming",
+        paragraphs: [
+            "Guests may create short links without registering. Unregistered links are linked to a temporary, secure browser guest session cookie.",
+            "When you register or sign in using the same browser profile, you may claim eligible unclaimed links associated with that guest session into your account. Once claimed, links become part of your account inventory with all previous analytics and redirect behavior preserved.",
+            "Guest sessions depend on local browser cookie storage; clearing your browser data or using private browsing may prevent recovery or claiming of unclaimed guest links."
         ]
     },
     {
@@ -19,6 +27,12 @@ const sections = [
         title: "Short links and destinations",
         paragraphs: [
             "A short link redirects visitors to the destination you choose. We do not control or endorse third-party destination sites, and we are not responsible for their content, availability, or practices. Visitors should use their own judgment before opening or relying on a destination."
+        ]
+    },
+    {
+        title: "Cookies and privacy",
+        paragraphs: [
+            "Our collection, use, and handling of account data, guest session tokens, and analytics are governed by our Privacy Policy. By using 301 ping, you acknowledge our use of essential cookies required for session security, authentication, and guest link management, and may adjust optional analytics preferences at any time."
         ]
     },
     {

@@ -1,3 +1,5 @@
+import { openCookieSettings } from "@/Components/SiteNotice"
+
 const footerLinks = [
     { label: "Founder", href: () => route("founder") },
     { label: "Link safety", href: () => route("safety") },
@@ -94,7 +96,7 @@ export default function Footer() {
                 <div className="flex flex-col gap-4 pt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/50 sm:flex-row sm:items-center sm:justify-between">
                     <p>© {new Date().getFullYear()} 301 Ping</p>
                     <nav aria-label="Legal">
-                        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
                             {legalLinks.map((link) => (
                                 <li key={link.label}>
                                     <a
@@ -105,6 +107,15 @@ export default function Footer() {
                                     </a>
                                 </li>
                             ))}
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={openCookieSettings}
+                                    className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent uppercase"
+                                >
+                                    Cookie Settings
+                                </button>
+                            </li>
                         </ul>
                     </nav>
                 </div>

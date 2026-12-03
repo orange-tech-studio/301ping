@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property Source|string $source
  * @property string $last_visit
  * @property string $user_id
+ * @property string $guest_session_id
  * @property string $logo_id
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -39,6 +40,7 @@ class Hyperlink extends Model
      */
     protected $fillable = [
         'user_id',
+        'guest_session_id',
         'url',
         'shot_slug',
         'visits',

@@ -1,4 +1,4 @@
-export default function GoogleAuthButton() {
+export default function GoogleAuthButton({ claim = false }) {
     return (
         <>
             <div className="relative my-8 text-center">
@@ -11,7 +11,7 @@ export default function GoogleAuthButton() {
             </div>
 
             <a
-                href={route("auth.google")}
+                href={route("auth.google", claim ? { claim: 1 } : {})}
                 className="flex w-full items-center justify-center gap-3 border border-line bg-paper px-4 py-3.5 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink transition-colors hover:border-ink hover:bg-neutral-50 active:translate-y-px"
             >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
