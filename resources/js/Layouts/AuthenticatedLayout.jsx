@@ -1,9 +1,9 @@
 import Header from "@/Components/Header"
 
-export default function AuthenticatedLayout({ user, header, children }) {
+export default function AuthenticatedLayout({ user, header, children, unclaimedLinksCount }) {
     return (
         <div className="min-h-screen flex flex-col bg-paper">
-            <Header isAuthenticated={true} user={user} />
+            <Header isAuthenticated={true} user={user} unclaimedLinksCount={unclaimedLinksCount} />
 
             {header && (
                 <header className="bg-paper border-b border-line">

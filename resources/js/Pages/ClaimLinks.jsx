@@ -8,6 +8,7 @@ import axios from "axios"
 export default function ClaimLinks({ auth, links = [] }) {
     const showToast = useToast()
     const [claimableLinks, setClaimableLinks] = useState(links)
+    const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(links.length)
     const [claimingId, setClaimingId] = useState(null)
     const [claimingAll, setClaimingAll] = useState(false)
     const [copiedSlug, setCopiedSlug] = useState(null)
@@ -32,6 +33,7 @@ export default function ClaimLinks({ auth, links = [] }) {
             if (response.data.status) {
                 showToast(response.data.message || "Link claimed successfully.", "success")
                 setClaimableLinks((prev) => prev.filter((item) => item.id !== link.id))
+                setUnclaimedLinksCount(response.data.remaining_count)
             } else {
                 showToast(response.data.message || "Failed to claim link.", "error")
             }
@@ -52,6 +54,7 @@ export default function ClaimLinks({ auth, links = [] }) {
             if (response.data.status) {
                 showToast(response.data.message || "All links claimed successfully.", "success")
                 setClaimableLinks([])
+                setUnclaimedLinksCount(0)
             } else {
                 showToast(response.data.message || "Failed to claim links.", "error")
             }
@@ -66,6 +69,7 @@ export default function ClaimLinks({ auth, links = [] }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
+            unclaimedLinksCount={unclaimedLinksCount}
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>

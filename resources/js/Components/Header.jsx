@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react"
+import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
 import Dropdown from "@/Components/Dropdown"
 import { analytics } from "@heycatch/sdk"
@@ -44,9 +44,11 @@ function MenuIcon({ name, className = "h-4 w-4" }) {
     )
 }
 
-export default function Header({ isAuthenticated = false, user = null }) {
+export default function Header({ isAuthenticated = false, user = null, unclaimedLinksCount: countOverride }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
     const [servicesOpen, setServicesOpen] = useState(false)
+    const { unclaimedLinksCount = 0 } = usePage().props
+    const claimCount = countOverride ?? unclaimedLinksCount
 
     const linkClass = "relative py-2 font-grotesk text-sm text-muted hover:text-ink transition-colors"
     const linkActiveClass =
@@ -252,6 +254,13 @@ export default function Header({ isAuthenticated = false, user = null }) {
                                     <MenuIcon name="branding" />
                                     Branding
                                 </Dropdown.Link>
+                                <Dropdown.Link
+                                    href={route("links.claim")}
+                                    className="inline-flex items-center gap-2"
+                                >
+                                    <MenuIcon name="links" />
+                                    Claim links ({claimCount})
+                                </Dropdown.Link>
                                 {user?.is_admin && (
                                     <Dropdown.Link
                                         href={route("admin.dashboard")}
@@ -377,6 +386,14 @@ export default function Header({ isAuthenticated = false, user = null }) {
                             >
                                 <MenuIcon name="branding" className="h-[18px] w-[18px] text-muted" />
                                 Branding
+                            </Link>
+                            <Link
+                                href={route("links.claim")}
+                                className={mobileLinkClass}
+                                onClick={() => setMobileMenuOpen(false)}
+                            >
+                                <MenuIcon name="links" className="h-[18px] w-[18px] text-muted" />
+                                Claim links ({claimCount})
                             </Link>
                             {user?.is_admin && (
                                 <Link

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Hyperlink;
 use App\Services\BlogService;
+use App\Services\GuestSessionService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +44,13 @@ class HandleInertiaRequests extends Middleware
                     'is_admin' => $user->isAdmin(),
                 ]) : null,
             ],
+            'unclaimedLinksCount' => function () use ($request, $user): int {
+                $guestSessionId = $user ? GuestSessionService::getSessionIdFromRequest($request) : null;
+
+                return $guestSessionId
+                    ? Hyperlink::query()->whereNull('user_id')->where('guest_session_id', $guestSessionId)->count()
+                    : 0;
+            },
             'paddle' => [
                 'client_side_token' => config('cashier.client_side_token'),
                 'seller_id' => config('cashier.seller_id'),

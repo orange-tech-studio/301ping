@@ -107,7 +107,55 @@ test('claim page shows empty list when no guest links exist for session', functi
     $response->assertInertia(fn (Assert $page) => $page
         ->component('ClaimLinks')
         ->has('links', 0)
+        ->where('unclaimedLinksCount', 0)
     );
+});
+
+test('the shared unclaimed links count only includes unowned links in the current guest session', function () {
+    $rawToken = Str::random(64);
+    $guestSessionId = GuestSessionService::hashToken($rawToken);
+    $user = User::factory()->create();
+
+    $links = Hyperlink::factory()->count(2)->create([
+        'user_id' => null,
+        'guest_session_id' => $guestSessionId,
+    ]);
+    Hyperlink::factory()->create([
+        'user_id' => null,
+        'guest_session_id' => GuestSessionService::hashToken(Str::random(64)),
+    ]);
+    Hyperlink::factory()->create([
+        'user_id' => $user->id,
+        'guest_session_id' => $guestSessionId,
+    ]);
+
+    $this->actingAs($user)
+        ->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
+        ->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page->where('unclaimedLinksCount', 2));
+
+    $this->post(route('service.links.claim', $links->first()))
+        ->assertJsonPath('remaining_count', 1);
+
+    $this->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page->where('unclaimedLinksCount', 1));
+});
+
+test('the shared unclaimed links count is zero for invalid guest session cookies and guests', function () {
+    $rawToken = Str::random(64);
+    Hyperlink::factory()->create([
+        'user_id' => null,
+        'guest_session_id' => GuestSessionService::hashToken($rawToken),
+    ]);
+
+    $this->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
+        ->get('/')
+        ->assertInertia(fn (Assert $page) => $page->where('unclaimedLinksCount', 0));
+
+    $this->actingAs(User::factory()->create())
+        ->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, 'invalid')
+        ->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page->where('unclaimedLinksCount', 0));
 });
 
 test('authenticated user can claim a single guest link from their session', function () {
