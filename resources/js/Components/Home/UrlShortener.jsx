@@ -131,24 +131,14 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         className="peer w-full min-w-0 border-0 bg-transparent p-0 font-mono text-base sm:text-lg text-ink placeholder:text-muted focus:ring-0 focus:outline-none"
                         autoFocus={true}
                     />
-                    <div className={`flex shrink-0 items-center gap-4 ${home ? "self-end" : ""}`}>
-                        <button
-                            type="button"
-                            onClick={handleReset}
-                            disabled={submitting || downloading}
-                            className={`font-mono text-xs text-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 transition-[opacity,visibility,color] duration-300 ${shortUrl ? "visible opacity-100" : "invisible opacity-0"}`}
-                        >
-                            Reset
-                        </button>
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="group inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1"
-                        >
-                            {submitting ? "Generating" : "Generate"}
-                            <ArrowIcon />
-                        </button>
-                    </div>
+                    <button
+                        type="submit"
+                        disabled={submitting}
+                        className={`group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1 ${home ? "self-end" : ""}`}
+                    >
+                        {submitting ? "Generating" : "Generate"}
+                        <ArrowIcon />
+                    </button>
                 </div>
                 <p id="url-character-count" className="mt-2 font-mono text-xs text-muted" aria-live="polite">
                     Pasted URL: {getCharacterCount(url)} characters
@@ -204,6 +194,14 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 >
                                     {downloading ? "Downloading..." : "Download QR Code"}
                                     <ArrowIcon />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleReset}
+                                    disabled={downloading}
+                                    className="shrink-0 font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
+                                >
+                                    Reset
                                 </button>
                             </div>
                         </div>
