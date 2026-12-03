@@ -18,10 +18,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('/links/claim', [HyperlinkClaimController::class, 'index'])->name('links.claim');
-});
-
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -29,10 +25,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/billing', [BillingController::class, 'index'])->name('billing');
     Route::get('/billing/invoices/{transaction}/download', [BillingController::class, 'downloadInvoice'])
         ->name('billing.invoices.download');
+    Route::get('/links/claim', [HyperlinkClaimController::class, 'index'])->name('links.claim');
 
     Route::inertia('/links', 'Links')->name('links');
     Route::get('/links/{shot_slug}', [HyperlinkController::class, 'details'])->name('links.show');
     Route::inertia('/tags', 'Tags')->name('tags');
+
+
 });
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
