@@ -1,0 +1,4 @@
+Contact: mailto:hello@301p.ing
+Expires: 2027-12-04T00:00:00Z
+Canonical: https://301p.ing/.well-known/security.txt
+Preferred-Languages: en

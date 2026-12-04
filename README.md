@@ -44,6 +44,10 @@ Shorten the current page and copy its short link directly from the browser toolb
 
 Destinations are validated before shortening. Only HTTP and HTTPS URLs are accepted by default. The application also blocks configured dangerous domains and keywords, private or reserved hosts, and file extensions outside the configured allowlist. See [`config/url_safety.php`](config/url_safety.php) for the current rules.
 
+### Security reporting
+
+Report security vulnerabilities privately using the contact listed in [`security.txt`](public/.well-known/security.txt). Review its contact information and renew its expiry before 2027-12-04.
+
 ## Requirements
 
 - PHP 8.4+
