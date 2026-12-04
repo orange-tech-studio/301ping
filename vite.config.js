@@ -6,8 +6,9 @@ export default defineConfig({
     server: {
         host: "0.0.0.0",
         port: 5173,
+        allowedHosts: ["app.301ping.kiri.local", ".301ping.kiri.local"],
         hmr: {
-            host: "192.168.4.250"
+            host: "app.301ping.kiri.local"
         }
     },
     plugins: [

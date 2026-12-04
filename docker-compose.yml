@@ -17,9 +17,3 @@ services:
             DB_DATABASE: ${DB_DATABASE:-301ping}
             DB_USERNAME: ${DB_USERNAME:-root}
             DB_PASSWORD: ${DB_PASSWORD:-root_password}
-        networks:
-            - database_default
-
-networks:
-    database_default:
-        external: true
