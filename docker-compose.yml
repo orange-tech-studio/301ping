@@ -6,8 +6,8 @@ services:
         container_name: 301ping
         restart: unless-stopped
         ports:
-            - "8082:8082"
             - "5173:5173"
+            - "8082:8082"
         volumes:
             - .:/var/www
         environment:
