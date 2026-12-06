@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import Reveal from "@/Components/Home/Reveal"
+import { useTranslation } from "@/i18n"
 
 const EXTENSIONS = {
     chrome: {
@@ -55,6 +56,7 @@ function getBrowserExtension() {
 
 export default function BrowserExtension() {
     const [browser, setBrowser] = useState(null)
+    const { t } = useTranslation()
 
     useEffect(() => {
         setBrowser(getBrowserExtension())
@@ -66,7 +68,7 @@ export default function BrowserExtension() {
         <section className="border-b border-line bg-ink text-paper" aria-labelledby="extension-heading">
             <div className="mx-auto max-w-grid px-6 md:px-10 lg:px-16 py-20 md:py-28">
                 <Reveal className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/60 mb-8">
-                    02 / 301 ping for {browser ? EXTENSIONS[browser].label : "your browser"}
+                    02 / 301 ping {t("For your browser")} {browser ? EXTENSIONS[browser].label : ""}
                 </Reveal>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-14">
@@ -75,11 +77,12 @@ export default function BrowserExtension() {
                             id="extension-heading"
                             className="font-editorial font-normal text-paper text-5xl sm:text-6xl leading-[1.05] mb-6"
                         >
-                            Shorten the page you’re on.
+                            {t("Shorten the page you’re on.")}
                         </h2>
                         <p className="font-grotesk text-base sm:text-lg text-paper/70 max-w-md mb-8">
-                            One click from your browser toolbar turns the current page into a short link—and
-                            copies it, ready to share.
+                            {t(
+                                "One click from your browser toolbar turns the current page into a short link—and copies it, ready to share."
+                            )}
                         </p>
                         <div className="flex flex-wrap gap-3">
                             {extensions.map((extension) => (
@@ -90,13 +93,13 @@ export default function BrowserExtension() {
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center justify-center gap-3 bg-accent px-6 py-4 font-grotesk text-sm font-bold uppercase tracking-[0.08em] text-ink transition-colors hover:bg-accent-dark hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
                                 >
-                                    Add to {extension.label}
+                                    {t("Add to {browser}", { browser: extension.label })}
                                     <span aria-hidden="true">↗</span>
                                 </a>
                             ))}
                         </div>
                         <p className="font-mono text-xs text-paper/60 mt-4">
-                            Open a page. Click the icon. Paste your link anywhere.
+                            {t("Open a page. Click the icon. Paste your link anywhere.")}
                         </p>
                     </Reveal>
 
@@ -111,10 +114,10 @@ export default function BrowserExtension() {
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="font-grotesk font-bold text-paper text-base mb-2">
-                                    {benefit.title}
+                                    {t(benefit.title)}
                                 </h3>
                                 <p className="font-grotesk text-sm text-paper/70 leading-relaxed">
-                                    {benefit.body}
+                                    {t(benefit.body)}
                                 </p>
                             </Reveal>
                         ))}

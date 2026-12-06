@@ -1,4 +1,5 @@
 import Reveal from "@/Components/Home/Reveal"
+import { useTranslation } from "@/i18n"
 
 const TESTIMONIALS = [
     {
@@ -24,24 +25,28 @@ const TESTIMONIALS = [
 ]
 
 export default function Testimonial() {
+    const { t } = useTranslation()
+
     return (
         <section className="border-b border-line bg-paper" aria-labelledby="testimonial-heading">
             <div className="mx-auto max-w-grid px-6 py-20 md:px-10 md:py-28 lg:px-16">
                 <div className="mb-12 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
                     <Reveal className="md:col-span-7">
                         <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                            06 / Client perspective
+                            06 / {t("Client perspective")}
                         </p>
                         <h2
                             id="testimonial-heading"
                             className="max-w-3xl font-editorial text-4xl leading-[1.05] text-ink sm:text-5xl md:text-6xl"
                         >
-                            Good links. Better work.
+                            {t("Good links. Better work.")}
                         </h2>
                     </Reveal>
                     <Reveal delay={80} className="md:col-span-5 md:justify-self-end">
                         <p className="max-w-md text-base leading-relaxed text-muted">
-                            A look at how teams use 301 Ping to keep the links they share clean and organized.
+                            {t(
+                                "A look at how teams use 301 Ping to keep the links they share clean and organized."
+                            )}
                         </p>
                     </Reveal>
                 </div>
@@ -63,10 +68,10 @@ export default function Testimonial() {
                                     “
                                 </span>
                                 <blockquote className="-mt-8 font-editorial text-2xl leading-[1.2] text-ink sm:text-3xl">
-                                    {testimonial.quote}
+                                    {t(testimonial.quote)}
                                 </blockquote>
                                 {testimonial.outcome && (
-                                    <p className="font-semibold text-ink">{testimonial.outcome}</p>
+                                    <p className="font-semibold text-ink">{t(testimonial.outcome)}</p>
                                 )}
                                 <figcaption className="flex flex-wrap items-end justify-between gap-5 border-t border-line pt-5 font-grotesk">
                                     <div className="flex items-center gap-3">
@@ -95,7 +100,7 @@ export default function Testimonial() {
                                         rel="noopener noreferrer"
                                         className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-accent-dark underline underline-offset-4 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
                                     >
-                                        Visit website
+                                        {t("Visit website")}
                                         <span aria-hidden="true">↗</span>
                                     </a>
                                 </figcaption>

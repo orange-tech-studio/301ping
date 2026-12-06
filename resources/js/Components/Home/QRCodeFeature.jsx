@@ -1,4 +1,5 @@
 import Reveal from "@/Components/Home/Reveal"
+import { useTranslation } from "@/i18n"
 
 const QR_SIZE = 25
 
@@ -61,11 +62,13 @@ function QRArtwork() {
 }
 
 export default function QRCodeFeature() {
+    const { t } = useTranslation()
+
     return (
         <section className="border-b border-line bg-ink text-paper" aria-labelledby="qr-code-heading">
             <div className="mx-auto max-w-grid px-6 md:px-10 lg:px-16 py-20 md:py-28">
                 <Reveal className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/60 mb-8">
-                    04 / Branded QR codes
+                    04 / {t("Branded QR codes")}
                 </Reveal>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-12 items-center">
@@ -74,11 +77,12 @@ export default function QRCodeFeature() {
                             id="qr-code-heading"
                             className="font-editorial text-paper text-5xl sm:text-6xl leading-[1.05] mb-6"
                         >
-                            A URL shortener with QR codes.
+                            {t("A URL shortener with QR codes.")}
                         </h2>
                         <p className="font-grotesk text-base sm:text-lg text-paper/70 max-w-2xl leading-relaxed">
-                            Turn a saved short link into a QR code you can download for print or digital
-                            sharing. Paid plans let you add your own logo to the code.
+                            {t(
+                                "Turn a saved short link into a QR code you can download for print or digital sharing. Paid plans let you add your own logo to the code."
+                            )}
                         </p>
                     </Reveal>
 
@@ -100,7 +104,7 @@ export default function QRCodeFeature() {
                             <div className="relative w-52 rotate-[-4deg] border border-ink/10 bg-white p-4 text-ink shadow-2xl sm:w-64 sm:p-5">
                                 <div className="mb-3 flex items-center justify-between">
                                     <span className="font-grotesk text-[10px] font-bold uppercase tracking-[0.12em]">
-                                        Scan to visit
+                                        {t("Scan to visit")}
                                     </span>
                                     <span className="h-2 w-2 rounded-full bg-accent" />
                                 </div>
@@ -117,8 +121,8 @@ export default function QRCodeFeature() {
                                     M
                                 </span>
                                 <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-paper/70">
-                                    Your logo
-                                    <span className="block text-paper">Center stage</span>
+                                    {t("Your logo")}
+                                    <span className="block text-paper">{t("Center stage")}</span>
                                 </span>
                             </div>
                         </div>
@@ -129,19 +133,19 @@ export default function QRCodeFeature() {
                     <Reveal>
                         <span className="font-mono text-xs text-paper/50">01</span>
                         <h3 className="font-grotesk font-bold text-paper text-base mt-3 mb-2">
-                            Ready to download
+                            {t("Ready to download")}
                         </h3>
                         <p className="font-grotesk text-sm text-paper/70 leading-relaxed max-w-md">
-                            Create a crisp QR code for a short link and take it anywhere you share.
+                            {t("Create a crisp QR code for a short link and take it anywhere you share.")}
                         </p>
                     </Reveal>
                     <Reveal delay={80}>
                         <span className="font-mono text-xs text-paper/50">02</span>
                         <h3 className="font-grotesk font-bold text-paper text-base mt-3 mb-2">
-                            Branded by you
+                            {t("Branded by you")}
                         </h3>
                         <p className="font-grotesk text-sm text-paper/70 leading-relaxed max-w-md">
-                            Add your own logo on a paid plan for a more recognizable code.
+                            {t("Add your own logo on a paid plan for a more recognizable code.")}
                         </p>
                     </Reveal>
                 </div>

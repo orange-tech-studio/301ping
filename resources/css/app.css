@@ -40,6 +40,34 @@
     }
 }
 
+html[lang="ar"] body,
+html[lang="ar"] button,
+html[lang="ar"] input,
+html[lang="ar"] textarea,
+html[lang="ar"] select {
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+html[lang="ar"] .font-mono {
+    font-family: Tahoma, Arial, sans-serif;
+    letter-spacing: normal;
+}
+
+html[lang="ar"] .text-left {
+    text-align: right;
+}
+
+html[lang="ar"] .text-right {
+    text-align: left;
+}
+
+html[lang="ar"] input[inputmode="url"],
+html[lang="ar"] pre,
+html[lang="ar"] code {
+    direction: ltr;
+    text-align: left;
+}
+
 .blog-content {
     @apply font-grotesk text-ink;
     font-size: 1.0625rem;

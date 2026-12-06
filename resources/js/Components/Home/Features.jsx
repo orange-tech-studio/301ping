@@ -1,4 +1,5 @@
 import Reveal from "@/Components/Home/Reveal"
+import { useTranslation } from "@/i18n"
 
 const FEATURES = [
     {
@@ -28,11 +29,13 @@ const FEATURES = [
 ]
 
 export default function Features() {
+    const { t } = useTranslation()
+
     return (
         <section className="border-b border-line bg-paper" aria-labelledby="features-heading" id={"features"}>
             <div className="mx-auto max-w-grid px-6 md:px-10 lg:px-16 py-20 md:py-28">
                 <Reveal className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-8">
-                    <span>03 / Capabilities</span>
+                    <span>03 / {t("Capabilities")}</span>
                 </Reveal>
 
                 <Reveal
@@ -40,13 +43,15 @@ export default function Features() {
                     id="features-heading"
                     className="font-grotesk font-extrabold text-ink text-4xl sm:text-5xl leading-[1.05] max-w-3xl mb-14 md:mb-20"
                 >
-                    A link shortening service built for sharing.
+                    {t("A link shortening service built for sharing.")}
                 </Reveal>
 
                 <figure className="mb-12 md:mb-16">
                     <img
                         src="/images/analytics-dashboard.png"
-                        alt="301ping analytics dashboard showing visit totals, daily visits, devices, countries, browsers, operating systems, languages, and referrers."
+                        alt={t(
+                            "301ping analytics dashboard showing visit totals, daily visits, devices, countries, browsers, operating systems, languages, and referrers."
+                        )}
                         className="block h-auto w-full border border-line"
                         loading="lazy"
                         decoding="async"
@@ -62,9 +67,9 @@ export default function Features() {
                             <span className="block font-mono text-xs text-muted mb-4">
                                 {String(index + 1).padStart(2, "0")}
                             </span>
-                            <h3 className="font-grotesk font-bold text-ink text-lg mb-3">{feature.title}</h3>
+                            <h3 className="font-grotesk font-bold text-ink text-lg mb-3">{t(feature.title)}</h3>
                             <p className="font-grotesk text-sm text-muted leading-relaxed max-w-xs">
-                                {feature.body}
+                                {t(feature.body)}
                             </p>
                         </Reveal>
                     ))}

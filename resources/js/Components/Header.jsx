@@ -2,6 +2,7 @@ import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
 import Dropdown from "@/Components/Dropdown"
 import { analytics } from "@heycatch/sdk"
+import { useTranslation } from "@/i18n"
 
 const iconPaths = {
     home: "M3 10.5 12 3l9 7.5M5.25 9v11h13.5V9M9 20v-6h6v6",
@@ -50,11 +51,38 @@ function ClaimIndicator({ className = "" }) {
 
 export default function Header({ isAuthenticated = false, user = null, unclaimedLinksCount: countOverride }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-    const [servicesOpen, setServicesOpen] = useState(false)
+    const [openNavGroup, setOpenNavGroup] = useState(null)
     const { unclaimedLinksCount = 0 } = usePage().props
+    const { language, setLanguage, t } = useTranslation()
     const claimCount = countOverride ?? unclaimedLinksCount
     const hasUnclaimedLinks = isAuthenticated && claimCount > 0
-    const claimNotice = `${claimCount} unclaimed ${claimCount === 1 ? "link" : "links"}`
+    const claimNotice = `${claimCount} ${language === "ar" ? "روابط غير مستردة" : `unclaimed ${claimCount === 1 ? "link" : "links"}`}`
+    const languageButton = (
+        <span className="relative inline-flex items-center">
+            <select
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+                aria-label={t("Language")}
+                className={`appearance-none border border-line bg-paper bg-none py-2 font-grotesk text-xs font-semibold text-ink focus:border-ink focus:ring-0 ${
+                    language === "ar" ? "pl-7 pr-2" : "pl-2 pr-7"
+                }`}
+            >
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+                <option value="es">Español</option>
+            </select>
+            <svg
+                className={`pointer-events-none absolute h-3.5 w-3.5 text-ink ${
+                    language === "ar" ? "left-2" : "right-2"
+                }`}
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+                <path d="M5.25 7.5 10 12.25 14.75 7.5" />
+            </svg>
+        </span>
+    )
 
     const linkClass = "relative py-2 font-grotesk text-sm text-muted hover:text-ink transition-colors"
     const linkActiveClass =
@@ -64,79 +92,100 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
         "flex w-full items-center justify-start gap-3 px-6 py-4 font-grotesk text-base text-ink border-b border-line"
 
     const navItems = [
-        { key: "home", href: route("home"), label: "Home", icon: "home", show: true },
+        { key: "home", href: route("home"), label: "Home", icon: "home" },
+        ...(isAuthenticated
+            ? [
+                  {
+                      key: "workspace",
+                      label: "Workspace",
+                      icon: "dashboard",
+                      compact: true,
+                      sections: [
+                          {
+                              children: [
+                                  {
+                                      key: "dashboard",
+                                      href: route("dashboard"),
+                                      label: "Dashboard",
+                                      icon: "dashboard"
+                                  },
+                                  { key: "links", href: route("links"), label: "Links", icon: "links" },
+                                  { key: "tags", href: route("tags"), label: "Tags", icon: "tag" }
+                              ]
+                          }
+                      ]
+                  }
+              ]
+            : []),
         {
-            key: "dashboard",
-            href: route("dashboard"),
-            label: "Dashboard",
-            icon: "dashboard",
-            show: isAuthenticated
-        },
-        { key: "links", href: route("links"), label: "Links", icon: "links", show: isAuthenticated },
-        { key: "tags", href: route("tags"), label: "Tags", icon: "tag", show: isAuthenticated },
-        {
-            key: "services",
-            label: "Services",
+            key: "explore",
+            label: "Explore",
             icon: "services",
-            show: true,
-            children: [
+            sections: [
                 {
-                    key: "services.qr-code-logo",
-                    href: route("services.qr-code-logo"),
-                    label: "QR codes with your logo",
-                    icon: "qr"
+                    label: "Tools",
+                    children: [
+                        {
+                            key: "services.qr-code-logo",
+                            href: route("services.qr-code-logo"),
+                            label: "QR codes with your logo",
+                            icon: "qr"
+                        },
+                        {
+                            key: "services.link-tags",
+                            href: route("services.link-tags"),
+                            label: "Link tags",
+                            icon: "tag"
+                        },
+                        {
+                            key: "services.link-analytics",
+                            href: route("services.link-analytics"),
+                            label: "Link analytics",
+                            icon: "analytics"
+                        },
+                        {
+                            key: "services.custom-links",
+                            href: route("services.custom-links"),
+                            label: "Custom links",
+                            icon: "custom"
+                        },
+                        {
+                            key: "services.broken-destinations",
+                            href: route("services.broken-destinations"),
+                            label: "Broken destination monitoring",
+                            icon: "broken"
+                        },
+                        {
+                            key: "services.edit-destination",
+                            href: route("services.edit-destination"),
+                            label: "Edit destination",
+                            icon: "edit"
+                        }
+                    ]
                 },
                 {
-                    key: "services.link-tags",
-                    href: route("services.link-tags"),
-                    label: "Link tags",
-                    icon: "tag"
-                },
-                {
-                    key: "services.link-analytics",
-                    href: route("services.link-analytics"),
-                    label: "Link analytics",
-                    icon: "analytics"
-                },
-                {
-                    key: "services.custom-links",
-                    href: route("services.custom-links"),
-                    label: "Custom links",
-                    icon: "custom"
-                },
-                {
-                    key: "services.broken-destinations",
-                    href: route("services.broken-destinations"),
-                    label: "Broken destination monitoring",
-                    icon: "broken"
-                },
-                {
-                    key: "services.edit-destination",
-                    href: route("services.edit-destination"),
-                    label: "Edit destination",
-                    icon: "edit"
+                    label: "Resources",
+                    children: [
+                        { key: "pricing", href: route("pricing"), label: "Pricing", icon: "pricing" },
+                        { key: "blog.index", href: route("blog.index"), label: "Blog", icon: "blog" },
+                        {
+                            key: "documentation.api",
+                            href: route("documentation.api"),
+                            label: "API",
+                            icon: "api",
+                            external: true
+                        }
+                    ]
                 }
             ]
         },
-        { key: "pricing", href: route("pricing"), label: "Pricing", icon: "pricing", show: true },
-        { key: "blog.index", href: route("blog.index"), label: "Blog", icon: "blog", show: true },
-        {
-            key: "register",
-            href: route("register"),
-            label: "Register",
-            icon: "register",
-            show: !isAuthenticated
-        },
-        { key: "login", href: route("login"), label: "Login", icon: "login", show: !isAuthenticated },
-        {
-            key: "documentation.api",
-            href: route("documentation.api"),
-            label: "API",
-            icon: "api",
-            show: true,
-            external: true
-        }
-    ].filter((item) => item.show)
+        ...(!isAuthenticated
+            ? [
+                  { key: "register", href: route("register"), label: "Register", icon: "register" },
+                  { key: "login", href: route("login"), label: "Login", icon: "login" }
+              ]
+            : [])
+    ]
 
     return (
         <header className="sticky top-0 z-50 bg-paper border-b border-line">
@@ -147,28 +196,30 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
 
                 <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
                     {navItems.map((item) =>
-                        item.children ? (
+                        item.sections ? (
                             <div
                                 key={item.key}
                                 className="relative"
                                 onBlur={(event) => {
                                     if (!event.currentTarget.contains(event.relatedTarget)) {
-                                        setServicesOpen(false)
+                                        setOpenNavGroup(null)
                                     }
                                 }}
                                 onKeyDown={(event) => {
-                                    if (event.key === "Escape") setServicesOpen(false)
+                                    if (event.key === "Escape") setOpenNavGroup(null)
                                 }}
                             >
                                 <button
                                     type="button"
-                                    className={`${route().current("services.*") ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
+                                    className={`${item.sections.some((section) => section.children.some((child) => route().current(child.key))) ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
                                     aria-haspopup="true"
-                                    aria-expanded={servicesOpen}
-                                    onClick={() => setServicesOpen((open) => !open)}
+                                    aria-expanded={openNavGroup === item.key}
+                                    onClick={() =>
+                                        setOpenNavGroup((open) => (open === item.key ? null : item.key))
+                                    }
                                 >
                                     <MenuIcon name={item.icon} />
-                                    {item.label}
+                                    {t(item.label)}
                                     <svg
                                         className="h-3.5 w-3.5"
                                         viewBox="0 0 20 20"
@@ -178,19 +229,69 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                         <path d="M5.25 7.5 10 12.25 14.75 7.5" />
                                     </svg>
                                 </button>
-                                {servicesOpen && (
-                                    <div className="absolute left-1/2 top-full z-50 mt-2 grid w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 grid-cols-2 border border-line bg-paper py-2">
-                                        {item.children.map((child) => (
-                                            <Link
-                                                key={child.key}
-                                                href={child.href}
-                                                className="flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm text-ink transition-colors hover:bg-ink/5 hover:text-accent-dark"
-                                                onClick={() => setServicesOpen(false)}
-                                            >
-                                                <MenuIcon name={child.icon} className="h-4 w-4 text-muted" />
-                                                {child.label}
-                                            </Link>
-                                        ))}
+                                {openNavGroup === item.key && (
+                                    <div
+                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : "w-[36rem]"}`}
+                                    >
+                                        <div
+                                            className={
+                                                item.compact ? "" : "grid grid-cols-2 divide-x divide-line"
+                                            }
+                                        >
+                                            {item.sections.map((section) => (
+                                                <div
+                                                    key={section.label ?? item.key}
+                                                    className={item.compact ? "" : "px-3"}
+                                                >
+                                                    {section.label && (
+                                                        <div className="mb-2 flex items-center gap-2 px-1 pb-2">
+                                                            <span
+                                                                className="h-3 w-0.5 bg-accent"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                                                                {t(section.label)}
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                    <div className="grid grid-cols-1">
+                                                        {section.children.map((child) => {
+                                                            const isActive = route().current(child.key)
+                                                            const childClassName = `flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm transition-colors ${isActive ? "bg-ink/5 text-accent-dark" : "text-ink hover:bg-ink/5 hover:text-accent-dark"}`
+                                                            const childContent = (
+                                                                <>
+                                                                    <MenuIcon
+                                                                        name={child.icon}
+                                                                        className="h-4 w-4 text-muted"
+                                                                    />
+                                                                    {t(child.label)}
+                                                                </>
+                                                            )
+
+                                                            return child.external ? (
+                                                                <a
+                                                                    key={child.key}
+                                                                    href={child.href}
+                                                                    className={childClassName}
+                                                                    onClick={() => setOpenNavGroup(null)}
+                                                                >
+                                                                    {childContent}
+                                                                </a>
+                                                            ) : (
+                                                                <Link
+                                                                    key={child.key}
+                                                                    href={child.href}
+                                                                    className={childClassName}
+                                                                    onClick={() => setOpenNavGroup(null)}
+                                                                >
+                                                                    {childContent}
+                                                                </Link>
+                                                            )
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -201,7 +302,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 className={`${linkClass} inline-flex items-center gap-2`}
                             >
                                 <MenuIcon name={item.icon} />
-                                {item.label}
+                                {t(item.label)}
                             </a>
                         ) : (
                             <Link
@@ -210,7 +311,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 className={`${route().current(item.key) ? linkActiveClass : linkClass} inline-flex items-center gap-2`}
                             >
                                 <MenuIcon name={item.icon} />
-                                {item.label}
+                                {t(item.label)}
                             </Link>
                         )
                     )}
@@ -250,28 +351,28 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                     className="inline-flex items-center gap-2"
                                 >
                                     <MenuIcon name="profile" />
-                                    Profile
+                                    {t("Profile")}
                                 </Dropdown.Link>
                                 <Dropdown.Link
                                     href={route("billing")}
                                     className="inline-flex items-center gap-2"
                                 >
                                     <MenuIcon name="billing" />
-                                    Billing
+                                    {t("Billing")}
                                 </Dropdown.Link>
                                 <Dropdown.Link
                                     href={route("branding")}
                                     className="inline-flex items-center gap-2"
                                 >
                                     <MenuIcon name="branding" />
-                                    Branding
+                                    {t("Branding")}
                                 </Dropdown.Link>
                                 <Dropdown.Link
                                     href={route("links.claim")}
                                     className="inline-flex items-center gap-2"
                                 >
                                     <MenuIcon name="links" />
-                                    Claim links ({claimCount}){hasUnclaimedLinks && <ClaimIndicator />}
+                                    {t("Claim links")} ({claimCount}){hasUnclaimedLinks && <ClaimIndicator />}
                                 </Dropdown.Link>
                                 {user?.is_admin && (
                                     <Dropdown.Link
@@ -279,7 +380,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                         className="inline-flex items-center gap-2"
                                     >
                                         <MenuIcon name="admin" />
-                                        Admin
+                                        {t("Admin")}
                                     </Dropdown.Link>
                                 )}
                                 <Dropdown.Link
@@ -290,67 +391,127 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 >
                                     <span className="inline-flex items-center gap-2">
                                         <MenuIcon name="logout" />
-                                        Log out
+                                        {t("Log out")}
                                     </span>
                                 </Dropdown.Link>
                             </Dropdown.Content>
                         </Dropdown>
                     )}
+                    {languageButton}
                 </nav>
 
-                <button
-                    onClick={() => setMobileMenuOpen((v) => !v)}
-                    className="relative md:hidden inline-flex items-center justify-center h-10 w-10 text-ink"
-                    aria-label={hasUnclaimedLinks ? `Toggle menu, ${claimNotice}` : "Toggle menu"}
-                    aria-expanded={mobileMenuOpen}
-                >
-                    <svg
-                        className="h-6 w-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        aria-hidden="true"
+                <div className="flex items-center gap-2 md:hidden">
+                    {languageButton}
+                    <button
+                        onClick={() => setMobileMenuOpen((v) => !v)}
+                        className="relative md:hidden inline-flex items-center justify-center h-10 w-10 text-ink"
+                        aria-label={
+                            hasUnclaimedLinks ? `${t("Toggle menu")}, ${claimNotice}` : t("Toggle menu")
+                        }
+                        aria-expanded={mobileMenuOpen}
                     >
-                        {mobileMenuOpen ? (
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={1.5}
-                                d="M6 18L18 6M6 6l12 12"
-                            />
-                        ) : (
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={1.5}
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
-                        )}
-                    </svg>
-                    {hasUnclaimedLinks && <ClaimIndicator className="absolute right-0 top-0" />}
-                </button>
+                        <svg
+                            className="h-6 w-6"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            aria-hidden="true"
+                        >
+                            {mobileMenuOpen ? (
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={1.5}
+                                    d="M6 18L18 6M6 6l12 12"
+                                />
+                            ) : (
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={1.5}
+                                    d="M4 6h16M4 12h16M4 18h16"
+                                />
+                            )}
+                        </svg>
+                        {hasUnclaimedLinks && <ClaimIndicator className="absolute right-0 top-0" />}
+                    </button>
+                </div>
             </div>
 
             {mobileMenuOpen && (
                 <div className="md:hidden bg-paper border-t border-line">
                     {navItems.map((item) =>
-                        item.children ? (
+                        item.sections ? (
                             <div key={item.key}>
-                                <p className="flex items-center gap-2 px-6 pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                                    <MenuIcon name={item.icon} className="h-4 w-4" />
-                                    {item.label}
-                                </p>
-                                {item.children.map((child) => (
-                                    <Link
-                                        key={child.key}
-                                        href={child.href}
-                                        className={`${mobileLinkClass} pl-9 ${route().current(child.key) ? "text-accent-dark" : ""}`}
-                                        onClick={() => setMobileMenuOpen(false)}
+                                <button
+                                    type="button"
+                                    className={`${mobileLinkClass} justify-between`}
+                                    aria-expanded={openNavGroup === item.key}
+                                    onClick={() =>
+                                        setOpenNavGroup((open) => (open === item.key ? null : item.key))
+                                    }
+                                >
+                                    <span className="inline-flex items-center gap-3">
+                                        <MenuIcon name={item.icon} className="h-[18px] w-[18px] text-muted" />
+                                        {t(item.label)}
+                                    </span>
+                                    <svg
+                                        className={`h-4 w-4 transition-transform ${openNavGroup === item.key ? "rotate-180" : ""}`}
+                                        viewBox="0 0 20 20"
+                                        fill="currentColor"
+                                        aria-hidden="true"
                                     >
-                                        <MenuIcon name={child.icon} className="h-[18px] w-[18px] text-muted" />
-                                        {child.label}
-                                    </Link>
-                                ))}
+                                        <path d="M5.25 7.5 10 12.25 14.75 7.5" />
+                                    </svg>
+                                </button>
+                                {openNavGroup === item.key &&
+                                    item.sections.map((section, sectionIndex) => (
+                                        <div
+                                            key={section.label ?? item.key}
+                                            className={sectionIndex > 0 ? "mt-2 border-t border-line pt-2" : ""}
+                                        >
+                                            {section.label && (
+                                                <div className="flex items-center gap-2 px-6 pt-3 pb-1">
+                                                    <span className="h-3 w-0.5 bg-accent" aria-hidden="true" />
+                                                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                                                        {t(section.label)}
+                                                    </p>
+                                                </div>
+                                            )}
+                                            {section.children.map((child) => {
+                                                const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.key) ? "text-accent-dark" : ""}`
+                                                const childContent = (
+                                                    <>
+                                                        <MenuIcon
+                                                            name={child.icon}
+                                                            className="h-[18px] w-[18px] text-muted"
+                                                        />
+                                                        {t(child.label)}
+                                                    </>
+                                                )
+
+                                                return child.external ? (
+                                                    <a
+                                                        key={child.key}
+                                                        href={child.href}
+                                                        className={childClassName}
+                                                        onClick={() => setMobileMenuOpen(false)}
+                                                    >
+                                                        {childContent}
+                                                    </a>
+                                                ) : (
+                                                    <Link
+                                                        key={child.key}
+                                                        href={child.href}
+                                                        className={childClassName}
+                                                        onClick={() => setMobileMenuOpen(false)}
+                                                    >
+                                                        {childContent}
+                                                    </Link>
+                                                )
+                                            })}
+                                        </div>
+                                    ))}
                             </div>
                         ) : item.external ? (
                             <a
@@ -360,7 +521,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name={item.icon} className="h-[18px] w-[18px] text-muted" />
-                                {item.label}
+                                {t(item.label)}
                             </a>
                         ) : (
                             <Link
@@ -370,7 +531,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name={item.icon} className="h-[18px] w-[18px] text-muted" />
-                                {item.label}
+                                {t(item.label)}
                             </Link>
                         )
                     )}
@@ -382,7 +543,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name="profile" className="h-[18px] w-[18px] text-muted" />
-                                Profile
+                                {t("Profile")}
                             </Link>
                             <Link
                                 href={route("billing")}
@@ -390,7 +551,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name="billing" className="h-[18px] w-[18px] text-muted" />
-                                Billing
+                                {t("Billing")}
                             </Link>
                             <Link
                                 href={route("branding")}
@@ -398,7 +559,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name="branding" className="h-[18px] w-[18px] text-muted" />
-                                Branding
+                                {t("Branding")}
                             </Link>
                             <Link
                                 href={route("links.claim")}
@@ -406,7 +567,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name="links" className="h-[18px] w-[18px] text-muted" />
-                                Claim links ({claimCount}){hasUnclaimedLinks && <ClaimIndicator />}
+                                {t("Claim links")} ({claimCount}){hasUnclaimedLinks && <ClaimIndicator />}
                             </Link>
                             {user?.is_admin && (
                                 <Link
@@ -415,7 +576,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     <MenuIcon name="admin" className="h-[18px] w-[18px] text-muted" />
-                                    Admin
+                                    {t("Admin")}
                                 </Link>
                             )}
                             <Link
@@ -427,7 +588,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 onClick={() => setMobileMenuOpen(false)}
                             >
                                 <MenuIcon name="logout" className="h-[18px] w-[18px] text-muted" />
-                                Log out
+                                {t("Log out")}
                             </Link>
                         </>
                     )}

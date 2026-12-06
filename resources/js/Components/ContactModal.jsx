@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import axios from "axios"
 import Modal from "@/Components/Modal.jsx"
 import { useToast } from "@/Components/ToastProvider"
+import { useTranslation } from "@/i18n"
 
 const COUNTRY_CODES = [
     ["+1", "US/CA"],
@@ -52,15 +53,24 @@ const labelClass = "mb-1 block font-mono text-[10px] uppercase tracking-[0.16em]
 
 export default function ContactModal({ show, onClose }) {
     const showToast = useToast()
+    const { language, t } = useTranslation()
     const [form, setForm] = useState({
         name: "",
         country_code: "+1",
         phone: "",
         email: "",
-        message: DEFAULT_MESSAGE
+        message: t(DEFAULT_MESSAGE)
     })
     const [errors, setErrors] = useState({})
     const [processing, setProcessing] = useState(false)
+
+    useEffect(() => {
+        setForm((current) => {
+            if (current.message !== DEFAULT_MESSAGE && current.message !== t(DEFAULT_MESSAGE)) return current
+
+            return { ...current, message: t(DEFAULT_MESSAGE) }
+        })
+    }, [language, t])
 
     const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -72,15 +82,15 @@ export default function ContactModal({ show, onClose }) {
         axios
             .post(route("contact.store"), form)
             .then(({ data }) => {
-                showToast(data.message)
-                setForm((f) => ({ ...f, name: "", phone: "", email: "", message: DEFAULT_MESSAGE }))
+                showToast(t(data.message))
+                setForm((f) => ({ ...f, name: "", phone: "", email: "", message: t(DEFAULT_MESSAGE) }))
                 onClose()
             })
             .catch((err) => {
                 if (err.response?.status === 422) {
                     setErrors(err.response.data.errors || {})
                 } else {
-                    showToast("Could not send your message. Please try again.", "error")
+                    showToast(t("Could not send your message. Please try again."), "error")
                 }
             })
             .finally(() => setProcessing(false))
@@ -91,13 +101,15 @@ export default function ContactModal({ show, onClose }) {
     return (
         <Modal show={show} onClose={onClose} maxWidth="lg">
             <form onSubmit={submit} className="p-6">
-                <h2 className="font-editorial text-3xl">Contact us</h2>
-                <p className="mt-1 text-sm text-muted">Tell us what you need and we'll reply by email.</p>
+                <h2 className="font-editorial text-3xl">{t("Contact us")}</h2>
+                <p className="mt-1 text-sm text-muted">
+                    {t("Tell us what you need and we'll reply by email.")}
+                </p>
 
                 <div className="mt-5 space-y-4">
                     <div>
                         <label htmlFor="contact-name" className={labelClass}>
-                            Name
+                            {t("Name")}
                         </label>
                         <input
                             id="contact-name"
@@ -112,11 +124,11 @@ export default function ContactModal({ show, onClose }) {
 
                     <div>
                         <label htmlFor="contact-phone" className={labelClass}>
-                            Phone
+                            {t("Phone")}
                         </label>
                         <div className="flex items-stretch gap-2">
                             <select
-                                aria-label="Country code"
+                                aria-label={t("Country code")}
                                 value={form.country_code}
                                 onChange={set("country_code")}
                                 className={`${baseField} w-32 shrink-0`}
@@ -141,7 +153,7 @@ export default function ContactModal({ show, onClose }) {
 
                     <div>
                         <label htmlFor="contact-email" className={labelClass}>
-                            Email
+                            {t("Email")}
                         </label>
                         <input
                             id="contact-email"
@@ -156,7 +168,7 @@ export default function ContactModal({ show, onClose }) {
 
                     <div>
                         <label htmlFor="contact-message" className={labelClass}>
-                            Message
+                            {t("Message")}
                         </label>
                         <textarea
                             id="contact-message"
@@ -177,14 +189,14 @@ export default function ContactModal({ show, onClose }) {
                         onClick={onClose}
                         className="border border-line px-5 py-2 hover:border-accent-dark hover:text-accent-dark"
                     >
-                        Cancel
+                        {t("Cancel")}
                     </button>
                     <button
                         type="submit"
                         disabled={processing}
                         className="border border-ink bg-ink px-5 py-2 text-paper hover:border-accent-dark hover:bg-accent-dark disabled:opacity-50"
                     >
-                        {processing ? "Sending..." : "Send"}
+                        {processing ? t("Sending...") : t("Send")}
                     </button>
                 </div>
             </form>

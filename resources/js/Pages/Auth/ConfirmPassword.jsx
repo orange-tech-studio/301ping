@@ -4,8 +4,10 @@ import InputLabel from "@/Components/InputLabel"
 import TextInput from "@/Components/TextInput"
 import { useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { useTranslation } from "@/i18n"
 
 export default function ConfirmPassword() {
+    const { t } = useTranslation()
     const { data, setData, post, processing, errors, reset } = useForm({
         password: ""
     })
@@ -21,20 +23,22 @@ export default function ConfirmPassword() {
     return (
         <GuestLayout>
             <SeoHead
-                title="Confirm Password"
-                description="Confirm your 301 Ping account password to continue to a protected action. Verifying your identity helps keep your profile, links, and account settings secure."
+                title={t("Confirm Password")}
+                description={t(
+                    "Confirm your 301 Ping account password to continue to a protected action. Verifying your identity helps keep your profile, links, and account settings secure."
+                )}
                 noindex
             />
 
             <div className="mb-8 font-grotesk text-sm leading-relaxed text-muted">
-                This is a secure area of the application. Please confirm your password before continuing.
+                {t("This is a secure area of the application. Please confirm your password before continuing.")}
             </div>
 
             <form onSubmit={submit}>
                 <div className="mb-10">
                     <InputLabel
                         htmlFor="password"
-                        value="Password"
+                        value={t("Password")}
                         className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                     />
 
@@ -58,7 +62,7 @@ export default function ConfirmPassword() {
                         disabled={processing}
                         className="w-full border border-ink bg-ink px-4 py-4 font-grotesk text-sm font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:border-accent hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {processing ? "Confirming..." : "Confirm"}
+                        {processing ? t("Confirming...") : t("Confirm")}
                     </button>
                 </div>
             </form>

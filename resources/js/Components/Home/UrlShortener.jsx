@@ -2,6 +2,7 @@ import { useState } from "react"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import GuestClaimModal from "@/Components/GuestClaimModal"
+import { useTranslation } from "@/i18n"
 
 const getCharacterCount = (value) => [...value].length
 
@@ -11,6 +12,7 @@ const getCharacterCount = (value) => [...value].length
  * typographic instrument instead of a rounded "SaaS card".
  */
 export default function UrlShortener({ onSuccess, home = false } = {}) {
+    const { t } = useTranslation()
     const [url, setUrl] = useState("")
     const [error, setError] = useState(null)
     const [shortUrl, setShortUrl] = useState(null)
@@ -44,7 +46,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setShareCopied(false)
 
         if (!url) {
-            setError("A URL is required.")
+            setError(t("A URL is required."))
             setTimeout(() => setError(null), 3000)
             return
         }
@@ -65,12 +67,12 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                     }
                 })
                 .catch(() => {
-                    setError("Something went wrong. Please try again.")
+                    setError(t("Something went wrong. Please try again."))
                     setTimeout(() => setError(null), 3000)
                 })
                 .finally(() => setSubmitting(false))
         } catch (e) {
-            setError("That doesn't look like a valid URL.")
+            setError(t("That doesn't look like a valid URL."))
             setTimeout(() => setError(null), 3000)
         }
     }
@@ -83,7 +85,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                 setTimeout(() => setCopied(false), 2000)
             })
             .catch(() => {
-                setError("Could not copy the link. Please try again.")
+                setError(t("Could not copy the link. Please try again."))
             })
         if (unclaimedLinksCount > 0) setShowClaimModal(true)
     }
@@ -100,7 +102,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                     setTimeout(() => setShareCopied(false), 2000)
                 })
                 .catch(() => {
-                    setError("Could not copy the link. Please try again.")
+                    setError(t("Could not copy the link. Please try again."))
                 })
             return
         }
@@ -110,7 +112,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
             await navigator.share({ url: shortUrl })
         } catch (err) {
             if (err?.name !== "AbortError") {
-                setError("Could not share the link. Please try again.")
+                setError(t("Could not share the link. Please try again."))
             }
         } finally {
             setSharing(false)
@@ -161,7 +163,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                     htmlFor="url"
                     className="mb-3 block font-mono text-[11px] uppercase tracking-[0.18em] text-ink"
                 >
-                    Paste URL
+                    {t("Paste URL")}
                 </label>
 
                 <div className="border-t-2 border-ink" />
@@ -187,13 +189,13 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         disabled={submitting}
                         className={`group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 disabled:cursor-wait transition-colors py-1 ${home ? "self-end" : ""}`}
                     >
-                        {submitting ? "Generating" : "Generate"}
+                        {submitting ? t("Generating") : t("Generate")}
                         <ArrowIcon />
                     </button>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                     <p id="url-character-count" className="font-mono text-xs text-muted" aria-live="polite">
-                        Pasted URL: {getCharacterCount(url)} characters
+                        {t("Pasted URL: {count} characters", { count: getCharacterCount(url) })}
                     </p>
                     {url && (
                         <>
@@ -206,7 +208,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 disabled={submitting || downloading}
                                 className="font-mono text-xs text-muted hover:text-ink disabled:opacity-50 transition-colors"
                             >
-                                Reset
+                                {t("Reset")}
                             </button>
                         </>
                     )}
@@ -234,7 +236,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                 <div className="overflow-hidden">
                     <div className="border-t-2 border-ink pt-4">
                         <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-2">
-                            Short URL
+                            {t("Short URL")}
                         </span>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
                             <a
@@ -251,7 +253,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     onClick={handleCopy}
                                     className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark transition-colors"
                                 >
-                                    {copied ? "Copied" : "Copy"}
+                                    {copied ? t("Copied") : t("Copy")}
                                     <ArrowIcon />
                                 </button>
                                 <button
@@ -260,7 +262,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     disabled={downloading}
                                     className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 transition-colors"
                                 >
-                                    {downloading ? "Downloading..." : "Download QR Code"}
+                                    {downloading ? t("Downloading...") : t("Download QR Code")}
                                     <ArrowIcon />
                                 </button>
                                 <button
@@ -269,7 +271,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     disabled={sharing}
                                     className="group shrink-0 inline-flex items-center gap-2 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-dark disabled:opacity-50 transition-colors"
                                 >
-                                    {sharing ? "Sharing..." : shareCopied ? "Copied" : "Share"}
+                                    {sharing ? t("Sharing...") : shareCopied ? t("Copied") : t("Share")}
                                     <ArrowIcon />
                                 </button>
                             </div>
@@ -279,7 +281,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                             className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4"
                         >
                             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-                                Share on
+                                {t("Share on")}
                             </span>
                             {[
                                 {
@@ -312,8 +314,10 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                         </div>
                         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                             <p className="font-mono text-xs leading-5 text-muted" aria-live="polite">
-                                Original URL: {originalUrlCharacterCount} characters · Short URL:{" "}
-                                {getCharacterCount(shortUrl ?? "")} characters
+                                {t("Original URL: {original} characters · Short URL: {short} characters", {
+                                    original: originalUrlCharacterCount,
+                                    short: getCharacterCount(shortUrl ?? "")
+                                })}
                             </p>
                             {originalUrlCharacterCount > getCharacterCount(shortUrl ?? "") && (
                                 <p
@@ -321,11 +325,11 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                     aria-live="polite"
                                 >
                                     <span className="text-[10px] uppercase tracking-[0.12em] text-paper/70">
-                                        You saved
+                                        {t("You saved")}
                                     </span>
                                     <span>
                                         {originalUrlCharacterCount - getCharacterCount(shortUrl ?? "")}{" "}
-                                        characters
+                                        {t("characters")}
                                     </span>
                                 </p>
                             )}
