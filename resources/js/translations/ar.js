@@ -35,6 +35,8 @@ export default {
     Home: "الرئيسية",
     Workspace: "مساحة العمل",
     Explore: "استكشف",
+    Tools: "الأدوات",
+    Resources: "الموارد",
     Dashboard: "لوحة التحكم",
     Links: "الروابط",
     Tags: "الوسوم",

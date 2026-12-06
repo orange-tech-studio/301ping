@@ -4,6 +4,8 @@ export default {
     Home: "Inicio",
     Workspace: "Espacio de trabajo",
     Explore: "Explorar",
+    Tools: "Herramientas",
+    Resources: "Recursos",
     Dashboard: "Panel",
     Links: "Enlaces",
     Tags: "Etiquetas",

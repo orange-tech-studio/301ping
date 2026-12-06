@@ -85,10 +85,20 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                       key: "workspace",
                       label: "Workspace",
                       icon: "dashboard",
-                      children: [
-                          { key: "dashboard", href: route("dashboard"), label: "Dashboard", icon: "dashboard" },
-                          { key: "links", href: route("links"), label: "Links", icon: "links" },
-                          { key: "tags", href: route("tags"), label: "Tags", icon: "tag" }
+                      compact: true,
+                      sections: [
+                          {
+                              children: [
+                                  {
+                                      key: "dashboard",
+                                      href: route("dashboard"),
+                                      label: "Dashboard",
+                                      icon: "dashboard"
+                                  },
+                                  { key: "links", href: route("links"), label: "Links", icon: "links" },
+                                  { key: "tags", href: route("tags"), label: "Tags", icon: "tag" }
+                              ]
+                          }
                       ]
                   }
               ]
@@ -97,51 +107,61 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
             key: "explore",
             label: "Explore",
             icon: "services",
-            children: [
+            sections: [
                 {
-                    key: "services.qr-code-logo",
-                    href: route("services.qr-code-logo"),
-                    label: "QR codes with your logo",
-                    icon: "qr"
+                    label: "Tools",
+                    children: [
+                        {
+                            key: "services.qr-code-logo",
+                            href: route("services.qr-code-logo"),
+                            label: "QR codes with your logo",
+                            icon: "qr"
+                        },
+                        {
+                            key: "services.link-tags",
+                            href: route("services.link-tags"),
+                            label: "Link tags",
+                            icon: "tag"
+                        },
+                        {
+                            key: "services.link-analytics",
+                            href: route("services.link-analytics"),
+                            label: "Link analytics",
+                            icon: "analytics"
+                        },
+                        {
+                            key: "services.custom-links",
+                            href: route("services.custom-links"),
+                            label: "Custom links",
+                            icon: "custom"
+                        },
+                        {
+                            key: "services.broken-destinations",
+                            href: route("services.broken-destinations"),
+                            label: "Broken destination monitoring",
+                            icon: "broken"
+                        },
+                        {
+                            key: "services.edit-destination",
+                            href: route("services.edit-destination"),
+                            label: "Edit destination",
+                            icon: "edit"
+                        }
+                    ]
                 },
                 {
-                    key: "services.link-tags",
-                    href: route("services.link-tags"),
-                    label: "Link tags",
-                    icon: "tag"
-                },
-                {
-                    key: "services.link-analytics",
-                    href: route("services.link-analytics"),
-                    label: "Link analytics",
-                    icon: "analytics"
-                },
-                {
-                    key: "services.custom-links",
-                    href: route("services.custom-links"),
-                    label: "Custom links",
-                    icon: "custom"
-                },
-                {
-                    key: "services.broken-destinations",
-                    href: route("services.broken-destinations"),
-                    label: "Broken destination monitoring",
-                    icon: "broken"
-                },
-                {
-                    key: "services.edit-destination",
-                    href: route("services.edit-destination"),
-                    label: "Edit destination",
-                    icon: "edit"
-                },
-                { key: "pricing", href: route("pricing"), label: "Pricing", icon: "pricing" },
-                { key: "blog.index", href: route("blog.index"), label: "Blog", icon: "blog" },
-                {
-                    key: "documentation.api",
-                    href: route("documentation.api"),
-                    label: "API",
-                    icon: "api",
-                    external: true
+                    label: "Resources",
+                    children: [
+                        { key: "pricing", href: route("pricing"), label: "Pricing", icon: "pricing" },
+                        { key: "blog.index", href: route("blog.index"), label: "Blog", icon: "blog" },
+                        {
+                            key: "documentation.api",
+                            href: route("documentation.api"),
+                            label: "API",
+                            icon: "api",
+                            external: true
+                        }
+                    ]
                 }
             ]
         },
@@ -162,7 +182,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
 
                 <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
                     {navItems.map((item) =>
-                        item.children ? (
+                        item.sections ? (
                             <div
                                 key={item.key}
                                 className="relative"
@@ -177,7 +197,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             >
                                 <button
                                     type="button"
-                                    className={`${item.children.some((child) => route().current(child.key)) ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
+                                    className={`${item.sections.some((section) => section.children.some((child) => route().current(child.key))) ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
                                     aria-haspopup="true"
                                     aria-expanded={openNavGroup === item.key}
                                     onClick={() =>
@@ -196,35 +216,68 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                     </svg>
                                 </button>
                                 {openNavGroup === item.key && (
-                                    <div className="absolute left-1/2 top-full z-50 mt-2 grid w-[36rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 grid-cols-2 border border-line bg-paper py-2">
-                                        {item.children.map((child) => {
-                                            const childClassName =
-                                                "flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm text-ink transition-colors hover:bg-ink/5 hover:text-accent-dark"
-                                            const childContent = (
-                                                <>
-                                                    <MenuIcon
-                                                        name={child.icon}
-                                                        className="h-4 w-4 text-muted"
-                                                    />
-                                                    {t(child.label)}
-                                                </>
-                                            )
-
-                                            return child.external ? (
-                                                <a key={child.key} href={child.href} className={childClassName}>
-                                                    {childContent}
-                                                </a>
-                                            ) : (
-                                                <Link
-                                                    key={child.key}
-                                                    href={child.href}
-                                                    className={childClassName}
-                                                    onClick={() => setOpenNavGroup(null)}
+                                    <div
+                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : "w-[36rem]"}`}
+                                    >
+                                        <div
+                                            className={
+                                                item.compact ? "" : "grid grid-cols-2 divide-x divide-line"
+                                            }
+                                        >
+                                            {item.sections.map((section) => (
+                                                <div
+                                                    key={section.label ?? item.key}
+                                                    className={item.compact ? "" : "px-3"}
                                                 >
-                                                    {childContent}
-                                                </Link>
-                                            )
-                                        })}
+                                                    {section.label && (
+                                                        <div className="mb-2 flex items-center gap-2 px-1 pb-2">
+                                                            <span
+                                                                className="h-3 w-0.5 bg-accent"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                                                                {t(section.label)}
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                    <div className="grid grid-cols-1">
+                                                        {section.children.map((child) => {
+                                                            const isActive = route().current(child.key)
+                                                            const childClassName = `flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm transition-colors ${isActive ? "bg-ink/5 text-accent-dark" : "text-ink hover:bg-ink/5 hover:text-accent-dark"}`
+                                                            const childContent = (
+                                                                <>
+                                                                    <MenuIcon
+                                                                        name={child.icon}
+                                                                        className="h-4 w-4 text-muted"
+                                                                    />
+                                                                    {t(child.label)}
+                                                                </>
+                                                            )
+
+                                                            return child.external ? (
+                                                                <a
+                                                                    key={child.key}
+                                                                    href={child.href}
+                                                                    className={childClassName}
+                                                                    onClick={() => setOpenNavGroup(null)}
+                                                                >
+                                                                    {childContent}
+                                                                </a>
+                                                            ) : (
+                                                                <Link
+                                                                    key={child.key}
+                                                                    href={child.href}
+                                                                    className={childClassName}
+                                                                    onClick={() => setOpenNavGroup(null)}
+                                                                >
+                                                                    {childContent}
+                                                                </Link>
+                                                            )
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -374,7 +427,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
             {mobileMenuOpen && (
                 <div className="md:hidden bg-paper border-t border-line">
                     {navItems.map((item) =>
-                        item.children ? (
+                        item.sections ? (
                             <div key={item.key}>
                                 <button
                                     type="button"
@@ -398,38 +451,53 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                     </svg>
                                 </button>
                                 {openNavGroup === item.key &&
-                                    item.children.map((child) => {
-                                        const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.key) ? "text-accent-dark" : ""}`
-                                        const childContent = (
-                                            <>
-                                                <MenuIcon
-                                                    name={child.icon}
-                                                    className="h-[18px] w-[18px] text-muted"
-                                                />
-                                                {t(child.label)}
-                                            </>
-                                        )
+                                    item.sections.map((section, sectionIndex) => (
+                                        <div
+                                            key={section.label ?? item.key}
+                                            className={sectionIndex > 0 ? "mt-2 border-t border-line pt-2" : ""}
+                                        >
+                                            {section.label && (
+                                                <div className="flex items-center gap-2 px-6 pt-3 pb-1">
+                                                    <span className="h-3 w-0.5 bg-accent" aria-hidden="true" />
+                                                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                                                        {t(section.label)}
+                                                    </p>
+                                                </div>
+                                            )}
+                                            {section.children.map((child) => {
+                                                const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.key) ? "text-accent-dark" : ""}`
+                                                const childContent = (
+                                                    <>
+                                                        <MenuIcon
+                                                            name={child.icon}
+                                                            className="h-[18px] w-[18px] text-muted"
+                                                        />
+                                                        {t(child.label)}
+                                                    </>
+                                                )
 
-                                        return child.external ? (
-                                            <a
-                                                key={child.key}
-                                                href={child.href}
-                                                className={childClassName}
-                                                onClick={() => setMobileMenuOpen(false)}
-                                            >
-                                                {childContent}
-                                            </a>
-                                        ) : (
-                                            <Link
-                                                key={child.key}
-                                                href={child.href}
-                                                className={childClassName}
-                                                onClick={() => setMobileMenuOpen(false)}
-                                            >
-                                                {childContent}
-                                            </Link>
-                                        )
-                                    })}
+                                                return child.external ? (
+                                                    <a
+                                                        key={child.key}
+                                                        href={child.href}
+                                                        className={childClassName}
+                                                        onClick={() => setMobileMenuOpen(false)}
+                                                    >
+                                                        {childContent}
+                                                    </a>
+                                                ) : (
+                                                    <Link
+                                                        key={child.key}
+                                                        href={child.href}
+                                                        className={childClassName}
+                                                        onClick={() => setMobileMenuOpen(false)}
+                                                    >
+                                                        {childContent}
+                                                    </Link>
+                                                )
+                                            })}
+                                        </div>
+                                    ))}
                             </div>
                         ) : item.external ? (
                             <a
