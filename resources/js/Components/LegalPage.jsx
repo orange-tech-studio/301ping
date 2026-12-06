@@ -3,21 +3,40 @@ import Header from "@/Components/Header.jsx"
 import Footer from "@/Components/Footer.jsx"
 import Reveal from "@/Components/Home/Reveal"
 import SeoHead from "@/Components/SeoHead"
+import { Children, cloneElement, isValidElement } from "react"
+import { useTranslation } from "@/i18n"
 
 export default function LegalPage({ title, description, eyebrow, heading, introduction, sections }) {
     const user = usePage().props.auth?.user
+    const { t } = useTranslation()
+
+    const translateNode = (node) => {
+        if (typeof node === "string") {
+            const text = node.trim()
+            if (!text) return node
+
+            const start = node.indexOf(text)
+            return `${node.slice(0, start)}${t(text)}${node.slice(start + text.length)}`
+        }
+        if (Array.isArray(node)) return node.map(translateNode)
+        if (isValidElement(node) && node.props.children) {
+            return cloneElement(node, undefined, Children.map(node.props.children, translateNode))
+        }
+
+        return node
+    }
 
     return (
         <>
-            <SeoHead title={title} description={description} />
+            <SeoHead title={t(title)} description={t(description)} />
             <Header isAuthenticated={!!user} user={user} />
 
             <main className="bg-paper font-grotesk text-ink">
                 <section className="border-b border-line" aria-labelledby="legal-heading">
                     <div className="mx-auto max-w-grid px-6 pb-16 pt-16 md:px-10 md:pb-20 md:pt-20 lg:px-16">
                         <Reveal className="mb-8 flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted md:mb-12">
-                            <span>01 / {eyebrow}</span>
-                            <span className="hidden sm:inline">301 ping / Policy</span>
+                            <span>01 / {t(eyebrow)}</span>
+                            <span className="hidden sm:inline">{t("301 ping / Policy")}</span>
                         </Reveal>
 
                         <div className="grid grid-cols-1 items-end gap-x-10 gap-y-10 lg:grid-cols-12">
@@ -26,16 +45,19 @@ export default function LegalPage({ title, description, eyebrow, heading, introd
                                 id="legal-heading"
                                 className="font-editorial text-6xl leading-[1.05] sm:text-7xl lg:col-span-7 lg:text-8xl"
                             >
-                                {heading}
+                                {translateNode(heading)}
                             </Reveal>
                             <Reveal delay={80} className="lg:col-span-5 lg:border-l lg:border-line lg:pl-6">
-                                <p className="max-w-md text-lg text-muted">{introduction}</p>
+                                <p className="max-w-md text-lg text-muted">{t(introduction)}</p>
                             </Reveal>
                         </div>
                     </div>
                 </section>
 
-                <section className="border-b border-line" aria-label={`${title} details`}>
+                <section
+                    className="border-b border-line"
+                    aria-label={t("Details: {title}", { title: t(title) })}
+                >
                     <div className="mx-auto max-w-grid px-6 py-8 md:px-10 md:py-12 lg:px-16">
                         {sections.map((section, index) => (
                             <article
@@ -47,12 +69,12 @@ export default function LegalPage({ title, description, eyebrow, heading, introd
                                         {String(index + 2).padStart(2, "0")} / 301 ping
                                     </p>
                                     <h2 className="max-w-sm text-2xl font-extrabold leading-tight sm:text-3xl">
-                                        {section.title}
+                                        {t(section.title)}
                                     </h2>
                                 </div>
                                 <div className="space-y-4 text-sm leading-relaxed text-muted md:col-span-8 md:text-base">
                                     {section.paragraphs.map((paragraph, paragraphIndex) => (
-                                        <p key={paragraphIndex}>{paragraph}</p>
+                                        <p key={paragraphIndex}>{translateNode(paragraph)}</p>
                                     ))}
                                 </div>
                             </article>

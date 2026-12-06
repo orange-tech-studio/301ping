@@ -7,6 +7,7 @@ import SeoHead from "@/Components/SeoHead"
 import Reveal from "@/Components/Home/Reveal"
 import ContactModal from "@/Components/ContactModal.jsx"
 import { useToast } from "@/Components/ToastProvider"
+import { useTranslation } from "@/i18n"
 
 const buildPlans = (plansData = {}) => [
     {
@@ -102,25 +103,26 @@ const features = [
     }
 ]
 
-function Cell({ value }) {
+function Cell({ value, t }) {
     if (value === true) {
         return (
-            <span className="text-accent-dark" aria-label="Included">
+            <span className="text-accent-dark" aria-label={t("Included")}>
                 ✓
             </span>
         )
     }
     if (value === false) {
         return (
-            <span className="text-muted" aria-label="Not included">
+            <span className="text-muted" aria-label={t("Not included")}>
                 —
             </span>
         )
     }
-    return <span className="font-semibold">{value}</span>
+    return <span className="font-semibold">{typeof value === "string" ? t(value) : value}</span>
 }
 
 export default function Pricing({ plans: serverPlans = null }) {
+    const { t } = useTranslation()
     const pageProps = usePage().props
     const user = pageProps.auth?.user
     const [annual, setAnnual] = useState(false)
@@ -163,14 +165,14 @@ export default function Pricing({ plans: serverPlans = null }) {
 
         const priceId = annual ? plan.priceIds.annual : plan.priceIds.monthly
         if (!priceId) {
-            showToast("Plan configuration is not available.", "error")
+            showToast(t("Plan configuration is not available."), "error")
             return
         }
 
         const isCurrentPlan = user?.subscription?.price_id === priceId
 
         if (isCurrentPlan) {
-            showToast("You are already subscribed to this plan.")
+            showToast(t("You are already subscribed to this plan."))
             return
         }
 
@@ -198,33 +200,34 @@ export default function Pricing({ plans: serverPlans = null }) {
             })
             .catch((err) => {
                 setLoadingPlan(null)
-                const message =
-                    err.response?.data?.message || "Failed to initialize checkout. Please try again."
+                const message = err.response?.data?.message
+                    ? t(err.response.data.message)
+                    : t("Failed to initialize checkout. Please try again.")
                 showToast(message, "error")
             })
     }
 
     const getPlanCtaLabel = (plan) => {
         if (loadingPlan === plan.name) {
-            return "Loading..."
+            return t("Loading...")
         }
 
         if (plan.name === "Free") {
-            if (!user) return plan.cta
-            return !user?.subscription?.is_subscribed ? "Current Plan" : "Free Tier"
+            if (!user) return t(plan.cta)
+            return !user?.subscription?.is_subscribed ? t("Current Plan") : t("Free Tier")
         }
 
         if (plan.priceIds && user) {
             const currentPriceId = annual ? plan.priceIds.annual : plan.priceIds.monthly
             if (currentPriceId && user?.subscription?.price_id === currentPriceId) {
-                return "Current Plan"
+                return t("Current Plan")
             }
             if (user?.subscription?.is_subscribed) {
-                return `Switch to ${plan.name}`
+                return t("Switch to {plan}", { plan: t(plan.name) })
             }
         }
 
-        return plan.cta
+        return t(plan.cta)
     }
 
     const getPlanHref = (plan) => {
@@ -240,8 +243,10 @@ export default function Pricing({ plans: serverPlans = null }) {
     return (
         <>
             <SeoHead
-                title="URL Shortener Pricing"
-                description="Compare 301 Ping plans for custom short links, click analytics, branded QR codes, link tags, and destination monitoring. Choose a plan that fits your workflow and upgrade when you need more."
+                title={t("URL Shortener Pricing")}
+                description={t(
+                    "Compare 301 Ping plans for custom short links, click analytics, branded QR codes, link tags, and destination monitoring. Choose a plan that fits your workflow and upgrade when you need more."
+                )}
             />
             <Header isAuthenticated={!!user} user={user} />
 
@@ -249,28 +254,29 @@ export default function Pricing({ plans: serverPlans = null }) {
                 <section className="border-b border-line" aria-labelledby="pricing-heading">
                     <div className="mx-auto max-w-grid px-6 pb-12 pt-16 md:px-10 md:pt-20 lg:px-16">
                         <Reveal className="mb-8 flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted md:mb-12">
-                            <span>01 / Pricing</span>
-                            <span className="hidden sm:inline">301 ping / Plans</span>
+                            <span>01 / {t("Pricing")}</span>
+                            <span className="hidden sm:inline">{t("301 ping / Plans")}</span>
                         </Reveal>
                         <Reveal
                             as="h1"
                             id="pricing-heading"
                             className="font-editorial text-6xl leading-[1.05] sm:text-7xl lg:text-8xl"
                         >
-                            Simple short link pricing.
+                            {t("Simple short link pricing.")}
                         </Reveal>
                         <Reveal delay={80} className="mt-6 max-w-md text-lg text-muted">
-                            Start free. Upgrade when your links need more.
+                            {t("Start free. Upgrade when your links need more.")}
                         </Reveal>
                         <Reveal delay={120} className="mt-3 max-w-xl text-sm text-muted">
-                            The free tier is $0. Self-serve plan prices and limits are listed below before you
-                            choose; Enterprise pricing is tailored.
+                            {t(
+                                "The free tier is $0. Self-serve plan prices and limits are listed below before you choose; Enterprise pricing is tailored."
+                            )}
                         </Reveal>
 
                         <div className="mt-8 inline-flex border border-line font-mono text-[11px] uppercase tracking-[0.16em]">
                             {[
-                                ["Monthly", false],
-                                ["Annual", true]
+                                [t("Monthly"), false],
+                                [t("Annual"), true]
                             ].map(([label, value]) => (
                                 <button
                                     key={label}
@@ -290,11 +296,11 @@ export default function Pricing({ plans: serverPlans = null }) {
                     </div>
                 </section>
 
-                <section className="border-b border-line" aria-label="Plan comparison">
+                <section className="border-b border-line" aria-label={t("Plan comparison")}>
                     <div className="mx-auto max-w-grid px-6 py-12 md:px-10 lg:px-16">
                         <div className="hidden overflow-x-auto min-[760px]:block">
                             <table className="w-full min-w-[760px] table-fixed border-collapse text-left">
-                                <caption className="sr-only">Comparison of 301 ping plans</caption>
+                                <caption className="sr-only">{t("Comparison of 301 ping plans")}</caption>
                                 <colgroup>
                                     <col className="w-[24%]" />
                                     <col className="w-[19%]" />
@@ -306,7 +312,7 @@ export default function Pricing({ plans: serverPlans = null }) {
                                     <tr className="align-bottom">
                                         <th scope="col" className="border-b border-ink p-4 pb-6">
                                             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                                                Compare plans
+                                                {t("Compare plans")}
                                             </span>
                                         </th>
                                         {plans.map((plan) => {
@@ -331,13 +337,13 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                     <div className="mb-1 min-h-5">
                                                         {plan.badge ? (
                                                             <span className="inline-flex border border-accent-dark px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-accent-dark">
-                                                                {plan.badge}
+                                                                {t(plan.badge)}
                                                             </span>
                                                         ) : null}
                                                     </div>
-                                                    <div className="text-xl font-extrabold">{plan.name}</div>
+                                                    <div className="text-xl font-extrabold">{t(plan.name)}</div>
                                                     <p className="mt-1 text-xs font-normal leading-relaxed text-muted">
-                                                        {plan.fit}
+                                                        {t(plan.fit)}
                                                     </p>
                                                     <div className="mt-3 min-h-[3rem]">
                                                         {plan.price ? (
@@ -348,12 +354,12 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                                         : plan.price.monthly}
                                                                 </span>
                                                                 <span className="ml-1 font-mono text-[10px] font-normal uppercase tracking-[0.16em] text-muted">
-                                                                    {annual ? "/ yr" : "/ mo"}
+                                                                    {annual ? t("/ yr") : t("/ mo")}
                                                                 </span>
                                                             </>
                                                         ) : (
                                                             <span className="font-editorial text-3xl">
-                                                                Tailored
+                                                                {t("Tailored")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -372,16 +378,16 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                     </a>
                                                     {plan.name === "Free" ? (
                                                         <p className="mt-2 text-center font-mono text-[10px] leading-relaxed text-muted">
-                                                            Free forever. No CC required.
+                                                            {t("Free forever. No CC required.")}
                                                         </p>
                                                     ) : plan.priceIds ? (
                                                         <p className="mt-2 text-center font-mono text-[10px] leading-relaxed text-muted">
-                                                            Checkout by Paddle ·{" "}
+                                                            {t("Checkout by Paddle")} ·{" "}
                                                             <a
                                                                 href={route("refund-policy")}
                                                                 className="underline underline-offset-2 hover:text-accent-dark"
                                                             >
-                                                                Refund policy
+                                                                {t("Refund policy")}
                                                             </a>
                                                         </p>
                                                     ) : null}
@@ -394,9 +400,9 @@ export default function Pricing({ plans: serverPlans = null }) {
                                     {features.map((feature) => (
                                         <tr key={feature.label} className="border-b border-line">
                                             <th scope="row" className="p-4 text-left align-top">
-                                                <div className="font-semibold">{feature.label}</div>
+                                                <div className="font-semibold">{t(feature.label)}</div>
                                                 <p className="mt-1 text-xs font-normal leading-relaxed text-muted">
-                                                    {feature.description}
+                                                    {t(feature.description)}
                                                 </p>
                                             </th>
                                             {feature.values.map((value, index) => (
@@ -404,7 +410,7 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                     key={plans[index].name}
                                                     className={`p-4 ${plans[index].highlight ? "bg-ink/5" : ""}`}
                                                 >
-                                                    <Cell value={value} />
+                                                    <Cell value={value} t={t} />
                                                 </td>
                                             ))}
                                         </tr>
@@ -431,12 +437,12 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                 <div>
                                                     {plan.badge && (
                                                         <span className="mb-2 inline-flex border border-accent-dark px-2 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-accent-dark">
-                                                            {plan.badge}
+                                                            {t(plan.badge)}
                                                         </span>
                                                     )}
-                                                    <h2 className="text-xl font-extrabold">{plan.name}</h2>
+                                                    <h2 className="text-xl font-extrabold">{t(plan.name)}</h2>
                                                     <p className="mt-1 text-sm leading-relaxed text-muted">
-                                                        {plan.fit}
+                                                        {t(plan.fit)}
                                                     </p>
                                                 </div>
                                                 <div className="shrink-0 text-right">
@@ -448,12 +454,12 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                                     : plan.price.monthly}
                                                             </span>
                                                             <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                                                {annual ? "/ yr" : "/ mo"}
+                                                                {annual ? t("/ yr") : t("/ mo")}
                                                             </span>
                                                         </>
                                                     ) : (
                                                         <span className="font-editorial text-2xl">
-                                                            Tailored
+                                                            {t("Tailored")}
                                                         </span>
                                                     )}
                                                 </div>
@@ -475,25 +481,25 @@ export default function Pricing({ plans: serverPlans = null }) {
                                                         key={feature.label}
                                                         className="flex items-start justify-between gap-4 py-3"
                                                     >
-                                                        <dt className="font-medium">{feature.label}</dt>
+                                                        <dt className="font-medium">{t(feature.label)}</dt>
                                                         <dd className="shrink-0 text-right">
-                                                            <Cell value={feature.values[planIndex]} />
+                                                            <Cell value={feature.values[planIndex]} t={t} />
                                                         </dd>
                                                     </div>
                                                 ))}
                                             </dl>
                                             {plan.name === "Free" ? (
                                                 <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted">
-                                                    Free forever. No credit card required.
+                                                    {t("Free forever. No credit card required.")}
                                                 </p>
                                             ) : plan.priceIds ? (
                                                 <p className="mt-3 font-mono text-[10px] leading-relaxed text-muted">
-                                                    Checkout by Paddle ·{" "}
+                                                    {t("Checkout by Paddle")} ·{" "}
                                                     <a
                                                         href={route("refund-policy")}
                                                         className="underline underline-offset-2 hover:text-accent-dark"
                                                     >
-                                                        Refund policy
+                                                        {t("Refund policy")}
                                                     </a>
                                                 </p>
                                             ) : null}
@@ -503,10 +509,10 @@ export default function Pricing({ plans: serverPlans = null }) {
                         </div>
                         <p className="mt-6 inline-flex items-center gap-3 border border-accent-dark bg-accent-dark/10 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-accent-dark">
                             <span aria-hidden="true">★</span>
-                            Annual billing: two months free
+                            {t("Annual billing: two months free")}
                         </p>
                         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-                            If Bitly wanted $348/year, Redirect is $50/year ($5/month).
+                            {t("If Bitly wanted $348/year, Redirect is $50/year ($5/month).")}
                         </p>
                     </div>
                 </section>
@@ -517,17 +523,16 @@ export default function Pricing({ plans: serverPlans = null }) {
                             id="link-lifespan-heading"
                             className="font-editorial text-4xl leading-[1.05] sm:text-5xl"
                         >
-                            Link lifespan.
+                            {t("Link lifespan.")}
                         </h2>
                         <details className="mt-8 border-t border-line py-6">
                             <summary className="cursor-pointer font-grotesk font-bold text-ink">
-                                Do 301 Ping short links expire?
+                                {t("Do 301 Ping short links expire?")}
                             </summary>
                             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-                                We don&apos;t set an expiry date on short links. For links saved to your
-                                account, export the short URLs, destinations, and tags as a CSV from your Links
-                                page. You can also change a saved link&apos;s destination without changing its
-                                short URL when your plan includes destination edits.
+                                {t(
+                                    "We don't set an expiry date on short links. For links saved to your account, export the short URLs, destinations, and tags as a CSV from your Links page. You can also change a saved link's destination without changing its short URL when your plan includes destination edits."
+                                )}
                             </p>
                         </details>
                     </div>

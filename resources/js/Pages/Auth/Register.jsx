@@ -6,8 +6,10 @@ import TextInput from "@/Components/TextInput"
 import { Link, useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import { identifyUser } from "@/analytics"
+import { useTranslation } from "@/i18n"
 
 export default function Register({ email = "" }) {
+    const { t } = useTranslation()
     const { data, setData, post, processing, errors, reset } = useForm({
         name: "",
         email,
@@ -25,8 +27,8 @@ export default function Register({ email = "" }) {
     }
 
     const customGuestLayoutProps = {
-        title: "Create your account",
-        description: "Save your links, track their reach, and keep every short URL in one place."
+        title: t("Create your account"),
+        description: t("Save your links, track their reach, and keep every short URL in one place.")
     }
 
     return (
@@ -42,7 +44,7 @@ export default function Register({ email = "" }) {
                     <div className="mb-7">
                         <InputLabel
                             htmlFor="name"
-                            value="Full name"
+                            value={t("Full name")}
                             className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                         />
 
@@ -54,7 +56,7 @@ export default function Register({ email = "" }) {
                             autoComplete="name"
                             isFocused={true}
                             onChange={(e) => setData("name", e.target.value)}
-                            placeholder="Your name"
+                            placeholder={t("Your name")}
                             required
                         />
 
@@ -64,7 +66,7 @@ export default function Register({ email = "" }) {
                     <div className="mb-7">
                         <InputLabel
                             htmlFor="email"
-                            value="Email address"
+                            value={t("Email address")}
                             className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                         />
 
@@ -86,7 +88,7 @@ export default function Register({ email = "" }) {
                     <div className="mb-7">
                         <InputLabel
                             htmlFor="password"
-                            value="Password"
+                            value={t("Password")}
                             className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                         />
 
@@ -108,7 +110,7 @@ export default function Register({ email = "" }) {
                     <div className="mb-7">
                         <InputLabel
                             htmlFor="password_confirmation"
-                            value="Confirm password"
+                            value={t("Confirm password")}
                             className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                         />
 
@@ -128,13 +130,13 @@ export default function Register({ email = "" }) {
                     </div>
 
                     <div className="mb-10 font-grotesk text-sm leading-relaxed text-muted">
-                        By registering, you agree to our{" "}
-                        <span className="font-semibold text-ink">Terms of Service</span> and{" "}
+                        {t("By registering, you agree to our")}{" "}
+                        <span className="font-semibold text-ink">{t("Terms of Service")}</span> {t("and")}{" "}
                         <Link
                             href={route("privacy")}
                             className="font-semibold text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent-dark"
                         >
-                            Privacy Policy
+                            {t("Privacy Policy")}
                         </Link>
                         .
                     </div>
@@ -145,7 +147,7 @@ export default function Register({ email = "" }) {
                             disabled={processing}
                             className="w-full border border-ink bg-ink px-4 py-4 font-grotesk text-sm font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:border-accent hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {processing ? "Creating account..." : "Create account"}
+                            {processing ? t("Creating account...") : t("Create account")}
                         </button>
                     </div>
                 </form>
@@ -157,7 +159,7 @@ export default function Register({ email = "" }) {
                         href={route("login")}
                         className="font-grotesk text-sm font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent-dark"
                     >
-                        Already have an account? Sign in
+                        {t("Already have an account? Sign in")}
                     </Link>
                 </div>
             </GuestLayout>

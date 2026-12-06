@@ -1,4 +1,5 @@
 import { openCookieSettings } from "@/Components/SiteNotice"
+import { useTranslation } from "@/i18n"
 
 const footerLinks = [
     { label: "Founder", href: () => route("founder") },
@@ -19,24 +20,27 @@ const legalLinks = [
 ]
 
 export default function Footer() {
+    const { t } = useTranslation()
+
     return (
         <footer className="border-t-4 border-accent bg-ink text-paper">
             <div className="mx-auto max-w-grid px-6 py-14 md:px-10 md:py-16 lg:px-16">
                 <div className="grid grid-cols-1 items-end gap-12 border-b border-paper/20 pb-14 md:pb-16 lg:grid-cols-12 lg:gap-10">
                     <div className="lg:col-span-7">
                         <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.18em] text-paper/60">
-                            301 Ping <span className="px-2 text-accent">/</span> Short links, thoughtfully made
+                            301 Ping <span className="px-2 text-accent">/</span>{" "}
+                            {t("Short links, thoughtfully made")}
                         </p>
                         <h2 className="max-w-3xl font-editorial text-5xl leading-[1.05] text-paper sm:text-6xl lg:text-7xl">
-                            Take the
+                            {t("Take the")}
                             <br />
-                            <span className="text-accent">short way.</span>
+                            <span className="text-accent">{t("short way.")}</span>
                         </h2>
                         <a
                             href={route("register")}
                             className="mt-8 inline-flex items-center gap-3 border border-paper/30 px-5 py-3 font-grotesk text-sm font-semibold text-paper transition-colors hover:border-accent hover:bg-accent hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
-                            Make your first link
+                            {t("Make your first link")}
                             <span aria-hidden="true">↗</span>
                         </a>
                     </div>
@@ -46,14 +50,16 @@ export default function Footer() {
                         className="relative border border-paper/20 p-5 sm:p-7 lg:col-span-5 lg:mb-1"
                     >
                         <span className="absolute -top-3 left-5 bg-ink px-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/50 sm:left-7">
-                            A shorter route
+                            {t("A shorter route")}
                         </span>
                         <p className="truncate font-mono text-xs text-paper/60 sm:text-sm">
                             your-long-link.com/something-great
                         </p>
                         <div className="my-4 flex items-center gap-3 text-accent">
                             <span className="h-px flex-1 bg-accent/60" />
-                            <span className="font-mono text-xs uppercase tracking-[0.14em]">301 redirect</span>
+                            <span className="font-mono text-xs uppercase tracking-[0.14em]">
+                                {t("301 redirect")}
+                            </span>
                             <span className="h-px flex-1 bg-accent/60" />
                         </div>
                         <p className="font-mono text-lg text-paper sm:text-xl">
@@ -73,7 +79,7 @@ export default function Footer() {
                             <span className="ml-1.5 h-2 w-2 self-center bg-accent" aria-hidden="true" />
                         </a>
                         <p className="mt-2 max-w-xs font-grotesk text-sm leading-relaxed text-paper/60">
-                            Clear, useful links that get people where they&apos;re going.
+                            {t("Clear, useful links that get people where they’re going.")}
                         </p>
                     </div>
 
@@ -85,7 +91,7 @@ export default function Footer() {
                                         href={link.href()}
                                         className="font-grotesk text-sm text-paper/80 transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                                     >
-                                        {link.label}
+                                        {t(link.label)}
                                     </a>
                                 </li>
                             ))}
@@ -103,7 +109,7 @@ export default function Footer() {
                                         href={link.href()}
                                         className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                                     >
-                                        {link.label}
+                                        {t(link.label)}
                                     </a>
                                 </li>
                             ))}
@@ -113,7 +119,7 @@ export default function Footer() {
                                     onClick={openCookieSettings}
                                     className="transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent uppercase"
                                 >
-                                    Cookie Settings
+                                    {t("Cookie Settings")}
                                 </button>
                             </li>
                         </ul>

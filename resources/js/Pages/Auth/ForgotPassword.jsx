@@ -4,8 +4,10 @@ import InputLabel from "@/Components/InputLabel"
 import TextInput from "@/Components/TextInput"
 import { useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { useTranslation } from "@/i18n"
 
 export default function ForgotPassword({ status }) {
+    const { t } = useTranslation()
     const { data, setData, post, processing, errors } = useForm({
         email: ""
     })
@@ -19,14 +21,17 @@ export default function ForgotPassword({ status }) {
     return (
         <GuestLayout>
             <SeoHead
-                title="Forgot Password"
-                description="Request a password reset for your 301 Ping account. Enter the email address associated with your account and we will send instructions to help you regain access."
+                title={t("Forgot Password")}
+                description={t(
+                    "Request a password reset for your 301 Ping account. Enter the email address associated with your account and we will send instructions to help you regain access."
+                )}
                 noindex
             />
 
             <div className="mb-8 font-grotesk text-sm leading-relaxed text-muted">
-                Forgot your password? No problem. Just let us know your email address and we will email you a
-                password reset link that will allow you to choose a new one.
+                {t(
+                    "Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one."
+                )}
             </div>
 
             {status && (
@@ -39,7 +44,7 @@ export default function ForgotPassword({ status }) {
                 <div className="mb-10">
                     <InputLabel
                         htmlFor="email"
-                        value="Email address"
+                        value={t("Email address")}
                         className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                     />
 
@@ -63,7 +68,7 @@ export default function ForgotPassword({ status }) {
                         disabled={processing}
                         className="w-full border border-ink bg-ink px-4 py-4 font-grotesk text-sm font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:border-accent hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {processing ? "Sending..." : "Email Password Reset Link"}
+                        {processing ? t("Sending...") : t("Email Password Reset Link")}
                     </button>
                 </div>
             </form>
