@@ -58,16 +58,30 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
     const hasUnclaimedLinks = isAuthenticated && claimCount > 0
     const claimNotice = `${claimCount} ${language === "ar" ? "روابط غير مستردة" : `unclaimed ${claimCount === 1 ? "link" : "links"}`}`
     const languageButton = (
-        <select
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-            aria-label={t("Language")}
-            className="border border-line bg-paper px-2 py-2 font-grotesk text-xs font-semibold text-ink focus:border-ink focus:ring-0"
-        >
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-            <option value="es">Español</option>
-        </select>
+        <span className="relative inline-flex items-center">
+            <select
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+                aria-label={t("Language")}
+                className={`appearance-none border border-line bg-paper bg-none py-2 font-grotesk text-xs font-semibold text-ink focus:border-ink focus:ring-0 ${
+                    language === "ar" ? "pl-7 pr-2" : "pl-2 pr-7"
+                }`}
+            >
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+                <option value="es">Español</option>
+            </select>
+            <svg
+                className={`pointer-events-none absolute h-3.5 w-3.5 text-ink ${
+                    language === "ar" ? "left-2" : "right-2"
+                }`}
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+                <path d="M5.25 7.5 10 12.25 14.75 7.5" />
+            </svg>
+        </span>
     )
 
     const linkClass = "relative py-2 font-grotesk text-sm text-muted hover:text-ink transition-colors"
