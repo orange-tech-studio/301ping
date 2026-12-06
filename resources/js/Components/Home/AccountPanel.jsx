@@ -1,6 +1,7 @@
 import { Link } from "@inertiajs/react"
 import Reveal from "@/Components/Home/Reveal"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
+import { useTranslation } from "@/i18n"
 
 const AUTH_BENEFITS = [
     {
@@ -33,6 +34,7 @@ const GUEST_BENEFITS = [
 ]
 
 export default function AccountPanel({ isAuthenticated, user }) {
+    const { t } = useTranslation()
     const benefits = isAuthenticated ? AUTH_BENEFITS : GUEST_BENEFITS
     const firstName = user?.name?.trim().split(/\s+/)[0] || "there"
 
@@ -52,15 +54,15 @@ export default function AccountPanel({ isAuthenticated, user }) {
                         >
                             {isAuthenticated ? (
                                 <>
-                                    Welcome back,
+                                    {t("Welcome back,")}
                                     <br />
                                     {firstName}.
                                 </>
                             ) : (
                                 <>
-                                    Make the
+                                    {t("Make the")}
                                     <br />
-                                    long, short.
+                                    {t("long, short.")}
                                 </>
                             )}
                         </Reveal>
@@ -71,7 +73,7 @@ export default function AccountPanel({ isAuthenticated, user }) {
                                     href={route("dashboard")}
                                     className="group inline-flex items-center gap-3 border border-paper/30 px-6 py-3 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-paper hover:bg-paper hover:text-ink transition-colors"
                                 >
-                                    Go to dashboard
+                                    {t("Go to dashboard")}
                                     <ArrowIcon />
                                 </Link>
                             ) : (
@@ -80,14 +82,14 @@ export default function AccountPanel({ isAuthenticated, user }) {
                                         href={route("register")}
                                         className="group inline-flex items-center justify-center gap-3 whitespace-nowrap bg-paper px-6 py-3 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:bg-accent hover:text-paper transition-colors"
                                     >
-                                        Create free account
+                                        {t("Create free account")}
                                         <ArrowIcon />
                                     </Link>
                                     <Link
                                         href={route("login")}
                                         className="group inline-flex items-center justify-center gap-3 whitespace-nowrap border border-paper/30 px-6 py-3 font-grotesk text-sm font-semibold uppercase tracking-[0.08em] text-paper hover:border-paper transition-colors"
                                     >
-                                        Sign in
+                                        {t("Sign in")}
                                         <ArrowIcon />
                                     </Link>
                                 </div>
@@ -95,7 +97,7 @@ export default function AccountPanel({ isAuthenticated, user }) {
                         </Reveal>
                         {!isAuthenticated && (
                             <p className="mt-3 font-mono text-xs text-paper/60">
-                                Free forever. No credit card required.
+                                {t("Free forever. No credit card required.")}
                             </p>
                         )}
                     </div>
@@ -113,10 +115,10 @@ export default function AccountPanel({ isAuthenticated, user }) {
                                         {String(index + 1).padStart(2, "0")}
                                     </span>
                                     <h3 className="font-grotesk font-bold text-paper text-base mb-2">
-                                        {benefit.title}
+                                        {t(benefit.title)}
                                     </h3>
                                     <p className="font-grotesk text-sm text-paper/70 leading-relaxed max-w-xs">
-                                        {benefit.body}
+                                        {t(benefit.body)}
                                     </p>
                                 </Reveal>
                             ))}

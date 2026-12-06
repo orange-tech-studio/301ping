@@ -9,6 +9,7 @@ import SiteNotice from "@/Components/SiteNotice"
 import { analytics } from "@heycatch/sdk"
 import { identifyUser } from "@/analytics"
 import { initPanAutoTracking } from "@/panAutoTrack"
+import { LanguageProvider } from "@/i18n"
 
 initPanAutoTracking()
 
@@ -31,10 +32,12 @@ createInertiaApp({
         const root = createRoot(el)
 
         root.render(
-            <ToastProvider>
-                <App {...props} />
-                <SiteNotice />
-            </ToastProvider>
+            <LanguageProvider>
+                <ToastProvider>
+                    <App {...props} />
+                    <SiteNotice />
+                </ToastProvider>
+            </LanguageProvider>
         )
     },
     progress: {

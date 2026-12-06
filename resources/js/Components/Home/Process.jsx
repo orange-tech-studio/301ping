@@ -1,4 +1,5 @@
 import Reveal from "@/Components/Home/Reveal"
+import { useTranslation } from "@/i18n"
 
 const STEPS = [
     { title: "Paste", body: "Drop your long URL into the field above." },
@@ -7,20 +8,22 @@ const STEPS = [
 ]
 
 export default function Process() {
+    const { t } = useTranslation()
+
     return (
         <section className="border-b border-line bg-paper" aria-labelledby="process-heading">
             <div className="mx-auto max-w-grid px-6 md:px-10 lg:px-16 py-20 md:py-28">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12">
                     <div className="lg:col-span-4">
                         <Reveal className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted mb-8">
-                            06 / Process
+                            06 / {t("Process")}
                         </Reveal>
                         <Reveal
                             as="h2"
                             id="process-heading"
                             className="font-grotesk font-extrabold text-ink text-4xl leading-[1.05]"
                         >
-                            How to create a short link.
+                            {t("How to create a short link.")}
                         </Reveal>
                     </div>
 
@@ -36,9 +39,11 @@ export default function Process() {
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="font-grotesk font-bold text-ink text-xl mt-3 mb-2">
-                                    {step.title}
+                                    {t(step.title)}
                                 </h3>
-                                <p className="font-grotesk text-sm text-muted leading-relaxed">{step.body}</p>
+                                <p className="font-grotesk text-sm text-muted leading-relaxed">
+                                    {t(step.body)}
+                                </p>
                             </Reveal>
                         ))}
                     </ol>

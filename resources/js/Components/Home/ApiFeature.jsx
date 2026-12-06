@@ -1,5 +1,6 @@
 import Reveal from "@/Components/Home/Reveal"
 import CodeBlock from "@/Components/CodeBlock"
+import { useTranslation } from "@/i18n"
 
 const apiResponseExample = `{
   "status": true,
@@ -9,6 +10,8 @@ const apiResponseExample = `{
 }`
 
 export default function ApiFeature() {
+    const { t } = useTranslation()
+
     return (
         <section className="border-b border-line bg-paper" aria-labelledby="api-feature-heading">
             <div className="mx-auto max-w-grid px-6 py-20 md:px-10 md:py-28 lg:px-16">
@@ -22,19 +25,20 @@ export default function ApiFeature() {
                             id="api-feature-heading"
                             className="font-grotesk text-4xl font-extrabold leading-[1.05] text-ink sm:text-5xl"
                         >
-                            API available for automated shortening.
+                            {t("API available for automated shortening.")}
                         </h2>
                         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-                            Use the authenticated
+                            {t("Use the authenticated")}
                             <span className="mx-1 font-mono text-ink">POST /api/shorten</span>
-                            endpoint from your app, script, or workflow. Each successful response gives you both
-                            the short URL and a QR code URL.
+                            {t(
+                                "endpoint from your app, script, or workflow. Each successful response gives you both the short URL and a QR code URL."
+                            )}
                         </p>
                         <a
                             href={route("documentation.api")}
                             className="mt-8 inline-flex items-center gap-2 font-semibold text-accent-dark transition-colors hover:text-ink"
                         >
-                            View API documentation <span aria-hidden="true">↗</span>
+                            {t("View API documentation")} <span aria-hidden="true">↗</span>
                         </a>
                     </Reveal>
 

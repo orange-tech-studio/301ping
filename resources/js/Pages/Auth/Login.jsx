@@ -7,8 +7,10 @@ import TextInput from "@/Components/TextInput"
 import { Link, useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import { identifyUser } from "@/analytics"
+import { useTranslation } from "@/i18n"
 
 export default function Login({ status, canResetPassword }) {
+    const { t } = useTranslation()
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
@@ -27,7 +29,7 @@ export default function Login({ status, canResetPassword }) {
     return (
         <>
             <SeoHead
-                title="Log in"
+                title={t("Log in")}
                 description="Sign in to your 301 Ping account to manage short links, review click analytics, organize tags, and update destinations. Enter your account details to continue."
                 noindex
             />
@@ -43,7 +45,7 @@ export default function Login({ status, canResetPassword }) {
                     <div className="mb-8">
                         <InputLabel
                             htmlFor="email"
-                            value="Email address"
+                            value={t("Email address")}
                             className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                         />
 
@@ -66,7 +68,7 @@ export default function Login({ status, canResetPassword }) {
                         <div className="flex items-center justify-between">
                             <InputLabel
                                 htmlFor="password"
-                                value="Password"
+                                value={t("Password")}
                                 className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                             />
 
@@ -75,7 +77,7 @@ export default function Login({ status, canResetPassword }) {
                                     href={route("password.request")}
                                     className="font-grotesk text-xs font-semibold uppercase tracking-[0.08em] text-muted transition-colors hover:text-accent-dark"
                                 >
-                                    Forgot password?
+                                    {t("Forgot password?")}
                                 </Link>
                             )}
                         </div>
@@ -102,7 +104,7 @@ export default function Login({ status, canResetPassword }) {
                                 onChange={(e) => setData("remember", e.target.checked)}
                                 className="rounded border-line text-accent focus:ring-accent"
                             />
-                            <span className="ml-2 font-grotesk text-sm text-muted">Remember me</span>
+                            <span className="ml-2 font-grotesk text-sm text-muted">{t("Remember me")}</span>
                         </label>
                     </div>
 
@@ -112,7 +114,7 @@ export default function Login({ status, canResetPassword }) {
                             disabled={processing}
                             className="w-full border border-ink bg-ink px-4 py-4 font-grotesk text-sm font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:border-accent hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-paper active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {processing ? "Signing in..." : "Sign in"}
+                            {processing ? t("Signing in...") : t("Sign in")}
                         </button>
                     </div>
                 </form>
