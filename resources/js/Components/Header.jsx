@@ -15,6 +15,7 @@ const iconPaths = {
     custom: "M12 5v14M5 12h14",
     broken: "M12 9v4M12 17h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z",
     edit: "M12 21s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12ZM12 9h.01",
+    lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
     pricing: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
     blog: "M4 3h12l4 4v14H4zM16 3v5h4M8 12h8M8 16h8",
     register: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6",
@@ -160,6 +161,12 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             href: route("services.edit-destination"),
                             label: "Edit destination",
                             icon: "edit"
+                        },
+                        {
+                            key: "services.password-protected-links",
+                            href: route("services.password-protected-links"),
+                            label: "Password-protected links",
+                            icon: "lock"
                         }
                     ]
                 },

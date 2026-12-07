@@ -1,4 +1,8 @@
 export default {
+    "Password-protected links": "روابط محمية بكلمة مرور",
+    "Learn more": "اعرف المزيد",
+    "Add a password to a saved link and ask visitors to enter it before opening the destination.":
+        "أضف كلمة مرور إلى رابط محفوظ ليُدخلها الزوار قبل فتح الوجهة.",
     Save: "حفظ",
     "Saving...": "جارٍ الحفظ...",
     "Password protect this link": "حماية هذا الرابط بكلمة مرور",

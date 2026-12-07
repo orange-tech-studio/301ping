@@ -28,7 +28,14 @@ it('renders search metadata for the core service pages', function (string $path,
     ['/services/custom-links', 'Custom URL Shortener', 'Create custom short links with memorable words instead of random characters. Start free and organize, track and share your links.'],
     ['/services/link-analytics', 'URL Shortener with Tracking', 'Track short link visits with 301 Ping. See visit counts for free and explore detailed link analytics on paid plans.'],
     ['/services/qr-code-logo', 'URL Shortener with QR Codes', 'Create a short link and download its QR code for print or digital use. Add your own logo to QR codes on paid plans.'],
+    ['/services/password-protected-links', 'Password Protected Short Links', 'Add a password to your saved short links and require visitors to enter it before they reach the destination.'],
 ]);
+
+it('renders the password protected links service page', function () {
+    $this->get('/services/password-protected-links')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PasswordProtectedLinks'));
+});
 
 it('renders product offers in the pricing response', function () {
     $html = $this->get('/pricing')->assertOk()->getContent();

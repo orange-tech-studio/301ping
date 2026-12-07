@@ -1,4 +1,8 @@
 export default {
+    "Password-protected links": "Enlaces protegidos con contraseña",
+    "Learn more": "Más información",
+    "Add a password to a saved link and ask visitors to enter it before opening the destination.":
+        "Añade una contraseña a un enlace guardado para que los visitantes la introduzcan antes de abrir el destino.",
     Save: "Guardar",
     "Saving...": "Guardando...",
     "Password protect this link": "Proteger este enlace con contraseña",

@@ -55,6 +55,7 @@ Route::inertia('/services/link-analytics', 'Services/LinkAnalytics')->name('serv
 Route::inertia('/services/custom-links', 'Services/CustomLinks')->name('services.custom-links');
 Route::inertia('/services/broken-destinations', 'Services/BrokenDestinations')->name('services.broken-destinations');
 Route::inertia('/services/edit-destination', 'Services/EditDestination')->name('services.edit-destination');
+Route::inertia('/services/password-protected-links', 'Services/PasswordProtectedLinks')->name('services.password-protected-links');
 Route::inertia('/privacy', 'Privacy')->name('privacy');
 Route::inertia('/terms', 'Terms')->name('terms');
 Route::inertia('/refund-policy', 'RefundPolicy')->name('refund-policy');
