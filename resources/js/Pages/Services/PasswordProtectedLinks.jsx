@@ -7,7 +7,8 @@ import ConnectedTools from "@/Components/Services/ConnectedTools"
 const steps = [
     {
         title: "Save your link",
-        description: "Create a short link and save it to your account. If you made it as a guest, claim it first."
+        description:
+            "Create a short link and save it to your account. If you made it as a guest, claim it first."
     },
     {
         title: "Add a password",
@@ -15,7 +16,8 @@ const steps = [
     },
     {
         title: "Share with your audience",
-        description: "Share the short link and password with the people who need them. Visitors enter the password before continuing."
+        description:
+            "Share the short link and password with the people who need them. Visitors enter the password before continuing."
     }
 ]
 
@@ -44,8 +46,8 @@ export default function PasswordProtectedLinks() {
                                 Share a link, <span className="text-accent">with a password.</span>
                             </h1>
                             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                                Add a password to a saved short link. Visitors will be asked for it before
-                                they can continue to your destination.
+                                Add a password to a saved short link. Visitors will be asked for it before they
+                                can continue to your destination.
                             </p>
                             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                                 <Link
@@ -102,7 +104,9 @@ export default function PasswordProtectedLinks() {
                                             {String(index + 1).padStart(2, "0")}
                                         </span>
                                         <h3 className="mt-5 text-lg font-bold">{step.title}</h3>
-                                        <p className="mt-3 text-sm leading-relaxed text-muted">{step.description}</p>
+                                        <p className="mt-3 text-sm leading-relaxed text-muted">
+                                            {step.description}
+                                        </p>
                                     </div>
                                 ))}
                             </div>
