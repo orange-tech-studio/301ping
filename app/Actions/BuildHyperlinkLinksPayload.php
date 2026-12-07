@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Actions;
+
+use App\Models\Hyperlink;
+use Illuminate\Http\Request;
+
+class BuildHyperlinkLinksPayload
+{
+    public function handle(Request $request): array
+    {
+        $query = Hyperlink::query()->where('user_id', auth()->id());
+        $search = trim((string) $request->input('search', ''));
+
+        $tag = trim((string) $request->input('tag', ''));
+
+        $listing = (clone $query)->when($tag !== '', function ($q) use ($tag) {
+            $q->whereHas('tags', fn ($t) => $t->where('tags.slug', $tag)->where('tags.user_id', auth()->id()));
+        })->when($search !== '', function ($q) use ($search) {
+            $term = '%' . addcslashes($search, '%_\\') . '%';
+            $q->where(fn ($w) => $w->where('url', 'like', $term)->orWhere('shot_slug', 'like', $term));
+        });
+
+        return [
+            'filters' => ['search' => $search, 'tag' => $tag],
+            'stats' => [
+                'total' => (clone $query)->count(),
+                'visits' => (int) (clone $query)->sum('visits'),
+            ],
+            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function ($link) {
+                return [
+                    'id' => $link->id,
+                    'url' => $link->url,
+                    'shot_slug' => $link->shot_slug,
+                    'visits' => $link->visits,
+                    'health' => $link->health->value,
+                    'last_visit' => date('F, d Y', strtotime($link->last_visit)),
+                    'shortened_url' => url('/' . $link->shot_slug),
+                    'status' => 'Active',
+                    'logo_url' => $link->logo?->url(),
+                    'tags' => $link->tags->map(fn ($tag) => [
+                        'id' => $tag->id,
+                        'name' => $tag->name,
+                        'slug' => $tag->slug,
+                    ])->values(),
+                ];
+            }),
+        ];
+    }
+}

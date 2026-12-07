@@ -43,6 +43,10 @@ return [
             'title' => 'Edit Short Link Destinations',
             'description' => 'Change a short link destination without changing its public URL, so shared links and printed QR codes keep working.',
         ],
+        'services.password-protected-links' => [
+            'title' => 'Password Protected Short Links',
+            'description' => 'Add a password to your saved short links and require visitors to enter it before they reach the destination.',
+        ],
         'founder' => [
             'title' => 'Meet the Founder',
             'description' => 'Meet Mohammed Samgan Khan, founder of 301 Ping and a software engineer with 11+ years of experience building scalable systems and open-source tools.',

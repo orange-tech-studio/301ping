@@ -55,12 +55,16 @@ Route::inertia('/services/link-analytics', 'Services/LinkAnalytics')->name('serv
 Route::inertia('/services/custom-links', 'Services/CustomLinks')->name('services.custom-links');
 Route::inertia('/services/broken-destinations', 'Services/BrokenDestinations')->name('services.broken-destinations');
 Route::inertia('/services/edit-destination', 'Services/EditDestination')->name('services.edit-destination');
+Route::inertia('/services/password-protected-links', 'Services/PasswordProtectedLinks')->name('services.password-protected-links');
 Route::inertia('/privacy', 'Privacy')->name('privacy');
 Route::inertia('/terms', 'Terms')->name('terms');
 Route::inertia('/refund-policy', 'RefundPolicy')->name('refund-policy');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::post('/s/{shot_slug}/unlock', [HyperlinkController::class, 'unlock'])
+    ->middleware('throttle:10,1')->name('links.unlock');
 
 // this is the route that redirects the user to the original URL; this has to be the last route
 Route::get('/{shot_slug}', [HyperlinkController::class, 'show'])->name('show');

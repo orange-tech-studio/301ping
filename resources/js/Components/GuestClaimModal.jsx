@@ -1,12 +1,13 @@
 import { DialogTitle } from "@headlessui/react"
 import { Link } from "@inertiajs/react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import GoogleAuthButton from "@/Components/GoogleAuthButton"
 import Modal from "@/Components/Modal"
 import { useTranslation } from "@/i18n"
 
-export default function GuestClaimModal({ show, count, onClose }) {
+export default function GuestClaimModal({ show, count, onClose, title, description }) {
     const [email, setEmail] = useState("")
+    const emailId = useId()
     const { language, t } = useTranslation()
 
     const continueWithEmail = (event) => {
@@ -19,7 +20,7 @@ export default function GuestClaimModal({ show, count, onClose }) {
             <div className="p-6 sm:p-8">
                 <div className="flex items-start justify-between gap-4">
                     <DialogTitle className="font-serif text-2xl font-bold text-ink">
-                        {t("Your links need a home")}
+                        {t(title || "Your links need a home")}
                     </DialogTitle>
                     <button
                         type="button"
@@ -31,37 +32,45 @@ export default function GuestClaimModal({ show, count, onClose }) {
                     </button>
                 </div>
                 <p className="mt-4 font-grotesk text-sm leading-relaxed text-muted">
-                    {t(
-                        "You have {count} unclaimed {link} living on borrowed browser time. Register or log in to claim {pronoun} before your guest session disappears and {conjugation} lost to you forever. Links deserve a happy ending too.",
-                        {
-                            count,
-                            link:
-                                language === "ar"
-                                    ? count === 1
-                                        ? "رابطًا"
-                                        : "روابط"
-                                    : language === "es"
-                                      ? count === 1
-                                          ? "enlace"
-                                          : "enlaces"
-                                      : count === 1
-                                        ? "link"
-                                        : "links",
-                            pronoun:
-                                language === "es" ? (count === 1 ? "lo" : "los") : count === 1 ? "it" : "them",
-                            conjugation: count === 1 ? "it is" : "they are"
-                        }
-                    )}
+                    {description
+                        ? t(description)
+                        : t(
+                              "You have {count} unclaimed {link} living on borrowed browser time. Register or log in to claim {pronoun} before your guest session disappears and {conjugation} lost to you forever. Links deserve a happy ending too.",
+                              {
+                                  count,
+                                  link:
+                                      language === "ar"
+                                          ? count === 1
+                                              ? "رابطًا"
+                                              : "روابط"
+                                          : language === "es"
+                                            ? count === 1
+                                                ? "enlace"
+                                                : "enlaces"
+                                            : count === 1
+                                              ? "link"
+                                              : "links",
+                                  pronoun:
+                                      language === "es"
+                                          ? count === 1
+                                              ? "lo"
+                                              : "los"
+                                          : count === 1
+                                            ? "it"
+                                            : "them",
+                                  conjugation: count === 1 ? "it is" : "they are"
+                              }
+                          )}
                 </p>
                 <form onSubmit={continueWithEmail} className="mt-6">
                     <label
-                        htmlFor="claim-email"
+                        htmlFor={emailId}
                         className="font-grotesk text-xs font-semibold uppercase tracking-[0.12em] text-ink"
                     >
                         {t("Email address")}
                     </label>
                     <input
-                        id="claim-email"
+                        id={emailId}
                         type="email"
                         autoComplete="email"
                         value={email}

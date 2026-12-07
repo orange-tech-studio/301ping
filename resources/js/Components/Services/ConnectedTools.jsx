@@ -1,6 +1,26 @@
 import { Link, usePage } from "@inertiajs/react"
 
 const services = {
+    "password-protected-links": {
+        heading: "More control over the links you share.",
+        connections: [
+            {
+                service: "custom-links",
+                title: "Choose a memorable address.",
+                description: "Give your protected link a readable short address that is easy to share."
+            },
+            {
+                service: "qr-code-logo",
+                title: "Share it as a QR code.",
+                description: "A QR code can lead visitors to the same password prompt as your short link."
+            },
+            {
+                service: "link-tags",
+                title: "Keep shared links organized.",
+                description: "Use tags to find links for a particular project, client, or campaign."
+            }
+        ]
+    },
     "custom-links": {
         heading: "Start with a link people remember.",
         connections: [

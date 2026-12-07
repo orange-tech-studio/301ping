@@ -1,6 +1,7 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import { useToast } from "@/Components/ToastProvider"
 import LinkTags from "@/Components/LinkTags"
+import PasswordProtection from "@/Components/PasswordProtection"
 import Modal from "@/Components/Modal"
 import SecondaryButton from "@/Components/SecondaryButton"
 import DangerButton from "@/Components/DangerButton"
@@ -534,6 +535,11 @@ export default function LinkDetails({
                                         <p className="mt-2 text-xs text-red-600">{destinationError}</p>
                                     )}
                                 </form>
+                                <PasswordProtection
+                                    linkId={link.id}
+                                    initiallyProtected={link.is_password_protected}
+                                    user={auth.user}
+                                />
                                 <div className="mt-8 border-t border-line pt-6">
                                     <div className="mb-3 flex items-center justify-between gap-3">
                                         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
