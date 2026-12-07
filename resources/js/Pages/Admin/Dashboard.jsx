@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import AdminLayout from "@/Layouts/AdminLayout"
 import SeoHead from "@/Components/SeoHead"
+import axios from "axios"
 
 const fmt = (v) => Number(v).toLocaleString()
 const dateLabel = (date) =>
@@ -146,19 +147,45 @@ function TrendChart({ daily, ariaLabel, series }) {
     )
 }
 
-export default function Dashboard({
-    auth,
-    stats,
-    redirectsDaily,
-    registrationsDaily,
-    linkCreationsDaily,
-    panTotals = { elements: 0, hovers: 0, clicks: 0 },
-    panAnalytics = []
-}) {
+export default function Dashboard({ auth }) {
+    const [dashboardData, setDashboardData] = useState(null)
+    const [dashboardError, setDashboardError] = useState("")
     const [panSearch, setPanSearch] = useState("")
     const [panFilter, setPanFilter] = useState("all") // 'all', 'link', 'button'
     const [panPageFilter, setPanPageFilter] = useState("all")
     const [panCurrentPage, setPanCurrentPage] = useState(1)
+
+    useEffect(() => {
+        let isMounted = true
+
+        axios
+            .get(route("service.admin.dashboard"))
+            .then(({ data }) => {
+                if (isMounted) setDashboardData(data)
+            })
+            .catch(() => {
+                if (isMounted) {
+                    setDashboardError("Dashboard data could not be loaded. Please refresh the page.")
+                }
+            })
+
+        return () => {
+            isMounted = false
+        }
+    }, [])
+
+    const stats = dashboardData?.stats ?? {
+        users: 0,
+        verifiedUsers: 0,
+        newUsers7Days: 0,
+        links: 0,
+        visits: 0
+    }
+    const redirectsDaily = dashboardData?.redirectsDaily ?? []
+    const registrationsDaily = dashboardData?.registrationsDaily ?? []
+    const linkCreationsDaily = dashboardData?.linkCreationsDaily ?? []
+    const panTotals = dashboardData?.panTotals ?? { elements: 0, hovers: 0, clicks: 0 }
+    const panAnalytics = dashboardData?.panAnalytics ?? []
 
     const availablePages = useMemo(() => {
         const pages = new Set()
@@ -227,6 +254,21 @@ export default function Dashboard({
             />
 
             <div className="px-6 py-10 md:px-10">
+                {dashboardError && (
+                    <p
+                        className="mb-8 border border-line bg-paper p-4 font-mono text-sm text-accent-dark"
+                        role="alert"
+                    >
+                        {dashboardError}
+                    </p>
+                )}
+
+                {dashboardData === null && !dashboardError && (
+                    <div className="mb-8 border border-line bg-white/40 px-6 py-12 text-center">
+                        <p className="font-grotesk text-sm text-muted">Loading dashboard...</p>
+                    </div>
+                )}
+
                 <section className="border border-line bg-white/45 p-6 md:p-8">
                     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
                         <div>

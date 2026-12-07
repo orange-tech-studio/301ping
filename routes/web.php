@@ -1,43 +1,33 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\LinkController as AdminLinkController;
-use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
-use App\Http\Controllers\LogoController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::get('/branding', [LogoController::class, 'index'])->name('branding');
-    Route::get('/billing', [BillingController::class, 'index'])->name('billing');
+    Route::inertia('/profile', 'Profile/Edit')->name('profile.edit');
+    Route::inertia('/branding', 'Branding')->name('branding');
+    Route::inertia('/billing', 'Billing')->name('billing');
     Route::get('/billing/invoices/{transaction}/download', [BillingController::class, 'downloadInvoice'])
         ->name('billing.invoices.download');
-    Route::get('/links/claim', [HyperlinkClaimController::class, 'index'])->name('links.claim');
+    Route::inertia('/links/claim', 'ClaimLinks')->name('links.claim');
 
     Route::inertia('/links', 'Links')->name('links');
     Route::get('/links/{shot_slug}', [HyperlinkController::class, 'details'])->name('links.show');
     Route::inertia('/tags', 'Tags')->name('tags');
-
 });
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/users', [AdminUserController::class, 'index'])->name('users');
-    Route::get('/links', [AdminLinkController::class, 'index'])->name('links');
-    Route::get('/redirects', [AdminRedirectController::class, 'index'])->name('redirects');
+    Route::inertia('/', 'Admin/Dashboard')->name('dashboard');
+    Route::inertia('/users', 'Admin/Users')->name('users');
+    Route::inertia('/links', 'Admin/Links')->name('links');
+    Route::inertia('/redirects', 'Admin/Redirects')->name('redirects');
 });
 
 require __DIR__ . '/auth.php';
@@ -45,7 +35,7 @@ require __DIR__ . '/auth.php';
 Route::inertia('/documentation/api', 'ApiDocumentation')->name('documentation.api');
 Route::inertia('/founder', 'Founder')->name('founder');
 Route::inertia('/safety', 'Safety')->name('safety');
-Route::get('/pricing', [SubscriptionController::class, 'pricing'])->name('pricing');
+Route::inertia('/pricing', 'Pricing')->name('pricing');
 Route::inertia('/vs/bitly', 'Comparisons/Show', ['competitor' => 'Bitly'])->name('comparison.bitly');
 Route::inertia('/vs/tinyurl', 'Comparisons/Show', ['competitor' => 'TinyURL'])->name('comparison.tinyurl');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');

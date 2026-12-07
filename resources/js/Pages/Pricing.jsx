@@ -121,14 +121,14 @@ function Cell({ value, t }) {
     return <span className="font-semibold">{typeof value === "string" ? t(value) : value}</span>
 }
 
-export default function Pricing({ plans: serverPlans = null }) {
+export default function Pricing() {
     const { t } = useTranslation()
     const pageProps = usePage().props
     const user = pageProps.auth?.user
     const [annual, setAnnual] = useState(false)
     const [loadingPlan, setLoadingPlan] = useState(null)
     const [contactOpen, setContactOpen] = useState(false)
-    const [plansData, setPlansData] = useState(serverPlans || pageProps.plans || null)
+    const [plansData, setPlansData] = useState(null)
     const showToast = useToast()
 
     useEffect(() => {

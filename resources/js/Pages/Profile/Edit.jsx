@@ -4,9 +4,12 @@ import UpdatePasswordForm from "./Partials/UpdatePasswordForm"
 import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationForm"
 import SeoHead from "@/Components/SeoHead"
 import { useState, useEffect } from "react"
+import axios from "axios"
 
-export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
+export default function Edit({ auth }) {
     const [animateSections, setAnimateSections] = useState(false)
+    const [settings, setSettings] = useState(null)
+    const [settingsError, setSettingsError] = useState("")
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window !== "undefined") {
             const savedTab = localStorage.getItem("profile_active_tab")
@@ -26,6 +29,25 @@ export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
             localStorage.setItem("profile_active_tab", activeTab)
         }
     }, [activeTab])
+
+    useEffect(() => {
+        let isMounted = true
+
+        axios
+            .get(route("service.profile.settings"))
+            .then(({ data }) => {
+                if (isMounted) setSettings(data)
+            })
+            .catch(() => {
+                if (isMounted) {
+                    setSettingsError("Your profile settings could not be loaded. Please refresh the page.")
+                }
+            })
+
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     const tabs = [
         {
@@ -146,6 +168,15 @@ export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
                         </span>
                     </div>
 
+                    {settingsError && (
+                        <p
+                            className="mb-8 border-l-2 border-accent bg-white px-4 py-3 text-sm text-accent-dark"
+                            role="alert"
+                        >
+                            {settingsError}
+                        </p>
+                    )}
+
                     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
                         <aside className="lg:col-span-4">
                             <div className="border border-line bg-paper p-3 md:p-4">
@@ -196,11 +227,18 @@ export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
                                             </p>
                                         </div>
                                         <div className="p-6">
-                                            <UpdateProfileInformationForm
-                                                mustVerifyEmail={mustVerifyEmail}
-                                                status={status}
-                                                className="max-w-2xl"
-                                            />
+                                            {settings ? (
+                                                <UpdateProfileInformationForm
+                                                    mustVerifyEmail={settings.mustVerifyEmail}
+                                                    status={settings.status}
+                                                    className="max-w-2xl"
+                                                />
+                                            ) : (
+                                                <div
+                                                    className="h-32 animate-pulse bg-ink/5"
+                                                    aria-label="Loading profile information"
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 )}
@@ -220,10 +258,17 @@ export default function Edit({ auth, mustVerifyEmail, hasPassword, status }) {
                                             </p>
                                         </div>
                                         <div className="p-6">
-                                            <UpdatePasswordForm
-                                                hasPassword={hasPassword}
-                                                className="max-w-2xl"
-                                            />
+                                            {settings ? (
+                                                <UpdatePasswordForm
+                                                    hasPassword={settings.hasPassword}
+                                                    className="max-w-2xl"
+                                                />
+                                            ) : (
+                                                <div
+                                                    className="h-32 animate-pulse bg-ink/5"
+                                                    aria-label="Loading password settings"
+                                                />
+                                            )}
                                         </div>
                                     </div>
                                 )}

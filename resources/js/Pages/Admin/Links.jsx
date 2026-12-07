@@ -1,17 +1,47 @@
 import AdminLayout from "@/Layouts/AdminLayout"
-import { Link, router } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import axios from "axios"
 
 const th = "px-4 py-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-muted"
 
-export default function Links({ auth, links, search }) {
-    const [query, setQuery] = useState(search || "")
+export default function Links({ auth }) {
+    const [query, setQuery] = useState("")
+    const [linksData, setLinksData] = useState(null)
+    const [error, setError] = useState("")
+    const [loading, setLoading] = useState(false)
+
+    const fetchLinks = (pageNumber = 1, searchQuery = query) => {
+        setLoading(true)
+        axios
+            .get(route("service.admin.links"), {
+                params: {
+                    page: pageNumber,
+                    search: searchQuery.trim() || undefined
+                }
+            })
+            .then(({ data }) => {
+                setLinksData(data)
+                setError("")
+            })
+            .catch(() => {
+                setError("Links could not be loaded. Please refresh the page.")
+            })
+            .finally(() => {
+                setLoading(false)
+            })
+    }
+
+    useEffect(() => {
+        fetchLinks()
+    }, [])
 
     const submit = (e) => {
         e.preventDefault()
-        router.get(route("admin.links"), { search: query }, { preserveState: true, replace: true })
+        fetchLinks(1, query)
     }
+
+    const links = linksData?.links ?? { data: [], total: 0, current_page: 1, last_page: 1 }
 
     return (
         <AdminLayout
@@ -37,6 +67,15 @@ export default function Links({ auth, links, search }) {
             />
 
             <div className="px-6 py-10 md:px-10">
+                {error && (
+                    <p
+                        className="mb-6 border border-line bg-paper p-4 font-mono text-sm text-accent-dark"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
+
                 <form onSubmit={submit} className="flex max-w-md gap-2">
                     <input
                         type="search"
@@ -47,82 +86,101 @@ export default function Links({ auth, links, search }) {
                     />
                     <button
                         type="submit"
-                        className="border border-ink bg-ink px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink"
+                        disabled={loading}
+                        className="border border-ink bg-ink px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-50"
                     >
-                        Search
+                        {loading ? "Searching..." : "Search"}
                     </button>
                 </form>
 
-                <div className="mt-8 overflow-x-auto border border-line bg-white/40">
-                    <table className="min-w-full text-sm">
-                        <thead className="border-b border-line">
-                            <tr>
-                                <th className={th}>Slug</th>
-                                <th className={th}>Destination</th>
-                                <th className={th}>Owner</th>
-                                <th className={th}>Visits</th>
-                                <th className={th}>Created</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {links.data.map((link) => (
-                                <tr key={link.id} className="border-b border-line last:border-b-0">
-                                    <td className="px-4 py-3 font-mono text-xs text-muted">{link.shot_slug}</td>
-                                    <td className="max-w-[28rem] px-4 py-3 align-top text-muted">
-                                        <a
-                                            href={link.url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="break-all text-ink underline-offset-2 hover:underline"
-                                        >
-                                            {link.url}
-                                        </a>
-                                    </td>
-                                    <td className="px-4 py-3 text-muted">
-                                        {link.user?.name || "Unknown"}
-                                        {link.user?.email && (
-                                            <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-muted/80">
-                                                {link.user.email}
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3 font-mono tabular-nums">{link.visits}</td>
-                                    <td className="px-4 py-3 font-mono text-xs text-muted">
-                                        {new Date(link.created_at).toLocaleDateString()}
-                                    </td>
-                                </tr>
-                            ))}
-                            {links.data.length === 0 && (
-                                <tr>
-                                    <td colSpan={5} className="px-4 py-8 text-center text-muted">
-                                        No links found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {links.last_page > 1 && (
-                    <div className="mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
-                        {links.prev_page_url ? (
-                            <Link href={links.prev_page_url} className="text-ink hover:text-accent-dark">
-                                ← Previous
-                            </Link>
-                        ) : (
-                            <span />
-                        )}
-                        <span className="text-muted">
-                            Page {links.current_page} / {links.last_page}
-                        </span>
-                        {links.next_page_url ? (
-                            <Link href={links.next_page_url} className="text-ink hover:text-accent-dark">
-                                Next →
-                            </Link>
-                        ) : (
-                            <span />
-                        )}
+                {linksData === null ? (
+                    <div className="mt-8 border border-line bg-white/40 px-6 py-12 text-center">
+                        <p className="font-grotesk text-sm text-muted">Loading links...</p>
                     </div>
+                ) : (
+                    <>
+                        <div className="mt-8 overflow-x-auto border border-line bg-white/40">
+                            <table className="min-w-full text-sm">
+                                <thead className="border-b border-line">
+                                    <tr>
+                                        <th className={th}>Slug</th>
+                                        <th className={th}>Destination</th>
+                                        <th className={th}>Owner</th>
+                                        <th className={th}>Visits</th>
+                                        <th className={th}>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {links.data.map((link) => (
+                                        <tr key={link.id} className="border-b border-line last:border-b-0">
+                                            <td className="px-4 py-3 font-mono text-xs text-muted">
+                                                {link.shot_slug}
+                                            </td>
+                                            <td className="max-w-[28rem] px-4 py-3 align-top text-muted">
+                                                <a
+                                                    href={link.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="break-all text-ink underline-offset-2 hover:underline"
+                                                >
+                                                    {link.url}
+                                                </a>
+                                            </td>
+                                            <td className="px-4 py-3 text-muted">
+                                                {link.user?.name || "Unknown"}
+                                                {link.user?.email && (
+                                                    <span className="block font-mono text-[10px] uppercase tracking-[0.1em] text-muted/80">
+                                                        {link.user.email}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3 font-mono tabular-nums">{link.visits}</td>
+                                            <td className="px-4 py-3 font-mono text-xs text-muted">
+                                                {new Date(link.created_at).toLocaleDateString()}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {links.data.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="px-4 py-8 text-center text-muted">
+                                                No links found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {links.last_page > 1 && (
+                            <div className="mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+                                {links.current_page > 1 ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => fetchLinks(links.current_page - 1, query)}
+                                        className="text-ink hover:text-accent-dark"
+                                    >
+                                        ← Previous
+                                    </button>
+                                ) : (
+                                    <span />
+                                )}
+                                <span className="text-muted">
+                                    Page {links.current_page} / {links.last_page}
+                                </span>
+                                {links.current_page < links.last_page ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => fetchLinks(links.current_page + 1, query)}
+                                        className="text-ink hover:text-accent-dark"
+                                    >
+                                        Next →
+                                    </button>
+                                ) : (
+                                    <span />
+                                )}
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </AdminLayout>

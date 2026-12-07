@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use Laravel\Paddle\Transaction;
 
 class BillingController extends Controller
 {
-    public function index(Request $request): Response
+    /**
+     * Provide the invoices data needed to render the billing page.
+     */
+    public function invoices(Request $request): JsonResponse
     {
         $invoices = $request->user()->transactions()
             ->whereNotNull('invoice_number')
@@ -23,7 +25,7 @@ class BillingController extends Controller
                 'total' => $transaction->total(),
             ]);
 
-        return Inertia::render('Billing', [
+        return response()->json([
             'invoices' => $invoices,
         ]);
     }

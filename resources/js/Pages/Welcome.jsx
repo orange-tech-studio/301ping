@@ -23,7 +23,7 @@ import LinkPromise from "@/Components/Home/LinkPromise"
  *  - Shape: sharp corners everywhere, no cards/shadows - hierarchy comes
  *           from type, spacing, rules and a 12-column grid instead.
  */
-export default function Welcome({ activeLinkCount }) {
+export default function Welcome() {
     const { auth } = usePage().props
     const isAuthenticated = !!auth.user
     const user = auth.user
@@ -37,7 +37,7 @@ export default function Welcome({ activeLinkCount }) {
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="bg-paper font-grotesk">
-                <Hero activeLinkCount={activeLinkCount} />
+                <Hero />
                 <BrowserExtension />
                 <Features />
                 <QRCodeFeature />

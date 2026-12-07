@@ -14,20 +14,25 @@ test('profile page is displayed', function () {
     $response->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Profile/Edit')
-            ->where('hasPassword', true)
         );
 });
 
-test('profile indicates when a user does not have a password', function () {
+test('profile settings endpoint returns whether the user has a password', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/service/profile/settings')
+        ->assertOk()
+        ->assertJson(['hasPassword' => true]);
+});
+
+test('profile settings endpoint indicates when a user does not have a password', function () {
     $user = User::factory()->create(['password' => null, 'google_id' => 'google-123']);
 
     $this->actingAs($user)
-        ->get('/profile')
+        ->get('/service/profile/settings')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Profile/Edit')
-            ->where('hasPassword', false)
-        );
+        ->assertJson(['hasPassword' => false]);
 });
 
 test('profile information can be updated', function () {

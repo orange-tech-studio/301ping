@@ -27,10 +27,11 @@ test('public user can fetch available plans from service endpoint', function () 
         ]);
 });
 
-test('pricing page renders with plans passed to inertia view', function () {
+test('pricing page renders without passing plans through inertia props', function () {
     $response = $this->get('/pricing');
 
     $response->assertOk();
+    $response->assertInertia(fn ($page) => $page->component('Pricing')->missing('plans'));
 });
 
 test('unauthenticated user cannot initiate checkout', function () {

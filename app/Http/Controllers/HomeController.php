@@ -3,14 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Hyperlink;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
 
 class HomeController extends Controller
 {
-    public function index(): Response
+    public function activeLinkCount(): JsonResponse
     {
-        return Inertia::render('Welcome', [
+        return response()->json([
             'activeLinkCount' => Hyperlink::query()->count() + 10000,
         ]);
     }

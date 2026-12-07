@@ -4,21 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Provide the data needed to render the profile settings page.
      */
-    public function edit(Request $request): Response
+    public function settings(Request $request): JsonResponse
     {
-        return Inertia::render('Profile/Edit', [
+        return response()->json([
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'hasPassword' => $request->user()->password !== null,
             'status' => session('status'),

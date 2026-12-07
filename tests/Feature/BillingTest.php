@@ -3,7 +3,22 @@
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('billing page lists only the signed-in users invoices', function () {
+test('billing page renders without exposing invoices as inertia props', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/billing')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Billing')
+            ->missing('invoices'));
+});
+
+test('billing page requires authentication', function () {
+    $this->get('/billing')->assertRedirect('/login');
+});
+
+test('billing invoices endpoint lists only the signed-in users invoices', function () {
     $user = User::factory()->create();
     $otherUser = User::factory()->create();
 
@@ -36,16 +51,14 @@ test('billing page lists only the signed-in users invoices', function () {
     ]);
 
     $this->actingAs($user)
-        ->get('/billing')
+        ->getJson(route('service.billing.invoices'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Billing')
-            ->has('invoices', 1)
-            ->where('invoices.0.number', 'INV-1001'));
+        ->assertJsonCount(1, 'invoices')
+        ->assertJsonPath('invoices.0.number', 'INV-1001');
 });
 
-test('billing page requires authentication', function () {
-    $this->get('/billing')->assertRedirect('/login');
+test('billing invoices endpoint requires authentication', function () {
+    $this->getJson(route('service.billing.invoices'))->assertUnauthorized();
 });
 
 test('invoice download cannot access another users transaction', function () {

@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AdminDashboardService;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
@@ -13,8 +12,8 @@ class DashboardController extends Controller
         protected AdminDashboardService $adminDashboardService,
     ) {}
 
-    public function index(): Response
+    public function index(): JsonResponse
     {
-        return Inertia::render('Admin/Dashboard', $this->adminDashboardService->getDashboardData());
+        return response()->json($this->adminDashboardService->getDashboardData());
     }
 }

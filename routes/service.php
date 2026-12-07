@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\LinkController as AdminLinkController;
+use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
@@ -11,11 +17,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/shorten', [HyperlinkController::class, 'store'])->name('service.shorten');
 Route::get('/plans', [SubscriptionController::class, 'plans'])->name('service.plans');
+Route::get('/home/active-link-count', [HomeController::class, 'activeLinkCount'])->name('service.home.active-link-count');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');
     Route::get('/api-token', [DashboardController::class, 'token'])->name('service.api-token');
+    Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('service.billing.invoices');
 
+    Route::get('/links/claimable', [HyperlinkClaimController::class, 'claimableLinks'])->name('service.links.claimable');
     Route::post('/links/claim-all', [HyperlinkClaimController::class, 'claimAll'])->name('service.links.claim-all');
     Route::post('/links/{hyperlink}/claim', [HyperlinkClaimController::class, 'claim'])->name('service.links.claim');
 
@@ -33,11 +42,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::controller(ProfileController::class)->group(function () {
+        Route::get('/profile/settings', 'settings')->name('service.profile.settings');
         Route::patch('/profile', 'update')->name('profile.update');
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
 
     Route::controller(LogoController::class)->group(function () {
+        Route::get('/branding/settings', 'settings')->name('service.branding.settings');
         Route::post('/profile/logos', 'store')->name('logos.store');
         Route::delete('/profile/logos/{logo}', 'destroy')->name('logos.destroy');
     });
@@ -57,5 +68,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/tags/{tag}', 'show')->name('service.tags.show');
         Route::patch('/tags/{tag}', 'update')->name('service.tags.update');
         Route::delete('/tags/{tag}', 'destroy')->name('service.tags.destroy');
+    });
+
+    Route::middleware('admin')->prefix('admin')->name('service.admin.')->group(function () {
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users');
+        Route::get('/links', [AdminLinkController::class, 'index'])->name('links');
+        Route::get('/redirects', [AdminRedirectController::class, 'index'])->name('redirects');
     });
 });

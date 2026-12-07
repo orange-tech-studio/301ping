@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react"
+import axios from "axios"
 import UrlShortenerPanel from "@/Components/Home/UrlShortenerPanel"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import { useTranslation } from "@/i18n"
@@ -21,8 +23,24 @@ const CAPABILITIES = [
     }
 ]
 
-export default function Hero({ activeLinkCount }) {
+export default function Hero() {
     const { t, language } = useTranslation()
+    const [activeLinkCount, setActiveLinkCount] = useState(null)
+
+    useEffect(() => {
+        let isMounted = true
+
+        axios
+            .get(route("service.home.active-link-count"))
+            .then(({ data }) => {
+                if (isMounted) setActiveLinkCount(data.activeLinkCount)
+            })
+            .catch(() => {})
+
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     return (
         <section
@@ -102,10 +120,12 @@ export default function Hero({ activeLinkCount }) {
                             <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-accent" />
                         </div>
                         <UrlShortenerPanel home />
-                        <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-muted">
-                            {activeLinkCount.toLocaleString(language === "ar" ? "ar" : "en-US")}{" "}
-                            {t("active short links")}
-                        </p>
+                        {activeLinkCount !== null && (
+                            <p className="mt-3 font-mono text-xs uppercase tracking-[0.12em] text-muted">
+                                {activeLinkCount.toLocaleString(language === "ar" ? "ar" : "en-US")}{" "}
+                                {t("active short links")}
+                            </p>
+                        )}
                     </div>
 
                     <div className="relative mt-10 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:pr-8">

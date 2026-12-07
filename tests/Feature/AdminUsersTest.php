@@ -6,18 +6,18 @@ use App\Support\Plans;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 
-test('guests and non-admin users cannot access admin users page', function () {
+test('guests and non-admin users cannot access admin users data endpoint', function () {
     $user = User::factory()->create();
 
-    $this->get(route('admin.users'))
-        ->assertRedirect(route('login'));
+    $this->getJson(route('service.admin.users'))
+        ->assertUnauthorized();
 
     $this->actingAs($user)
-        ->get(route('admin.users'))
+        ->getJson(route('service.admin.users'))
         ->assertNotFound();
 });
 
-test('admin users page lists users with subscription type, hyperlinks count, and supports search', function () {
+test('admin users data endpoint lists users with subscription type, hyperlinks count, and supports search', function () {
     $admin = User::factory()->create([
         'name' => 'Admin Boss',
         'email' => 'admin@example.com',
@@ -78,36 +78,32 @@ test('admin users page lists users with subscription type, hyperlinks count, and
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.users'))
+        ->getJson(route('service.admin.users'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Users')
-            ->where('search', '')
-            ->where('users.total', 4)
-            ->has('users.data', 4)
-            ->where('users.data.0.id', $plusUser->id)
-            ->where('users.data.0.subscription.tier', 'Redirect Plus')
-            ->where('users.data.0.subscription.is_subscribed', true)
-            ->where('users.data.1.id', $paidUser->id)
-            ->where('users.data.1.hyperlinks_count', 5)
-            ->where('users.data.1.subscription.tier', 'Redirect')
-            ->where('users.data.1.subscription.is_subscribed', true)
-            ->where('users.data.2.id', $freeUser->id)
-            ->where('users.data.2.hyperlinks_count', 3)
-            ->where('users.data.2.subscription.tier', 'Free')
-            ->where('users.data.2.subscription.is_subscribed', false)
-            ->where('users.data.3.id', $admin->id)
-            ->where('users.data.3.subscription.tier', 'Free'));
+        ->assertJsonPath('search', '')
+        ->assertJsonPath('users.total', 4)
+        ->assertJsonCount(4, 'users.data')
+        ->assertJsonPath('users.data.0.id', $plusUser->id)
+        ->assertJsonPath('users.data.0.subscription.tier', 'Redirect Plus')
+        ->assertJsonPath('users.data.0.subscription.is_subscribed', true)
+        ->assertJsonPath('users.data.1.id', $paidUser->id)
+        ->assertJsonPath('users.data.1.hyperlinks_count', 5)
+        ->assertJsonPath('users.data.1.subscription.tier', 'Redirect')
+        ->assertJsonPath('users.data.1.subscription.is_subscribed', true)
+        ->assertJsonPath('users.data.2.id', $freeUser->id)
+        ->assertJsonPath('users.data.2.hyperlinks_count', 3)
+        ->assertJsonPath('users.data.2.subscription.tier', 'Free')
+        ->assertJsonPath('users.data.2.subscription.is_subscribed', false)
+        ->assertJsonPath('users.data.3.id', $admin->id)
+        ->assertJsonPath('users.data.3.subscription.tier', 'Free');
 
     $this->actingAs($admin)
-        ->get(route('admin.users', ['search' => 'bob@example.com']))
+        ->getJson(route('service.admin.users', ['search' => 'bob@example.com']))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Users')
-            ->where('search', 'bob@example.com')
-            ->where('users.total', 1)
-            ->has('users.data', 1)
-            ->where('users.data.0.name', 'Bob Subscriber')
-            ->where('users.data.0.subscription.tier', 'Redirect')
-            ->where('users.data.0.subscription.is_subscribed', true));
+        ->assertJsonPath('search', 'bob@example.com')
+        ->assertJsonPath('users.total', 1)
+        ->assertJsonCount(1, 'users.data')
+        ->assertJsonPath('users.data.0.name', 'Bob Subscriber')
+        ->assertJsonPath('users.data.0.subscription.tier', 'Redirect')
+        ->assertJsonPath('users.data.0.subscription.is_subscribed', true);
 });
