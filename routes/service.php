@@ -43,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::controller(LogoController::class)->group(function () {
+        Route::get('/branding/settings', 'settings')->name('service.branding.settings');
         Route::post('/profile/logos', 'store')->name('logos.store');
         Route::delete('/profile/logos/{logo}', 'destroy')->name('logos.destroy');
     });

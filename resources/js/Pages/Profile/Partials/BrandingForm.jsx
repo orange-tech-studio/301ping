@@ -50,7 +50,7 @@ function QrPreview({ logoSrc, label }) {
     )
 }
 
-export default function BrandingForm({ logos = [], logoLimit = 0, className = "" }) {
+export default function BrandingForm({ logos = [], logoLimit = 0, className = "", onChange = () => {} }) {
     const fileInput = useRef(null)
     const [fileError, setFileError] = useState(null)
     const { data, setData, post, errors, processing, reset } = useForm({ title: "", logo: null })
@@ -106,6 +106,7 @@ export default function BrandingForm({ logos = [], logoLimit = 0, className = ""
             onSuccess: () => {
                 reset()
                 if (fileInput.current) fileInput.current.value = ""
+                onChange()
             }
         })
     }
@@ -121,6 +122,7 @@ export default function BrandingForm({ logos = [], logoLimit = 0, className = ""
         router.delete(route("logos.destroy", logoToDelete.id), {
             preserveScroll: true,
             onStart: () => setDeleting(true),
+            onSuccess: () => onChange(),
             onFinish: () => {
                 setDeleting(false)
                 setLogoToDelete(null)

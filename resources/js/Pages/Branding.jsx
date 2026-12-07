@@ -1,8 +1,30 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import BrandingForm from "@/Pages/Profile/Partials/BrandingForm"
 import SeoHead from "@/Components/SeoHead"
+import { useEffect, useState } from "react"
+import axios from "axios"
 
-export default function Branding({ auth, logos = [], logoLimit = 0 }) {
+export default function Branding({ auth }) {
+    const [settings, setSettings] = useState(null)
+    const [settingsError, setSettingsError] = useState("")
+
+    const loadSettings = () => {
+        setSettingsError("")
+
+        return axios
+            .get(route("service.branding.settings"))
+            .then(({ data }) => {
+                setSettings(data)
+            })
+            .catch(() => {
+                setSettingsError("Your branding settings could not be loaded. Please refresh the page.")
+            })
+    }
+
+    useEffect(() => {
+        loadSettings()
+    }, [])
+
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -55,8 +77,28 @@ export default function Branding({ auth, logos = [], logoLimit = 0 }) {
                         </span>
                     </div>
 
+                    {settingsError && (
+                        <p
+                            className="mb-8 border-l-2 border-accent bg-white px-4 py-3 text-sm text-accent-dark"
+                            role="alert"
+                        >
+                            {settingsError}
+                        </p>
+                    )}
+
                     <section className="border border-line bg-paper p-6">
-                        <BrandingForm logos={logos} logoLimit={logoLimit} />
+                        {settings ? (
+                            <BrandingForm
+                                logos={settings.logos}
+                                logoLimit={settings.logoLimit}
+                                onChange={loadSettings}
+                            />
+                        ) : (
+                            <div
+                                className="h-32 animate-pulse bg-ink/5"
+                                aria-label="Loading branding settings"
+                            />
+                        )}
                     </section>
                 </div>
             </main>

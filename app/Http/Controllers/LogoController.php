@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Logo;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,8 +11,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class LogoController extends Controller
 {
@@ -22,11 +21,11 @@ class LogoController extends Controller
     public const int MAX_KB = 2048;
 
     /**
-     * Display the branding page with user logos and limits.
+     * Provide the data needed to render the branding page.
      */
-    public function index(Request $request): Response
+    public function settings(Request $request): JsonResponse
     {
-        return Inertia::render('Branding', [
+        return response()->json([
             'logos' => $request->user()->logos()->latest()->get()->map->toFrontend()->values(),
             'logoLimit' => $request->user()->logoLimit(),
         ]);
