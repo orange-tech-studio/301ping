@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/shorten', [HyperlinkController::class, 'store'])->name('service.shorten');
 Route::get('/plans', [SubscriptionController::class, 'plans'])->name('service.plans');
+Route::get('/home/active-link-count', [HomeController::class, 'activeLinkCount'])->name('service.home.active-link-count');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');
