@@ -20,7 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
     Route::inertia('/profile', 'Profile/Edit')->name('profile.edit');
     Route::get('/branding', [LogoController::class, 'index'])->name('branding');
-    Route::get('/billing', [BillingController::class, 'index'])->name('billing');
+    Route::inertia('/billing', 'Billing')->name('billing');
     Route::get('/billing/invoices/{transaction}/download', [BillingController::class, 'downloadInvoice'])
         ->name('billing.invoices.download');
     Route::get('/links/claim', [HyperlinkClaimController::class, 'index'])->name('links.claim');

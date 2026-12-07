@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
@@ -17,6 +18,7 @@ Route::get('/home/active-link-count', [HomeController::class, 'activeLinkCount']
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');
     Route::get('/api-token', [DashboardController::class, 'token'])->name('service.api-token');
+    Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('service.billing.invoices');
 
     Route::post('/links/claim-all', [HyperlinkClaimController::class, 'claimAll'])->name('service.links.claim-all');
     Route::post('/links/{hyperlink}/claim', [HyperlinkClaimController::class, 'claim'])->name('service.links.claim');

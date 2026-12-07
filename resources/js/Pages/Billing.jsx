@@ -1,14 +1,37 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import axios from "axios"
 import SeoHead from "@/Components/SeoHead"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import SubscriptionManager from "@/Pages/Profile/Partials/SubscriptionManager"
 
-export default function Billing({ auth, invoices = [] }) {
+export default function Billing({ auth }) {
     const [activeTab, setActiveTab] = useState("subscription")
+    const [invoices, setInvoices] = useState(null)
+    const [invoicesError, setInvoicesError] = useState("")
     const tabs = [
         { id: "subscription", label: "Subscription", meta: "01 / Plan" },
         { id: "invoices", label: "Invoices", meta: "02 / History" }
     ]
+
+    useEffect(() => {
+        let isMounted = true
+
+        axios
+            .get(route("service.billing.invoices"))
+            .then(({ data }) => {
+                if (isMounted) setInvoices(data.invoices)
+            })
+            .catch(() => {
+                if (isMounted) {
+                    setInvoices([])
+                    setInvoicesError("Your invoices could not be loaded. Please refresh the page.")
+                }
+            })
+
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     return (
         <AuthenticatedLayout
@@ -120,7 +143,21 @@ export default function Billing({ auth, invoices = [] }) {
                                         <h3 className="mt-2 font-editorial text-3xl text-ink">Invoices</h3>
                                     </div>
 
-                                    {invoices.length > 0 ? (
+                                    {invoicesError && (
+                                        <p
+                                            className="mb-6 border-l-2 border-accent bg-white px-4 py-3 text-sm text-accent-dark"
+                                            role="alert"
+                                        >
+                                            {invoicesError}
+                                        </p>
+                                    )}
+
+                                    {invoices === null ? (
+                                        <div
+                                            className="h-32 animate-pulse bg-ink/5"
+                                            aria-label="Loading invoices"
+                                        />
+                                    ) : invoices.length > 0 ? (
                                         <div className="overflow-x-auto border border-line">
                                             <table className="w-full min-w-[640px] text-left text-sm">
                                                 <thead className="border-b border-line bg-ink/5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
