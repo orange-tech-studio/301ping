@@ -35,6 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::controller(ProfileController::class)->group(function () {
+        Route::get('/profile/settings', 'settings')->name('service.profile.settings');
         Route::patch('/profile', 'update')->name('profile.update');
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });

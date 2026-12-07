@@ -7,20 +7,18 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::inertia('/profile', 'Profile/Edit')->name('profile.edit');
     Route::get('/branding', [LogoController::class, 'index'])->name('branding');
     Route::get('/billing', [BillingController::class, 'index'])->name('billing');
     Route::get('/billing/invoices/{transaction}/download', [BillingController::class, 'downloadInvoice'])
