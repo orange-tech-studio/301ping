@@ -3,7 +3,17 @@
 use App\Models\Hyperlink;
 use App\Models\User;
 
-test('admin links page lists links with pagination and supports search', function () {
+test('admin links page renders without any data', function () {
+    $admin = User::factory()->create();
+    config(['admin.user_ids' => [$admin->id]]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.links'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Admin/Links'));
+});
+
+test('admin links data endpoint lists links with pagination and supports search', function () {
     $admin = User::factory()->create();
     config(['admin.user_ids' => [$admin->id]]);
 
@@ -15,23 +25,19 @@ test('admin links page lists links with pagination and supports search', functio
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.links'))
+        ->getJson(route('service.admin.links'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Links')
-            ->where('search', '')
-            ->where('links.total', 16)
-            ->where('links.current_page', 1)
-            ->where('links.last_page', 2)
-            ->has('links.data', 15));
+        ->assertJsonPath('search', '')
+        ->assertJsonPath('links.total', 16)
+        ->assertJsonPath('links.current_page', 1)
+        ->assertJsonPath('links.last_page', 2)
+        ->assertJsonCount(15, 'links.data');
 
     $this->actingAs($admin)
-        ->get(route('admin.links', ['search' => 'needle']))
+        ->getJson(route('service.admin.links', ['search' => 'needle']))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Links')
-            ->where('search', 'needle')
-            ->where('links.total', 1)
-            ->has('links.data', 1)
-            ->where('links.data.0.shot_slug', 'need'));
+        ->assertJsonPath('search', 'needle')
+        ->assertJsonPath('links.total', 1)
+        ->assertJsonCount(1, 'links.data')
+        ->assertJsonPath('links.data.0.shot_slug', 'need');
 });

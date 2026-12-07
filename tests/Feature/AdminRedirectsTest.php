@@ -4,18 +4,18 @@ use App\Models\Analytic;
 use App\Models\Hyperlink;
 use App\Models\User;
 
-test('guests and non-admin users cannot access admin redirects page', function () {
+test('guests and non-admin users cannot access admin redirects data endpoint', function () {
     $user = User::factory()->create();
 
-    $this->get(route('admin.redirects'))
-        ->assertRedirect(route('login'));
+    $this->getJson(route('service.admin.redirects'))
+        ->assertUnauthorized();
 
     $this->actingAs($user)
-        ->get(route('admin.redirects'))
+        ->getJson(route('service.admin.redirects'))
         ->assertNotFound();
 });
 
-test('admin redirects page lists redirects in latest order with pagination and supports search', function () {
+test('admin redirects data endpoint lists redirects in latest order with pagination and supports search', function () {
     $admin = User::factory()->create();
     config(['admin.user_ids' => [$admin->id]]);
 
@@ -42,24 +42,20 @@ test('admin redirects page lists redirects in latest order with pagination and s
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.redirects'))
+        ->getJson(route('service.admin.redirects'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Redirects')
-            ->where('search', '')
-            ->where('redirects.total', 16)
-            ->where('redirects.current_page', 1)
-            ->where('redirects.last_page', 2)
-            ->has('redirects.data', 15)
-            ->where('redirects.data.0.id', $needleAnalytic->id));
+        ->assertJsonPath('search', '')
+        ->assertJsonPath('redirects.total', 16)
+        ->assertJsonPath('redirects.current_page', 1)
+        ->assertJsonPath('redirects.last_page', 2)
+        ->assertJsonCount(15, 'redirects.data')
+        ->assertJsonPath('redirects.data.0.id', $needleAnalytic->id);
 
     $this->actingAs($admin)
-        ->get(route('admin.redirects', ['search' => 'specialreferer']))
+        ->getJson(route('service.admin.redirects', ['search' => 'specialreferer']))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Redirects')
-            ->where('search', 'specialreferer')
-            ->where('redirects.total', 1)
-            ->has('redirects.data', 1)
-            ->where('redirects.data.0.id', $needleAnalytic->id));
+        ->assertJsonPath('search', 'specialreferer')
+        ->assertJsonPath('redirects.total', 1)
+        ->assertJsonCount(1, 'redirects.data')
+        ->assertJsonPath('redirects.data.0.id', $needleAnalytic->id);
 });

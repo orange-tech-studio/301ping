@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\LinkController as AdminLinkController;
+use App\Http\Controllers\Admin\RedirectController as AdminRedirectController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -64,5 +68,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/tags/{tag}', 'show')->name('service.tags.show');
         Route::patch('/tags/{tag}', 'update')->name('service.tags.update');
         Route::delete('/tags/{tag}', 'destroy')->name('service.tags.destroy');
+    });
+
+    Route::middleware('admin')->prefix('admin')->name('service.admin.')->group(function () {
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users');
+        Route::get('/links', [AdminLinkController::class, 'index'])->name('links');
+        Route::get('/redirects', [AdminRedirectController::class, 'index'])->name('redirects');
     });
 });

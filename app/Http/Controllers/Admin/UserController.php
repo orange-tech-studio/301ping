@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class UserController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): JsonResponse
     {
         $search = trim((string) $request->query('search', ''));
 
@@ -36,7 +35,7 @@ class UserController extends Controller
                 ];
             });
 
-        return Inertia::render('Admin/Users', [
+        return response()->json([
             'users' => $users,
             'search' => $search,
             'adminIds' => config('admin.user_ids'),

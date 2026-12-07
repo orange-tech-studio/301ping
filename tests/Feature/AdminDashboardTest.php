@@ -5,7 +5,17 @@ use App\Models\Hyperlink;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-test('admin dashboard shows redirect counts for the last 30 days and pan analytics', function () {
+test('admin dashboard page renders without any data', function () {
+    $admin = User::factory()->create();
+    config(['admin.user_ids' => [$admin->id]]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
+});
+
+test('admin dashboard data endpoint shows redirect counts for the last 30 days and pan analytics', function () {
     $admin = User::factory()->create();
     config(['admin.user_ids' => [$admin->id]]);
     $today = now()->startOfDay();
@@ -36,29 +46,27 @@ test('admin dashboard shows redirect counts for the last 30 days and pan analyti
     ]);
 
     $this->actingAs($admin)
-        ->get(route('admin.dashboard'))
+        ->getJson(route('service.admin.dashboard'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Dashboard')
-            ->has('redirectsDaily', 30)
-            ->where('redirectsDaily.0.date', $today->copy()->subDays(29)->toDateString())
-            ->where('redirectsDaily.0.total', 1)
-            ->where('redirectsDaily.29.date', $today->toDateString())
-            ->where('redirectsDaily.29.total', 2)
-            ->has('linkCreationsDaily', 30)
-            ->where('linkCreationsDaily.0.date', $today->copy()->subDays(29)->toDateString())
-            ->where('linkCreationsDaily.0.total', 1)
-            ->where('linkCreationsDaily.29.date', $today->toDateString())
-            ->where('linkCreationsDaily.29.total', 2)
-            ->has('panAnalytics', 1)
-            ->where('panAnalytics.0.name', 'dashboard__btn-create-short-link')
-            ->where('panAnalytics.0.page', 'dashboard')
-            ->where('panAnalytics.0.element', 'btn-create-short-link')
-            ->where('panAnalytics.0.hovers', 4)
-            ->where('panAnalytics.0.clicks', 2)
-            ->where('panTotals.elements', 1)
-            ->where('panTotals.hovers', 4)
-            ->where('panTotals.clicks', 2));
+        ->assertJsonCount(30, 'redirectsDaily')
+        ->assertJsonPath('redirectsDaily.0.date', $today->copy()->subDays(29)->toDateString())
+        ->assertJsonPath('redirectsDaily.0.total', 1)
+        ->assertJsonPath('redirectsDaily.29.date', $today->toDateString())
+        ->assertJsonPath('redirectsDaily.29.total', 2)
+        ->assertJsonCount(30, 'linkCreationsDaily')
+        ->assertJsonPath('linkCreationsDaily.0.date', $today->copy()->subDays(29)->toDateString())
+        ->assertJsonPath('linkCreationsDaily.0.total', 1)
+        ->assertJsonPath('linkCreationsDaily.29.date', $today->toDateString())
+        ->assertJsonPath('linkCreationsDaily.29.total', 2)
+        ->assertJsonCount(1, 'panAnalytics')
+        ->assertJsonPath('panAnalytics.0.name', 'dashboard__btn-create-short-link')
+        ->assertJsonPath('panAnalytics.0.page', 'dashboard')
+        ->assertJsonPath('panAnalytics.0.element', 'btn-create-short-link')
+        ->assertJsonPath('panAnalytics.0.hovers', 4)
+        ->assertJsonPath('panAnalytics.0.clicks', 2)
+        ->assertJsonPath('panTotals.elements', 1)
+        ->assertJsonPath('panTotals.hovers', 4)
+        ->assertJsonPath('panTotals.clicks', 2);
 });
 
 test('pan events endpoint records impressions, hovers, and clicks', function () {
@@ -78,7 +86,7 @@ test('pan events endpoint records impressions, hovers, and clicks', function () 
     ]);
 });
 
-test('admin dashboard handles large sets of pan analytics for pagination', function () {
+test('admin dashboard data endpoint handles large sets of pan analytics for pagination', function () {
     $admin = User::factory()->create();
     config(['admin.user_ids' => [$admin->id]]);
 
@@ -94,11 +102,9 @@ test('admin dashboard handles large sets of pan analytics for pagination', funct
     DB::table('pan_analytics')->insert($items);
 
     $this->actingAs($admin)
-        ->get(route('admin.dashboard'))
+        ->getJson(route('service.admin.dashboard'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->component('Admin/Dashboard')
-            ->has('panAnalytics', 60)
-            ->where('panTotals.elements', 60)
-            ->where('panAnalytics.0.clicks', 60));
+        ->assertJsonCount(60, 'panAnalytics')
+        ->assertJsonPath('panTotals.elements', 60)
+        ->assertJsonPath('panAnalytics.0.clicks', 60);
 });
