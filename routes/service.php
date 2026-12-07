@@ -20,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/api-token', [DashboardController::class, 'token'])->name('service.api-token');
     Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('service.billing.invoices');
 
+    Route::get('/links/claimable', [HyperlinkClaimController::class, 'claimableLinks'])->name('service.links.claimable');
     Route::post('/links/claim-all', [HyperlinkClaimController::class, 'claimAll'])->name('service.links.claim-all');
     Route::post('/links/{hyperlink}/claim', [HyperlinkClaimController::class, 'claim'])->name('service.links.claim');
 

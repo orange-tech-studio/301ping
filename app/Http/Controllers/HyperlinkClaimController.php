@@ -11,15 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class HyperlinkClaimController extends Controller
 {
     /**
-     * Display the dedicated "Claim your links" page.
+     * Return the claimable links associated with the current guest session.
      */
-    public function index(Request $request): Response
+    public function claimableLinks(Request $request): JsonResponse
     {
         $guestSessionId = GuestSessionService::getSessionIdFromRequest($request);
 
@@ -45,7 +43,7 @@ class HyperlinkClaimController extends Controller
             ];
         })->values();
 
-        return Inertia::render('ClaimLinks', [
+        return response()->json([
             'links' => $claimableLinks,
         ]);
     }

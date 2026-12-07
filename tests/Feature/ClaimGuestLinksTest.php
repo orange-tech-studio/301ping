@@ -92,7 +92,19 @@ test('authenticated shortening does not report guest links for the prompt', func
         ->assertJsonPath('unclaimed_links_count', null);
 });
 
-test('guest links can be viewed on the claim page after registration', function () {
+test('the claim page renders without passing link data through inertia props', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get('/links/claim');
+
+    $response->assertStatus(200);
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('ClaimLinks')
+        ->missing('links')
+    );
+});
+
+test('guest links can be fetched from the claimable links endpoint after registration', function () {
     $rawToken = Str::random(64);
     $guestSessionId = hash('sha256', $rawToken);
 
@@ -121,28 +133,21 @@ test('guest links can be viewed on the claim page after registration', function 
 
     $response = $this->actingAs($user)
         ->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $rawToken)
-        ->get('/links/claim');
+        ->get(route('service.links.claimable'));
 
-    $response->assertStatus(200);
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('ClaimLinks')
-        ->has('links', 2)
-        ->where('links.0.id', $link2->id)
-        ->where('links.1.id', $link1->id)
-    );
+    $response->assertStatus(200)
+        ->assertJsonCount(2, 'links')
+        ->assertJsonPath('links.0.id', $link2->id)
+        ->assertJsonPath('links.1.id', $link1->id);
 });
 
-test('claim page shows empty list when no guest links exist for session', function () {
+test('claimable links endpoint returns empty list when no guest links exist for session', function () {
     $user = User::factory()->create();
 
-    $response = $this->actingAs($user)->get('/links/claim');
+    $response = $this->actingAs($user)->get(route('service.links.claimable'));
 
-    $response->assertStatus(200);
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('ClaimLinks')
-        ->has('links', 0)
-        ->where('unclaimedLinksCount', 0)
-    );
+    $response->assertStatus(200)
+        ->assertJsonCount(0, 'links');
 });
 
 test('the shared unclaimed links count only includes unowned links in the current guest session', function () {

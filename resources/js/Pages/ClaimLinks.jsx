@@ -1,17 +1,35 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import SeoHead from "@/Components/SeoHead"
 import { useToast } from "@/Components/ToastProvider"
-import { Link, router } from "@inertiajs/react"
-import { useState } from "react"
+import { Link } from "@inertiajs/react"
+import { useEffect, useState } from "react"
 import axios from "axios"
 
-export default function ClaimLinks({ auth, links = [] }) {
+export default function ClaimLinks({ auth }) {
     const showToast = useToast()
-    const [claimableLinks, setClaimableLinks] = useState(links)
-    const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(links.length)
+    const [claimableLinks, setClaimableLinks] = useState([])
+    const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(0)
+    const [loading, setLoading] = useState(true)
     const [claimingId, setClaimingId] = useState(null)
     const [claimingAll, setClaimingAll] = useState(false)
     const [copiedSlug, setCopiedSlug] = useState(null)
+
+    useEffect(() => {
+        setLoading(true)
+        axios
+            .get(route("service.links.claimable"))
+            .then(({ data }) => {
+                setClaimableLinks(data.links || [])
+                setUnclaimedLinksCount((data.links || []).length)
+            })
+            .catch(() => {
+                showToast("Failed to load claimable links. Please refresh the page.", "error")
+            })
+            .finally(() => {
+                setLoading(false)
+            })
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const copyToClipboard = async (url, slug) => {
         try {
@@ -82,9 +100,11 @@ export default function ClaimLinks({ auth, links = [] }) {
                             Claim your links
                         </h1>
                         <p className="mt-1 font-grotesk text-sm text-muted">
-                            {claimableLinks.length > 0
-                                ? "We found links you created before registering. Claim them to manage them in your account."
-                                : "No unclaimed links remaining for this browser session."}
+                            {loading
+                                ? "Checking for links you created before registering..."
+                                : claimableLinks.length > 0
+                                  ? "We found links you created before registering. Claim them to manage them in your account."
+                                  : "No unclaimed links remaining for this browser session."}
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -101,7 +121,22 @@ export default function ClaimLinks({ auth, links = [] }) {
             <SeoHead title="Claim your links" />
 
             <div className="mx-auto max-w-grid px-6 py-8 md:px-10 lg:px-16">
-                {claimableLinks.length > 0 ? (
+                {loading ? (
+                    <div className="border border-line bg-paper p-8 md:p-12 text-center max-w-xl mx-auto">
+                        <svg className="mx-auto h-6 w-6 animate-spin text-ink" fill="none" viewBox="0 0 24 24">
+                            <circle
+                                className="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                strokeWidth="4"
+                            />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                        </svg>
+                        <p className="mt-3 font-grotesk text-sm text-muted">Loading your claimable links...</p>
+                    </div>
+                ) : claimableLinks.length > 0 ? (
                     <div className="space-y-6">
                         <div className="flex flex-col gap-4 border border-line bg-sand/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                             <div>
