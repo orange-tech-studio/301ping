@@ -30,6 +30,7 @@ Shorten the current page and copy its short link directly from the browser toolb
 - Manage your profile and delete your account from account settings.
 - View your link count and total visits on the dashboard.
 - Manage your links: search, filter, copy, tag, download QR codes, and delete.
+- Add, change, or remove password protection after creating a link or from its details page. Visitors must enter the password before being redirected; guest links must first be claimed by an account.
 - Create, search, edit, and delete tags; attach tags to links to keep them organized.
 - View visit counts and the most recent visit for each link.
 

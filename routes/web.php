@@ -62,5 +62,8 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
+Route::post('/s/{shot_slug}/unlock', [HyperlinkController::class, 'unlock'])
+    ->middleware('throttle:10,1')->name('links.unlock');
+
 // this is the route that redirects the user to the original URL; this has to be the last route
 Route::get('/{shot_slug}', [HyperlinkController::class, 'show'])->name('show');

@@ -3,6 +3,8 @@ import ArrowIcon from "@/Components/Home/ArrowIcon"
 import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import GuestClaimModal from "@/Components/GuestClaimModal"
 import { useTranslation } from "@/i18n"
+import { usePage } from "@inertiajs/react"
+import PasswordProtection from "@/Components/PasswordProtection"
 
 const getCharacterCount = (value) => [...value].length
 
@@ -13,6 +15,7 @@ const getCharacterCount = (value) => [...value].length
  */
 export default function UrlShortener({ onSuccess, home = false } = {}) {
     const { t } = useTranslation()
+    const user = usePage().props.auth?.user
     const [url, setUrl] = useState("")
     const [error, setError] = useState(null)
     const [shortUrl, setShortUrl] = useState(null)
@@ -25,6 +28,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
     const [submitting, setSubmitting] = useState(false)
     const [unclaimedLinksCount, setUnclaimedLinksCount] = useState(null)
     const [showClaimModal, setShowClaimModal] = useState(false)
+    const [linkId, setLinkId] = useState(null)
+    const [isPasswordProtected, setIsPasswordProtected] = useState(false)
 
     const handleReset = () => {
         setUrl("")
@@ -61,6 +66,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                     setShortUrl(response.data.short_url)
                     setOriginalUrlCharacterCount(submittedUrlCharacterCount)
                     setQrCode(response.data.qr_code)
+                    setLinkId(response.data.link_id)
+                    setIsPasswordProtected(response.data.is_password_protected)
                     setUnclaimedLinksCount(response.data.unclaimed_links_count)
                     if (onSuccess) {
                         onSuccess(response.data)
@@ -334,6 +341,14 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 </p>
                             )}
                         </div>
+                        {shortUrl && linkId && (
+                            <PasswordProtection
+                                key={linkId}
+                                linkId={linkId}
+                                initiallyProtected={isPasswordProtected}
+                                user={user}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

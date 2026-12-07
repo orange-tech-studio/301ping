@@ -1,4 +1,23 @@
 export default {
+    Save: "Guardar",
+    "Saving...": "Guardando...",
+    "Password protect this link": "Proteger este enlace con contraseña",
+    "This link is password protected.": "Este enlace está protegido con contraseña.",
+    "New password": "Nueva contraseña",
+    "Enter a password.": "Introduce una contraseña.",
+    "Password settings saved.": "Configuración de contraseña guardada.",
+    "Could not save password settings. Please try again.":
+        "No se pudo guardar la contraseña. Inténtalo de nuevo.",
+    "Create an account to protect your link": "Crea una cuenta para proteger tu enlace",
+    "Register or log in, claim your link, then open its details to add a password. Your password has not been saved.":
+        "Regístrate o inicia sesión, recupera tu enlace y abre sus detalles para añadir una contraseña. Tu contraseña no se ha guardado.",
+    "Password protected link": "Enlace protegido con contraseña",
+    "Enter the password to open this link.": "Introduce la contraseña para abrir este enlace.",
+    "Incorrect password.": "Contraseña incorrecta.",
+    "Too many attempts. Please try again later.": "Demasiados intentos. Inténtalo de nuevo más tarde.",
+    "Could not open this link. Please try again.": "No se pudo abrir este enlace. Inténtalo de nuevo.",
+    "Opening...": "Abriendo...",
+    "Open link": "Abrir enlace",
     Language: "Idioma",
     "Toggle menu": "Abrir o cerrar el menú",
     Home: "Inicio",

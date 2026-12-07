@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $guest_session_id
  * @property string $logo_id
+ * @property string|null $password_hash
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -55,6 +56,10 @@ class Hyperlink extends Model
 
     protected $attributes = [
         'source' => Source::Web,
+    ];
+
+    protected $hidden = [
+        'password_hash',
     ];
 
     protected $casts = [

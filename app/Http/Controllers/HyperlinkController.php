@@ -3,24 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Actions\BuildDestinationUrl;
+use App\Actions\BuildHyperlinkLinksPayload;
+use App\Actions\CountGuestLinks;
 use App\Actions\GenerateQrCode;
+use App\Actions\HasUnlockedLink;
+use App\Actions\PasswordAccessSessionKey;
+use App\Actions\ProtectCsvValue;
+use App\Actions\RedirectToHyperlinkDestination;
 use App\Enums\Plan;
 use App\Http\Requests\StoreHyperlinkRequest;
 use App\Http\Requests\UpdateHyperlinkDestinationRequest;
 use App\Http\Requests\UpdateHyperlinkSlugRequest;
 use App\Jobs\CheckHyperlinkHealthJob;
-use App\Jobs\RecordAnalyticsJob;
 use App\Methods;
 use App\Models\Hyperlink;
 use App\Models\Logo;
 use App\Models\Tag;
-use App\Services\AnalyticsService;
 use App\Services\GuestSessionService;
 use App\Shortener;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Random\RandomException;
@@ -36,12 +40,12 @@ class HyperlinkController extends Controller
         //
     }
 
-    public function links(Request $request): JsonResponse
+    public function links(Request $request, BuildHyperlinkLinksPayload $buildHyperlinkLinksPayload): JsonResponse
     {
-        return response()->json($this->linksPayload($request));
+        return response()->json($buildHyperlinkLinksPayload->handle($request));
     }
 
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, ProtectCsvValue $protectCsvValue): StreamedResponse
     {
         $userId = $request->user()->getKey();
 
@@ -59,7 +63,7 @@ class HyperlinkController extends Controller
                 ->with('tags')
                 ->orderBy('created_at')
                 ->orderBy('id')
-                ->chunk(500, function ($links) use ($stream): void {
+                ->chunk(500, function ($links) use ($stream, $protectCsvValue): void {
                     foreach ($links as $link) {
                         $values = [
                             url('/' . $link->shot_slug),
@@ -71,7 +75,7 @@ class HyperlinkController extends Controller
 
                         fputcsv(
                             $stream,
-                            array_map(fn (string $value): string => $this->protectCsvValue($value), $values),
+                            array_map(fn (string $value): string => $protectCsvValue->handle($value), $values),
                             ',',
                             '"',
                             ''
@@ -81,52 +85,6 @@ class HyperlinkController extends Controller
 
             fclose($stream);
         }, '301-ping-links.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    private function protectCsvValue(string $value): string
-    {
-        return preg_match('/^[\x00-\x20]*[=+\-@]/', $value) === 1 ? "'" . $value : $value;
-    }
-
-    private function linksPayload(Request $request): array
-    {
-        $query = Hyperlink::query()->where('user_id', auth()->id());
-        $search = trim((string) $request->input('search', ''));
-
-        $tag = trim((string) $request->input('tag', ''));
-
-        $listing = (clone $query)->when($tag !== '', function ($q) use ($tag) {
-            $q->whereHas('tags', fn ($t) => $t->where('tags.slug', $tag)->where('tags.user_id', auth()->id()));
-        })->when($search !== '', function ($q) use ($search) {
-            $term = '%' . addcslashes($search, '%_\\') . '%';
-            $q->where(fn ($w) => $w->where('url', 'like', $term)->orWhere('shot_slug', 'like', $term));
-        });
-
-        return [
-            'filters' => ['search' => $search, 'tag' => $tag],
-            'stats' => [
-                'total' => (clone $query)->count(),
-                'visits' => (int) (clone $query)->sum('visits'),
-            ],
-            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function ($link) {
-                return [
-                    'id' => $link->id,
-                    'url' => $link->url,
-                    'shot_slug' => $link->shot_slug,
-                    'visits' => $link->visits,
-                    'health' => $link->health->value,
-                    'last_visit' => date('F, d Y', strtotime($link->last_visit)),
-                    'shortened_url' => url('/' . $link->shot_slug),
-                    'status' => 'Active',
-                    'logo_url' => $link->logo?->url(),
-                    'tags' => $link->tags->map(fn ($tag) => [
-                        'id' => $tag->id,
-                        'name' => $tag->name,
-                        'slug' => $tag->slug,
-                    ])->values(),
-                ];
-            }),
-        ];
     }
 
     public function details(string $shot_slug)
@@ -150,6 +108,7 @@ class HyperlinkController extends Controller
                 'is_active' => $hyperlink->is_active,
                 'is_slug_edited' => (bool) $hyperlink->is_slug_edited,
                 'is_destination_edited' => (bool) $hyperlink->is_destination_edited,
+                'is_password_protected' => $hyperlink->password_hash !== null,
                 'logo_id' => $hyperlink->logo_id,
                 'created_at' => $hyperlink->created_at?->format('F, d Y'),
                 'last_visit' => $hyperlink->last_visit ? date('F, d Y', strtotime($hyperlink->last_visit)) : null,
@@ -214,7 +173,7 @@ class HyperlinkController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode): JsonResponse
+    public function store(StoreHyperlinkRequest $request, GenerateQrCode $generateQrCode, CountGuestLinks $countGuestLinks): JsonResponse
     {
         $guestSessionId = null;
         if (! auth()->check()) {
@@ -251,8 +210,10 @@ class HyperlinkController extends Controller
                 'status' => true,
                 'message' => 'Shortened Url Already Exists',
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
+                'link_id' => $hyperlinkExists->id,
+                'is_password_protected' => $hyperlinkExists->password_hash !== null,
                 'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
-                'unclaimed_links_count' => $guestSessionId ? $this->guestLinksCount($guestSessionId) : null,
+                'unclaimed_links_count' => $guestSessionId ? $countGuestLinks->handle($guestSessionId) : null,
             ]);
         }
 
@@ -280,36 +241,84 @@ class HyperlinkController extends Controller
             'status' => true,
             'message' => 'Shortened Url created successfully',
             'short_url' => url('/' . $shotSlug),
+            'link_id' => $hyperlink->id,
+            'is_password_protected' => false,
             'qr_code' => $generateQrCode->handle($shotSlug),
-            'unclaimed_links_count' => $guestSessionId ? $this->guestLinksCount($guestSessionId) : null,
+            'unclaimed_links_count' => $guestSessionId ? $countGuestLinks->handle($guestSessionId) : null,
         ]);
-    }
-
-    private function guestLinksCount(string $guestSessionId): int
-    {
-        return Hyperlink::query()->whereNull('user_id')->where('guest_session_id', $guestSessionId)->count();
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, BuildDestinationUrl $buildDestinationUrl)
-    {
+    public function show(
+        Request $request,
+        BuildDestinationUrl $buildDestinationUrl,
+        HasUnlockedLink $hasUnlockedLink,
+        PasswordAccessSessionKey $passwordAccessSessionKey,
+        RedirectToHyperlinkDestination $redirectToHyperlinkDestination
+    ) {
         $shortSlug = $request->shot_slug;
 
         $hyperlink = Hyperlink::query()->where('shot_slug', $shortSlug)->first();
 
-        if ($hyperlink) {
-            $hyperlink->visits = $hyperlink->visits + 1;
-            $hyperlink->last_visit = now();
-            $hyperlink->save();
+        abort_unless($hyperlink, 404);
 
-            RecordAnalyticsJob::dispatch($hyperlink, AnalyticsService::snapshotRequest($request));
+        if ($hyperlink->password_hash !== null) {
+            if ($hasUnlockedLink->handle($request, $hyperlink, $passwordAccessSessionKey)) {
+                return $redirectToHyperlinkDestination->handle($request, $hyperlink, $buildDestinationUrl);
+            }
 
-            return redirect($buildDestinationUrl($hyperlink->url, $request));
+            return Inertia::render('ProtectedLink', [
+                'slug' => $hyperlink->shot_slug,
+            ])->toResponse($request)->header('Cache-Control', 'no-store, private');
         }
 
-        abort(404);
+        return $redirectToHyperlinkDestination->handle($request, $hyperlink, $buildDestinationUrl);
+    }
+
+    public function unlock(
+        Request $request,
+        string $shot_slug,
+        BuildDestinationUrl $buildDestinationUrl,
+        PasswordAccessSessionKey $passwordAccessSessionKey,
+        RedirectToHyperlinkDestination $redirectToHyperlinkDestination
+    ): JsonResponse {
+        $hyperlink = Hyperlink::query()->where('shot_slug', $shot_slug)->firstOrFail();
+        $validated = $request->validate(['password' => ['required', 'string', 'max:72']]);
+
+        if ($hyperlink->password_hash === null || strlen($validated['password']) > 72 || ! Hash::check($validated['password'], $hyperlink->password_hash)) {
+            return response()->json(['message' => 'Incorrect password.'], 422)
+                ->header('Cache-Control', 'no-store, private');
+        }
+
+        $request->session()->put($passwordAccessSessionKey->handle($hyperlink), [
+            'password_hash' => $hyperlink->password_hash,
+            'expires_at' => now()->addMinutes(10)->timestamp,
+        ]);
+
+        $response = $redirectToHyperlinkDestination->handle($request, $hyperlink, $buildDestinationUrl);
+
+        return response()->json(['url' => $response->getTargetUrl()])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    public function updatePassword(Request $request, Hyperlink $hyperlink): JsonResponse
+    {
+        abort_if($hyperlink->user_id !== $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'password' => ['present', 'nullable', 'string', 'max:72', function ($attribute, $value, $fail) {
+                if ($value !== null && strlen($value) > 72) {
+                    $fail('The password must not exceed 72 bytes.');
+                }
+            }],
+        ]);
+
+        $hyperlink->password_hash = $validated['password'] === null ? null : Hash::make($validated['password']);
+        $hyperlink->save();
+
+        return response()->json(['is_password_protected' => $hyperlink->password_hash !== null]);
     }
 
     /**
