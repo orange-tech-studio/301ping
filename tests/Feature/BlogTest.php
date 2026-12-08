@@ -3,7 +3,19 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'track-short-links-click-analytics-utm'));
+        ->where('posts.0.slug', 'custom-url-shortener-guide'));
+});
+
+test('custom URL shortener article renders its metadata and links', function () {
+    $this->get('/blog/custom-url-shortener-guide')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'Custom URL Shortener: How to Create Memorable Short Links')
+        ->where('post.description', 'Learn how to create a custom short link, choose a memorable name, and avoid common mistakes when sharing links online or in print.')
+        ->where('post.tags', ['custom-url-shortener', 'custom-short-links', 'link-management'])
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/services/custom-links"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/services/edit-destination"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/track-short-links-click-analytics-utm"')));
 });
 
 test('short link tracking article renders its metadata, comparison, and internal links', function () {
@@ -56,6 +68,7 @@ test('sitemap includes blog pages', function () {
     $this->get('/sitemap.xml')
         ->assertSee('<loc>https://301p.ing/blog</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/what-is-a-url-shortener</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/custom-url-shortener-guide</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/track-short-links-click-analytics-utm</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/url-shortener-api</loc>', false);
 });
