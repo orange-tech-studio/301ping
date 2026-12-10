@@ -96,7 +96,6 @@ export default function SiteNotice() {
     return (
         <aside
             role="dialog"
-            aria-modal="true"
             aria-labelledby="cookie-consent-title"
             className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-3 backdrop-blur-[2px] sm:items-center sm:p-6"
         >

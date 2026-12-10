@@ -72,7 +72,7 @@ export default function Footer() {
                     <div>
                         <a
                             href={route("home")}
-                            aria-label="301 Ping home"
+                            aria-label="301Ping home"
                             className="inline-flex items-baseline font-grotesk text-2xl font-bold tracking-tight text-paper transition-colors hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                         >
                             301<span className="text-accent">Ping</span>

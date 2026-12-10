@@ -250,6 +250,8 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                                 href={shortUrl ?? "#"}
                                 target="_blank"
                                 rel="noreferrer"
+                                aria-hidden={!shortUrl}
+                                tabIndex={shortUrl ? undefined : -1}
                                 className="font-mono text-lg sm:text-xl text-ink hover:text-accent-dark break-all underline decoration-line decoration-1 underline-offset-4 hover:decoration-accent transition-colors"
                             >
                                 {shortUrl}
