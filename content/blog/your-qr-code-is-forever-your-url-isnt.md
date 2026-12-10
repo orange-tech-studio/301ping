@@ -43,7 +43,7 @@ Tags, search and filters keep dozens or hundreds of links manageable. Group code
 
 ### 4. Built-in URL safety checks
 
-Destinations are validated before shortening. Only HTTP and HTTPS URLs are accepted by default, and configured dangerous domains and keywords, private or reserved hosts, and disallowed file extensions are blocked. That lowers the chance of a code that leads people somewhere harmful.
+Destinations are validated before shortening. Only HTTP and HTTPS URLs are accepted by default, and configured dangerous domains and keywords, private or reserved hosts, and disallowed file extensions are blocked. That lowers the chance of a code that leads people somewhere harmful. See the full [URL safety rules](/safety) for what is and isn't checked.
 
 ### 5. Fits your workflow
 
@@ -76,6 +76,6 @@ For most use cases these are small trade-offs next to the benefits.
 
 Printing a QR code is a commitment, and linking it directly to a final URL means betting that nothing about that URL ever changes. A buffer link can reduce the encoded URL length and support destination updates, basic tracking, organization, and configured safety checks, at the cost of one lightweight redirect.
 
-Ready to try it? [Create your free account](/register) or shorten a link at [301p.ing](https://301p.ing) and download your QR code in seconds.
+Ready to try it? [Create your free account](/register) or shorten a link at [301p.ing](https://301p.ing) and download your QR code in seconds. See the [QR codes with your logo](/services/qr-code-logo) page for details on branded, high-resolution downloads.
 
 For the basics of how redirects work, read [what a URL shortener is](/blog/what-is-a-url-shortener). If you are comparing providers, see our guide to the [best URL shorteners in 2026](/blog/best-url-shorteners-2026).

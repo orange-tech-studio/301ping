@@ -11,6 +11,8 @@ const comparisons = {
         summary:
             "Bitly is a broader marketing and brand-management platform. 301 Ping is for people who want short links, tags, QR codes, straightforward visit information, browser extensions, and an API in one focused workflow.",
         pricingUrl: "https://bitly.com/pages/pricing/",
+        other: "TinyURL",
+        otherRoute: "comparison.tinyurl",
         rows: [
             [
                 "Pricing",
@@ -26,7 +28,29 @@ const comparisons = {
                 "Analytics",
                 "Visit counts and recent activity; detailed analytics on paid plans.",
                 "Broader link and campaign analytics, depending on plan."
+            ],
+            [
+                "QR codes",
+                "Downloadable QR codes, with a logo embedded in the center on paid plans.",
+                "QR-code generation, with features depending on plan."
+            ],
+            [
+                "Browser & API access",
+                "Chrome and Firefox extensions plus an authenticated API for every account.",
+                "Browser tools and API access vary by plan."
             ]
+        ],
+        whoFits: [
+            {
+                title: "Choose Bitly when",
+                description:
+                    "your team needs a broader marketing and brand-management platform, with link activity feeding into wider campaign reporting and multiple stakeholders managing branded links together."
+            },
+            {
+                title: "Choose 301 Ping when",
+                description:
+                    "you want a focused workflow for creating, tagging, and sharing short links, with QR codes, straightforward visit counts, browser extensions, and API access, without adopting a larger marketing suite."
+            }
         ]
     },
     TinyURL: {
@@ -36,6 +60,8 @@ const comparisons = {
         summary:
             "TinyURL is a familiar option for straightforward shortening. 301 Ping adds a link library with tags and search, QR codes, visit information, browser extensions, and API access for people who need more ways to manage links.",
         pricingUrl: "https://tinyurl.com/app/pricing",
+        other: "Bitly",
+        otherRoute: "comparison.bitly",
         rows: [
             [
                 "Pricing",
@@ -51,7 +77,29 @@ const comparisons = {
                 "Analytics",
                 "Visit counts and recent activity; detailed analytics on paid plans.",
                 "Analytics availability depends on the current plan."
+            ],
+            [
+                "Link organization",
+                "Tags and search to keep a growing link library manageable.",
+                "Organization features depend on plan."
+            ],
+            [
+                "QR codes",
+                "Downloadable QR codes, with a logo embedded in the center on paid plans.",
+                "QR-code support depends on plan."
             ]
+        ],
+        whoFits: [
+            {
+                title: "Choose TinyURL when",
+                description:
+                    "your only requirement is turning a long address into a shorter one quickly, without needing to tag, search, or report on a growing link library."
+            },
+            {
+                title: "Choose 301 Ping when",
+                description:
+                    "you want to keep links organized with tags and search, generate branded QR codes, see visit information, and create links from the browser or an API, all in the same account."
+            }
         ]
     }
 }
@@ -139,6 +187,39 @@ export default function ComparisonPage({ competitor }) {
                                 301 Ping pricing
                             </Link>
                             .
+                        </p>
+                    </div>
+                </section>
+
+                <section className="border-b border-line" aria-label="Who each tool fits">
+                    <div className="mx-auto max-w-grid px-6 py-12 md:px-10 lg:px-16">
+                        <h2 className="font-editorial text-4xl sm:text-5xl">Who each tool fits.</h2>
+                        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
+                            {comparison.whoFits.map((item) => (
+                                <article key={item.title} className="border-t border-line pt-5">
+                                    <h3 className="font-grotesk text-base font-bold text-ink">{item.title}</h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                                        {item.description}
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                        <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
+                            Weighing a third option? See how 301 Ping compares to{" "}
+                            <Link
+                                href={route(comparison.otherRoute)}
+                                className="font-semibold text-accent-dark underline underline-offset-4"
+                            >
+                                {comparison.other}
+                            </Link>
+                            , or read the full{" "}
+                            <a
+                                href="/blog/best-url-shorteners-2026"
+                                className="font-semibold text-accent-dark underline underline-offset-4"
+                            >
+                                2026 URL shortener comparison
+                            </a>{" "}
+                            for a side-by-side look at all three.
                         </p>
                     </div>
                 </section>

@@ -514,6 +514,23 @@ export default function Pricing() {
                         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
                             {t("If Bitly wanted $348/year, Redirect is $50/year ($5/month).")}
                         </p>
+                        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+                            {t("See the full breakdown in our")}{" "}
+                            <a
+                                href={route("comparison.bitly")}
+                                className="font-semibold text-accent-dark underline underline-offset-2 hover:text-ink"
+                            >
+                                {t("301 Ping vs Bitly")}
+                            </a>{" "}
+                            {t("and")}{" "}
+                            <a
+                                href={route("comparison.tinyurl")}
+                                className="font-semibold text-accent-dark underline underline-offset-2 hover:text-ink"
+                            >
+                                {t("301 Ping vs TinyURL")}
+                            </a>{" "}
+                            {t("comparisons.")}
+                        </p>
                     </div>
                 </section>
 
