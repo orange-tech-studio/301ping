@@ -31,6 +31,19 @@ it('renders search metadata for the core service pages', function (string $path,
     ['/services/password-protected-links', 'Password Protected Short Links', 'Add a password to your saved short links and require visitors to enter it before they reach the destination.'],
 ]);
 
+it('renders a self-referencing canonical url without a stray query string', function (string $path) {
+    $html = $this->get($path)->assertOk()->getContent();
+
+    expect($html)->toContain('rel="canonical" href="' . rtrim(config('app.url'), '/') . $path . '"');
+})->with([
+    '/services/custom-links',
+    '/services/edit-destination',
+    '/services/link-tags',
+    '/terms',
+    '/refund-policy',
+    '/documentation/api',
+]);
+
 it('renders the password protected links service page', function () {
     $this->get('/services/password-protected-links')
         ->assertOk()
