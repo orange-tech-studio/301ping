@@ -7,7 +7,7 @@ tags: [short-link-tracking, url-shortener-analytics, utm-parameters, campaign-tr
 
 Short links make campaign URLs easier to share in social posts, newsletters, ads, and printed materials. But a tidy URL is only useful for measurement if you can answer two questions: **Did people click it, and where did that traffic come from?**
 
-A **URL shortener with tracking** can report activity on the short link itself. UTM parameters add campaign labels to the destination URL so a website analytics platform can attribute visits to a source, medium, and campaign. Use them together when you want to connect link activity with what happens on your site.
+A [URL shortener with tracking](/services/link-analytics) can report activity on the short link itself. UTM parameters add campaign labels to the destination URL so a website analytics platform can attribute visits to a source, medium, and campaign. Use them together when you want to connect link activity with what happens on your site.
 
 New to short links? Start with [how a URL shortener works](/blog/what-is-a-url-shortener), then use the workflow below to make your next campaign measurable.
 

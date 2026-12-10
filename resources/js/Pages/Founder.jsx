@@ -113,6 +113,26 @@ export default function Founder() {
                                     Checker and Laravel Pint VS Code Extension bring practical developer tools
                                     to the Laravel and VS Code communities.
                                 </p>
+                                <p>
+                                    301 Ping grew out of that same habit of building small tools to solve a real
+                                    problem, then keeping them around because they turned out to be useful. I
+                                    care about the parts that are easy to overlook: how a destination is{" "}
+                                    <a
+                                        href={route("safety")}
+                                        className="font-semibold text-accent-dark underline underline-offset-4 hover:text-ink"
+                                    >
+                                        checked before a link goes live
+                                    </a>
+                                    , how{" "}
+                                    <a
+                                        href={route("pricing")}
+                                        className="font-semibold text-accent-dark underline underline-offset-4 hover:text-ink"
+                                    >
+                                        pricing
+                                    </a>{" "}
+                                    stays plain and published, and how the product keeps working the same way
+                                    whether you&apos;re shortening your first link or your thousandth.
+                                </p>
                                 <p>Based in Philadelphia, Pennsylvania, USA.</p>
                             </div>
                         </article>
@@ -180,7 +200,15 @@ export default function Founder() {
                             </div>
                             <p className="max-w-2xl text-sm leading-relaxed text-muted md:col-span-8 md:text-base">
                                 I build and maintain developer tools that make everyday workflows a little
-                                smoother.
+                                smoother. I write about some of that work, and about short links and link
+                                management more broadly, on the{" "}
+                                <a
+                                    href={route("blog.index")}
+                                    className="font-semibold text-accent-dark underline underline-offset-4 hover:text-ink"
+                                >
+                                    301 Ping blog
+                                </a>
+                                .
                             </p>
                         </div>
 

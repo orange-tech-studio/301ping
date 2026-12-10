@@ -24,10 +24,10 @@ When someone opens it, the shortening service redirects the visitor to the saved
 
 These features sound similar, but they solve different problems:
 
-| Feature | What you customize | Example |
-| --- | --- | --- |
-| Custom back-half | The text after the slash | `example.com/menu` |
-| Custom domain | The domain used for the short link | `links.example.com/menu` |
+| Feature          | What you customize                 | Example                  |
+| ---------------- | ---------------------------------- | ------------------------ |
+| Custom back-half | The text after the slash           | `example.com/menu`       |
+| Custom domain    | The domain used for the short link | `links.example.com/menu` |
 
 Both addresses are illustrative. A custom domain uses a domain you control and may require domain setup and a supporting plan.
 

@@ -113,6 +113,7 @@ Look at the number of links you can create, whether you need custom domains, wha
 - [301 Ping vs. TinyURL](/vs/tinyurl) — compare published prices, link limits, and analytics.
 - [What is a URL shortener?](/blog/what-is-a-url-shortener) — learn how short links work and what to consider before using one.
 - [URL shorteners for QR codes](/blog/your-qr-code-is-forever-your-url-isnt) — learn about flexible destinations and QR-code testing.
+- [Meet the founder of 301 Ping](/founder) — why 301 Ping was built and what it focuses on.
 - [Bitly vs. TinyURL: Which Link Shortener Is Right for You?](https://bitly.com/blog/bitly-vs-tinyurl/) — Bitly’s own comparison article; read it as the vendor’s perspective.
 - [Bitly pricing and plan features](https://bitly.com/pages/pricing/) — current plan details and feature limits.
 - [TinyURL plans and pricing](https://tinyurl.com/app/pricing) — current plan details and feature limits.
