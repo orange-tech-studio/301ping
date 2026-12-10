@@ -75,7 +75,8 @@ class HandleInertiaRequests extends Middleware
         }
 
         $baseUrl = rtrim(config('app.url'), '/');
-        $canonicalUrl = $baseUrl . route($routeName, $route->parameters(), absolute: false);
+        $routeParameters = array_intersect_key($route->parameters(), array_flip($route->parameterNames()));
+        $canonicalUrl = $baseUrl . route($routeName, $routeParameters, absolute: false);
         $image = $seo['image'] ?? $baseUrl . config('seo.image');
 
         return [
