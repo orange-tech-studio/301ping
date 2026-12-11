@@ -295,8 +295,8 @@ export default {
     "and preserving links created while browsing as a guest": "وحفظ الروابط التي تنشئها أثناء التصفح كضيف",
     "until you register or claim them.": "إلى أن تنشئ حسابًا أو تستردها.",
     "Analytics & Performance Cookies": "ملفات تعريف الارتباط للتحليلات والأداء",
-    "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via HeyCatch and Pan telemetry) to make 301 Ping faster and more reliable.":
-        "تساعدنا على فهم حركة الزوار والوجهات الشائعة وأداء النظام (عبر HeyCatch وPan) لجعل 301 Ping أسرع وأكثر موثوقية.",
+    "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via Pan telemetry) to make 301 Ping faster and more reliable.":
+        "تساعدنا على فهم حركة الزوار والوجهات الشائعة وأداء النظام (عبر تحليلات Pan) لجعل 301 Ping أسرع وأكثر موثوقية.",
     On: "مفعّلة",
     Off: "متوقفة",
     "Allow analytics and performance cookies": "السماح بملفات تعريف الارتباط للتحليلات والأداء",
@@ -353,8 +353,8 @@ export default {
         "يستخدم 301 Ping ملفات تعريف ارتباط خاصة به ومساحة تخزين المتصفح اللازمة لتشغيل الخدمة وأمانها وسلامتها:",
     "• Strictly necessary cookies: We use session cookies (laravel_session) to maintain sign-in state, security tokens (XSRF-TOKEN) to prevent cross-site request forgery, and guest session tokens (guest_session_token) to track links created by unregistered visitors so they can be securely claimed upon registration.":
         "• ملفات ضرورية تمامًا: نستخدم ملفات الجلسة (laravel_session) للحفاظ على حالة تسجيل الدخول، ورموز الأمان (XSRF-TOKEN) لمنع تزوير الطلبات عبر المواقع، ورموز جلسة الضيف (guest_session_token) لتتبّع روابط الزوار غير المسجلين وإتاحة استردادها بأمان عند التسجيل.",
-    "• Performance & analytics: With your consent, we use HeyCatch and Pan telemetry to understand traffic patterns, page load times, and interface interactions. HeyCatch and Pan process technical identifiers, browser and device metadata, page views, and clicks. If you are signed in, analytics may be associated with your account ID and subscription tier to help us troubleshoot and improve the platform.":
-        "• الأداء والتحليلات: بموافقتك، نستخدم بيانات HeyCatch وPan لفهم أنماط الزيارات ووقت تحميل الصفحات والتفاعل مع الواجهة. وتعالج الخدمتان معرّفات تقنية ومعلومات عن المتصفح والجهاز ومشاهدات الصفحات والنقرات. وإذا كنت مسجلًا للدخول، فقد تُربط التحليلات بمعرّف حسابك وخطتك لمساعدتنا في معالجة المشكلات وتحسين المنصة.",
+    "• Performance & analytics: With your consent, we use Pan telemetry to understand traffic patterns, page load times, and interface interactions. Pan processes technical identifiers, browser and device metadata, page views, and clicks.":
+        "• الأداء والتحليلات: بموافقتك، نستخدم تحليلات Pan لفهم أنماط الزيارات وأوقات تحميل الصفحات والتفاعلات. يعالج Pan المعرّفات التقنية وبيانات المتصفح والجهاز ومشاهدات الصفحات والنقرات.",
     "• Cookie consent preferences: We store your cookie consent preferences in your browser's local storage to honor your choices across subsequent visits.":
         "• تفضيلات ملفات تعريف الارتباط: نحفظ اختياراتك في مساحة التخزين المحلية للمتصفح لنحترمها في زياراتك التالية.",
     "Managing your cookie choices": "إدارة اختيارات ملفات تعريف الارتباط",

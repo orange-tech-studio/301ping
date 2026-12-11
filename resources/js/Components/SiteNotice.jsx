@@ -250,7 +250,7 @@ export default function SiteNotice() {
                                         </h3>
                                         <p className="font-grotesk text-xs leading-relaxed text-muted">
                                             {t(
-                                                "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via HeyCatch and Pan telemetry) to make 301 Ping faster and more reliable."
+                                                "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via Pan telemetry) to make 301 Ping faster and more reliable."
                                             )}
                                         </p>
                                     </div>

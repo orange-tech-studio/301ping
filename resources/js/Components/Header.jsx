@@ -1,7 +1,6 @@
 import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
 import Dropdown from "@/Components/Dropdown"
-import { analytics } from "@heycatch/sdk"
 import { useTranslation } from "@/i18n"
 
 const iconPaths = {
@@ -390,12 +389,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                         {t("Admin")}
                                     </Dropdown.Link>
                                 )}
-                                <Dropdown.Link
-                                    href={route("logout")}
-                                    method="post"
-                                    as="button"
-                                    onSuccess={() => analytics.resetIdentity()}
-                                >
+                                <Dropdown.Link href={route("logout")} method="post" as="button">
                                     <span className="inline-flex items-center gap-2">
                                         <MenuIcon name="logout" />
                                         {t("Log out")}
@@ -590,7 +584,6 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 href={route("logout")}
                                 method="post"
                                 as="button"
-                                onSuccess={() => analytics.resetIdentity()}
                                 className={mobileLinkClass}
                                 onClick={() => setMobileMenuOpen(false)}
                             >

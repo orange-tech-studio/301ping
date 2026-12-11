@@ -269,8 +269,8 @@ export default {
     "and preserving links created while browsing as a guest": "y conservar los enlaces que creas como invitado",
     "until you register or claim them.": "hasta que crees una cuenta o los recuperes.",
     "Analytics & Performance Cookies": "Cookies de analítica y rendimiento",
-    "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via HeyCatch and Pan telemetry) to make 301 Ping faster and more reliable.":
-        "Nos ayudan a entender el tráfico, las rutas más populares y el rendimiento del sistema (mediante HeyCatch y Pan) para que 301 Ping sea más rápido y fiable.",
+    "Helps us understand visitor traffic patterns, popular destination routes, and general system performance (via Pan telemetry) to make 301 Ping faster and more reliable.":
+        "Nos ayudan a entender el tráfico, las rutas más populares y el rendimiento del sistema (mediante la telemetría de Pan) para que 301 Ping sea más rápido y fiable.",
     On: "Activadas",
     Off: "Desactivadas",
     "Allow analytics and performance cookies": "Permitir cookies de analítica y rendimiento",
@@ -347,8 +347,8 @@ export default {
         "301 Ping usa cookies propias y el almacenamiento del navegador que son necesarios para el funcionamiento, la seguridad y la integridad del servicio:",
     "• Strictly necessary cookies: We use session cookies (laravel_session) to maintain sign-in state, security tokens (XSRF-TOKEN) to prevent cross-site request forgery, and guest session tokens (guest_session_token) to track links created by unregistered visitors so they can be securely claimed upon registration.":
         "• Cookies estrictamente necesarias: usamos cookies de sesión (laravel_session) para mantener tu sesión iniciada, tokens de seguridad (XSRF-TOKEN) para evitar falsificaciones de solicitudes entre sitios y tokens de invitado (guest_session_token) para que los visitantes sin cuenta puedan reclamar sus enlaces de forma segura al registrarse.",
-    "• Performance & analytics: With your consent, we use HeyCatch and Pan telemetry to understand traffic patterns, page load times, and interface interactions. HeyCatch and Pan process technical identifiers, browser and device metadata, page views, and clicks. If you are signed in, analytics may be associated with your account ID and subscription tier to help us troubleshoot and improve the platform.":
-        "• Rendimiento y analítica: con tu consentimiento, usamos HeyCatch y Pan para entender el tráfico, los tiempos de carga y las interacciones con la interfaz. Estos servicios procesan identificadores técnicos, datos del navegador y del dispositivo, páginas vistas y clics. Si has iniciado sesión, los datos pueden asociarse a tu cuenta y plan para ayudarnos a resolver problemas y mejorar la plataforma.",
+    "• Performance & analytics: With your consent, we use Pan telemetry to understand traffic patterns, page load times, and interface interactions. Pan processes technical identifiers, browser and device metadata, page views, and clicks.":
+        "• Rendimiento y analítica: con tu consentimiento, usamos la telemetría de Pan para conocer patrones de tráfico, tiempos de carga e interacciones. Pan procesa identificadores técnicos, datos del navegador y dispositivo, visitas a páginas y clics.",
     "• Cookie consent preferences: We store your cookie consent preferences in your browser's local storage to honor your choices across subsequent visits.":
         "• Preferencias de cookies: guardamos tus opciones en el almacenamiento local del navegador para respetarlas en futuras visitas.",
     "Managing your cookie choices": "Cómo gestionar tus opciones de cookies",

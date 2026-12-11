@@ -4,7 +4,14 @@ description: Learn how a URL shortener API can automate link creation for apps, 
 date: 2026-11-23
 updated: 2026-12-11
 author: 301 Ping Team
-tags: [url-shortener-api, link-shortener-api, short-link-api, url-shortening-service-api, link-shortening-service-api]
+tags:
+    [
+        url-shortener-api,
+        link-shortener-api,
+        short-link-api,
+        url-shortening-service-api,
+        link-shortening-service-api
+    ]
 ---
 
 Long URLs are easy to create and surprisingly awkward to manage. A campaign link may contain tracking parameters, a product page may have a long path, and a shared resource may be difficult to fit into a message or document. When people create these links by hand, the process can become repetitive and inconsistent.

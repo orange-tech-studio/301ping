@@ -1,10 +1,10 @@
 import { useState } from "react"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
-import { downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import GuestClaimModal from "@/Components/GuestClaimModal"
 import { useTranslation } from "@/i18n"
 import { usePage } from "@inertiajs/react"
 import PasswordProtection from "@/Components/PasswordProtection"
+import axios from "axios"
 
 const getCharacterCount = (value) => [...value].length
 
@@ -132,8 +132,7 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
         setDownloading(true)
         try {
             if (qrCode) {
-                const res = await fetch(qrCode)
-                const blob = await res.blob()
+                const { data: blob } = await axios.get(qrCode, { responseType: "blob" })
                 const blobUrl = window.URL.createObjectURL(blob)
                 const link = document.createElement("a")
                 link.href = blobUrl
@@ -145,12 +144,14 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                 window.URL.revokeObjectURL(blobUrl)
             } else if (shortUrl) {
                 const slug = shortUrl.split("/").pop()
+                const { downloadQrCodeWithLogo } = await import("@/Utils/qrCode")
                 await downloadQrCodeWithLogo(shortUrl, `${slug}-qrcode.png`)
             }
         } catch (err) {
             console.error("Failed to download QR code", err)
             if (shortUrl) {
                 const slug = shortUrl.split("/").pop()
+                const { downloadQrCodeWithLogo } = await import("@/Utils/qrCode")
                 await downloadQrCodeWithLogo(shortUrl, `${slug}-qrcode.png`)
             }
         } finally {

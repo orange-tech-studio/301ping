@@ -5,7 +5,6 @@ import InputLabel from "@/Components/InputLabel"
 import TextInput from "@/Components/TextInput"
 import { Link, useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
-import { identifyUser } from "@/analytics"
 import { useTranslation } from "@/i18n"
 
 export default function Register({ email = "" }) {
@@ -21,7 +20,6 @@ export default function Register({ email = "" }) {
         e.preventDefault()
 
         post(route("register"), {
-            onSuccess: (page) => identifyUser(page.props.auth.user),
             onFinish: () => reset("password", "password_confirmation")
         })
     }

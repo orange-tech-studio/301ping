@@ -5,7 +5,6 @@ import PasswordProtection from "@/Components/PasswordProtection"
 import Modal from "@/Components/Modal"
 import SecondaryButton from "@/Components/SecondaryButton"
 import DangerButton from "@/Components/DangerButton"
-import { DEFAULT_LOGO, downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import { DialogTitle } from "@headlessui/react"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
@@ -382,6 +381,7 @@ export default function LinkDetails({
     const downloadQrCode = async () => {
         try {
             setDownloadingQr(true)
+            const { DEFAULT_LOGO, downloadQrCodeWithLogo } = await import("@/Utils/qrCode")
             await downloadQrCodeWithLogo(
                 link.shortened_url,
                 `${link.shot_slug}-qrcode.png`,

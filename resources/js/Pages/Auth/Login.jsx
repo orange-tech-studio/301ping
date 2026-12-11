@@ -6,7 +6,6 @@ import InputLabel from "@/Components/InputLabel"
 import TextInput from "@/Components/TextInput"
 import { Link, useForm } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
-import { identifyUser } from "@/analytics"
 import { useTranslation } from "@/i18n"
 
 export default function Login({ status, canResetPassword }) {
@@ -21,7 +20,6 @@ export default function Login({ status, canResetPassword }) {
         e.preventDefault()
 
         post(route("login"), {
-            onSuccess: (page) => identifyUser(page.props.auth.user),
             onFinish: () => reset("password")
         })
     }

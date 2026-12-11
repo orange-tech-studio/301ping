@@ -4,7 +4,15 @@ description: Learn how to track short links with click analytics and UTM paramet
 date: 2026-11-30
 updated: 2026-12-11
 author: 301 Ping Team
-tags: [short-link-tracking, url-shortener-with-tracking, link-shortener-with-analytics, url-shortener-analytics, utm-parameters, campaign-tracking]
+tags:
+    [
+        short-link-tracking,
+        url-shortener-with-tracking,
+        link-shortener-with-analytics,
+        url-shortener-analytics,
+        utm-parameters,
+        campaign-tracking
+    ]
 ---
 
 Short links make campaign URLs easier to share in social posts, newsletters, ads, and printed materials. A link shortener with analytics or tracking is useful when you need to answer two questions: **Did people click it, and where did that traffic come from?**

@@ -1,65 +1,6 @@
 import Reveal from "@/Components/Home/Reveal"
+import QrCodeIllustration from "@/Components/QrCodeIllustration"
 import { useTranslation } from "@/i18n"
-
-const QR_SIZE = 25
-
-function isFinderModule(row, column) {
-    return (row < 7 && column < 7) || (row < 7 && column >= QR_SIZE - 7) || (row >= QR_SIZE - 7 && column < 7)
-}
-
-function QRArtwork() {
-    const modules = []
-
-    for (let row = 0; row < QR_SIZE; row++) {
-        for (let column = 0; column < QR_SIZE; column++) {
-            if (isFinderModule(row, column)) continue
-
-            const inLogoSpace = row >= 9 && row <= 15 && column >= 9 && column <= 15
-            const isDark = (row * 7 + column * 11 + row * column) % 5 < 2
-
-            if (!inLogoSpace && isDark) {
-                modules.push(
-                    <rect
-                        key={`${row}-${column}`}
-                        x={column + 2}
-                        y={row + 2}
-                        width="0.82"
-                        height="0.82"
-                        rx="0.2"
-                    />
-                )
-            }
-        }
-    }
-
-    return (
-        <svg
-            viewBox="0 0 29 29"
-            className="h-full w-full"
-            role="img"
-            aria-label="Illustration of a branded QR code"
-        >
-            <g fill="currentColor">{modules}</g>
-            {[
-                [0, 0],
-                [18, 0],
-                [0, 18]
-            ].map(([x, y]) => (
-                <g key={`${x}-${y}`} transform={`translate(${x + 2} ${y + 2})`}>
-                    <rect width="7" height="7" rx="1.4" fill="currentColor" />
-                    <rect x="1" y="1" width="5" height="5" rx="1" fill="white" />
-                    <rect x="2" y="2" width="3" height="3" rx="0.7" fill="currentColor" />
-                </g>
-            ))}
-            <rect x="10.2" y="10.2" width="6.6" height="6.6" rx="1.6" fill="white" />
-            <rect x="11" y="11" width="5" height="5" rx="1.3" fill="#e66054" />
-            <path
-                d="M12.2 14.6v-2.4h.65l.9 1.13.9-1.13h.65v2.4h-.7v-1.35l-.85 1.02-.85-1.02v1.35h-.7Z"
-                fill="#111111"
-            />
-        </svg>
-    )
-}
 
 export default function QRCodeFeature() {
     const { t } = useTranslation()
@@ -109,7 +50,10 @@ export default function QRCodeFeature() {
                                     <span className="h-2 w-2 rounded-full bg-accent" />
                                 </div>
                                 <div className="aspect-square p-2 text-ink">
-                                    <QRArtwork />
+                                    <QrCodeIllustration
+                                        ariaLabel="Illustration of a branded QR code"
+                                        logoMarkFill="#111111"
+                                    />
                                 </div>
                                 <div className="mt-3 border-t border-line pt-3 font-mono text-[9px] text-muted">
                                     301P.ING / YOUR LINK

@@ -20,7 +20,7 @@ const sections = [
         paragraphs: [
             "301 ping uses first-party cookies and browser storage strictly necessary for the operation, security, and integrity of the service:",
             "• Strictly necessary cookies: We use session cookies (laravel_session) to maintain sign-in state, security tokens (XSRF-TOKEN) to prevent cross-site request forgery, and guest session tokens (guest_session_token) to track links created by unregistered visitors so they can be securely claimed upon registration.",
-            "• Performance & analytics: With your consent, we use HeyCatch and Pan telemetry to understand traffic patterns, page load times, and interface interactions. HeyCatch and Pan process technical identifiers, browser and device metadata, page views, and clicks. If you are signed in, analytics may be associated with your account ID and subscription tier to help us troubleshoot and improve the platform.",
+            "• Performance & analytics: With your consent, we use Pan telemetry to understand traffic patterns, page load times, and interface interactions. Pan processes technical identifiers, browser and device metadata, page views, and clicks.",
             "• Cookie consent preferences: We store your cookie consent preferences in your browser's local storage to honor your choices across subsequent visits."
         ]
     },

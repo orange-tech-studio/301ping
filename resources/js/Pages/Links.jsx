@@ -5,7 +5,6 @@ import Modal from "@/Components/Modal"
 import LinkTags from "@/Components/LinkTags"
 import DangerButton from "@/Components/DangerButton"
 import SecondaryButton from "@/Components/SecondaryButton"
-import { DEFAULT_LOGO, downloadQrCodeWithLogo } from "@/Utils/qrCode"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
 import { useEffect, useState } from "react"
@@ -106,6 +105,7 @@ export default function Links({ auth }) {
             setDownloadingQrId(link.id)
             const targetUrl = link.shortened_url || link.url
             const filename = `${link.shot_slug || "link"}-qrcode.png`
+            const { DEFAULT_LOGO, downloadQrCodeWithLogo } = await import("@/Utils/qrCode")
             await downloadQrCodeWithLogo(targetUrl, filename, link.logo_url || DEFAULT_LOGO)
         } catch (error) {
             console.error("Failed to generate and download QR code", error)

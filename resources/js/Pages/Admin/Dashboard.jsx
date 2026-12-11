@@ -198,10 +198,11 @@ export default function Dashboard({ auth }) {
     }, [panAnalytics])
 
     const filteredPanAnalytics = useMemo(() => {
+        const query = panSearch.toLowerCase().trim()
+
         return panAnalytics.filter((item) => {
             if (Number(item.hovers) === 0 && Number(item.clicks) === 0) return false
 
-            const query = panSearch.toLowerCase().trim()
             const matchesSearch =
                 !query ||
                 item.name.toLowerCase().includes(query) ||
