@@ -3,7 +3,18 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'custom-url-shortener-guide'));
+        ->where('posts.0.slug', 'best-url-shorteners-2027'));
+});
+
+test('2027 URL shortener comparison renders its metadata and five tools', function () {
+    $this->get('/blog/best-url-shorteners-2027')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'Best URL Shortener in 2027: 5 Tools Compared')
+        ->where('post.description', 'Compare the best URL shorteners in 2027. Find the right tool for free links, click tracking, QR codes, custom branding, and API access.')
+        ->where('post.tags', ['best-url-shortener', 'best-link-shortener', 'free-url-shortener', 'url-shortener-with-tracking', 'url-shortener-with-analytics', 'custom-url-shortener', 'url-shortener-with-qr-code'])
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="https://short.io/features/"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/best-url-shorteners-2026"')));
 });
 
 test('custom URL shortener article renders its metadata and links', function () {
@@ -69,6 +80,7 @@ test('sitemap includes blog pages', function () {
         ->assertSee('<loc>https://301p.ing/blog</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/what-is-a-url-shortener</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/custom-url-shortener-guide</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/best-url-shorteners-2027</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/track-short-links-click-analytics-utm</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/url-shortener-api</loc>', false);
 });
