@@ -10,8 +10,8 @@ test('custom URL shortener article renders its metadata and links', function () 
     $this->get('/blog/custom-url-shortener-guide')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
         ->where('post.title', 'Custom URL Shortener: How to Create Memorable Short Links')
-        ->where('post.description', 'Learn how to create a custom short link, choose a memorable name, and avoid common mistakes when sharing links online or in print.')
-        ->where('post.tags', ['custom-url-shortener', 'custom-short-links', 'link-management'])
+        ->where('post.description', 'Learn how to create a memorable custom short link, choose a clear back-half, and avoid common mistakes before sharing it online or in print.')
+        ->where('post.tags', ['custom-url-shortener', 'custom-link-shortener', 'create-short-link', 'custom-short-links', 'link-management'])
         ->where('post.html', fn ($html) => str_contains($html, '<table>'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/custom-links"'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/edit-destination"'))
@@ -21,9 +21,9 @@ test('custom URL shortener article renders its metadata and links', function () 
 test('short link tracking article renders its metadata, comparison, and internal links', function () {
     $this->get('/blog/track-short-links-click-analytics-utm')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
-        ->where('post.title', 'How to Track Short Links with a URL Shortener with Tracking')
-        ->where('post.description', 'Learn how to track short links with click analytics and UTM parameters. Follow a practical guide to measuring campaigns and organizing links.')
-        ->where('post.tags', ['short-link-tracking', 'url-shortener-analytics', 'utm-parameters', 'campaign-tracking'])
+        ->where('post.title', 'How to Track Short Links: Analytics and UTM Guide')
+        ->where('post.description', 'Learn how to track short links with click analytics and UTM parameters, test redirects, and compare campaign results across channels with consistent labels.')
+        ->where('post.tags', ['short-link-tracking', 'url-shortener-with-tracking', 'link-shortener-with-analytics', 'url-shortener-analytics', 'utm-parameters', 'campaign-tracking'])
         ->where('post.html', fn ($html) => str_contains($html, '<table>'))
         ->where('post.html', fn ($html) => str_contains($html, 'utm_source=newsletter'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/what-is-a-url-shortener"'))
@@ -36,8 +36,8 @@ test('URL shortener API article renders its metadata and service links', functio
     $this->get('/blog/url-shortener-api')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
         ->where('post.title', 'How to Use a URL Shortener API to Automate Link Creation')
-        ->where('post.description', 'Learn how a URL shortener API can automate link creation for apps, campaigns, and internal tools, with practical tips for reliable integrations.')
-        ->where('post.tags', ['url-shortener-api', 'link-shortener-api', 'short-link-api', 'url-shortening-service-api'])
+        ->where('post.description', 'Learn how a URL shortener API can automate link creation for apps, campaigns, and internal tools, with setup, validation, and reliability tips.')
+        ->where('post.tags', ['url-shortener-api', 'link-shortener-api', 'short-link-api', 'url-shortening-service-api', 'link-shortening-service-api'])
         ->where('post.html', fn ($html) => str_contains($html, 'href="/documentation/api"'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/link-tags"'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/pricing"')));
@@ -47,7 +47,7 @@ test('blog post renders markdown with metadata', function () {
     $this->get('/blog/what-is-a-url-shortener')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
         ->where('post.title', 'What Is a URL Shortener? How Short Links Work')
-        ->where('post.tags', ['url-shortener', 'short-links', 'link-management'])
+        ->where('post.tags', ['url-shortener', 'link-shortener', 'shorten-url', 'short-links', 'link-management'])
         ->where('post.html', fn ($html) => str_contains($html, '<strong>URL shortener</strong>'))
         ->where('post.html', fn ($html) => str_contains($html, 'How 301 Ping can help')));
 });

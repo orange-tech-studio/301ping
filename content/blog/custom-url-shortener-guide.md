@@ -1,9 +1,10 @@
 ---
 title: "Custom URL Shortener: How to Create Memorable Short Links"
-description: Learn how to create a custom short link, choose a memorable name, and avoid common mistakes when sharing links online or in print.
+description: Learn how to create a memorable custom short link, choose a clear back-half, and avoid common mistakes before sharing it online or in print.
 date: 2026-12-08
+updated: 2026-12-11
 author: 301 Ping Team
-tags: [custom-url-shortener, custom-short-links, link-management]
+tags: [custom-url-shortener, custom-link-shortener, create-short-link, custom-short-links, link-management]
 ---
 
 You've made a flyer or reached the last slide of a presentation. Now you need to share a link. The destination is a tangle of characters, and the automatically generated short link isn't much easier to say out loud.
@@ -14,7 +15,7 @@ Here's how to make one useful.
 
 ## What is a custom URL shortener?
 
-A custom URL shortener creates a short link and lets you personalize part of its address. That part is often called the **back-half**, **alias**, or **slug**. It comes after the domain name and slash.
+A custom URL shortener—or custom link shortener—creates a short link and lets you personalize part of its address. That part is often called the **back-half**, **alias**, or **slug**. It comes after the domain name and slash.
 
 For example, `https://example.com/slides` has `slides` as its back-half. In this example, `example.com` is a placeholder, not a working short link.
 
@@ -35,7 +36,7 @@ Both addresses are illustrative. A custom domain uses a domain you control and m
 
 ## How to create a custom short link
 
-The exact buttons vary by service, but the decisions are much the same:
+To create a short link with a custom name, start with the full destination and follow the provider's current creation steps. The exact buttons vary by service, but the decisions are much the same:
 
 1. **Check the destination.** Open the full URL and make sure it leads to the right page. If you're adding campaign parameters, include and test them before shortening.
 2. **Create the short link.** Paste the complete destination into the shortener. Keep any query parameters that the destination needs.
