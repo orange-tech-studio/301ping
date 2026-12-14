@@ -160,12 +160,14 @@ const services = {
         ]
     },
     "premium-short-links": {
-        heading: "Give the important links a little more room to be remembered.",
+        heading: "A memorable address, connected to the rest of 301Ping.",
+        description:
+            "The premium slug is the address people share. Use the same saved link to update its destination, create a QR code, organize it with tags, and review its activity. Features and editing access depend on your plan.",
         connections: [
             {
                 service: "custom-links",
-                title: "Start with a link people recognize.",
-                description: "Use a meaningful short address when a campaign needs more than a random code."
+                title: "Choose an address that fits.",
+                description: "A premium slug is a compact custom address for your saved short link."
             },
             {
                 service: "link-analytics",
@@ -178,6 +180,21 @@ const services = {
                 title: "Put the short address everywhere.",
                 description:
                     "Pair a compact premium link with a branded QR code for print, packaging, and events."
+            },
+            {
+                service: "link-tags",
+                title: "Keep links organized.",
+                description: "Use tags to find links for a project, client, or campaign."
+            },
+            {
+                service: "edit-destination",
+                title: "Update where it leads.",
+                description: "Change the destination while keeping the premium address you shared."
+            },
+            {
+                service: "password-protected-links",
+                title: "Add a layer of protection.",
+                description: "Require a password before visitors reach the destination."
             }
         ]
     }
@@ -225,6 +242,12 @@ const serviceDetails = {
         route: "services.premium-short-links",
         workspaceRoute: "links",
         workspaceAction: "Choose a link"
+    },
+    "password-protected-links": {
+        label: "Password protection",
+        route: "services.password-protected-links",
+        workspaceRoute: "links",
+        workspaceAction: "Manage your links"
     }
 }
 
@@ -252,9 +275,8 @@ export default function ConnectedTools({ service }) {
                         </h2>
                     </div>
                     <p className="max-w-2xl text-sm leading-relaxed text-muted lg:col-span-7 lg:justify-self-end">
-                        Create a link once, then customize its address, update its destination, share it as a
-                        branded QR code, organize it with tags, and follow its activity. Each tool works on the
-                        same link, so the things you have already shared keep working.
+                        {currentService.description ||
+                            "Create a link once, then customize its address, update its destination, share it as a branded QR code, organize it with tags, and follow its activity. Each tool works on the same link, so the things you have already shared keep working."}
                     </p>
                 </div>
 
@@ -268,7 +290,7 @@ export default function ConnectedTools({ service }) {
                                 href={route(
                                     isAuthenticated ? relatedService.workspaceRoute : relatedService.route
                                 )}
-                                className="group flex min-h-56 flex-col border-b border-r border-line bg-paper p-6 transition-colors hover:bg-white"
+                                className="group flex min-h-56 flex-col border-b border-r border-line bg-paper p-6 transition-colors hover:bg-white focus-visible:relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-dark"
                             >
                                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-dark">
                                     Works with {relatedService.label}
