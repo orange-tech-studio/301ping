@@ -220,10 +220,7 @@ export default function PremiumShortLinks() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Premium Short Links"
-                description="Reserve a distinctive 3 or 4 character short link for campaigns, portfolios, personal brands and more with 301 Ping."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">
@@ -232,7 +229,7 @@ export default function PremiumShortLinks() {
                         <div className="lg:col-span-6">
                             <p className={`mb-8 ${sectionLabel}`}>Services / Premium short links</p>
                             <h1 className="max-w-2xl font-editorial text-5xl font-normal leading-[1.05] sm:text-6xl lg:text-7xl">
-                                A shorter address for the links that matter.
+                                Premium short links for the links that matter.
                             </h1>
                             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                                 Choose a distinctive three- or four-character slug for a 301Ping link. Give

@@ -165,10 +165,7 @@ export default function LinkTags() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Organize Short Links with Tags"
-                description="Organize short links with reusable tags for campaigns, clients, and channels. Group related URLs, then filter your link library to find the right destination and review performance faster."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">

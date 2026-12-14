@@ -140,10 +140,7 @@ export default function CustomLinks() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Custom URL Shortener"
-                description="Create custom short links with memorable words instead of random characters. Start free and organize, track and share your links."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">

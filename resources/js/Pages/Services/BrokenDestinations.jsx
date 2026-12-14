@@ -161,10 +161,7 @@ export default function BrokenDestinations() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Broken Link Monitoring for Short URLs"
-                description="301 Ping automatically checks the destinations behind your short links on a recurring schedule. Review issues when they surface, update broken destinations, and keep sharing the same links."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">
@@ -175,8 +172,7 @@ export default function BrokenDestinations() {
                                 Services / Broken destination monitoring
                             </p>
                             <h1 className="max-w-2xl font-editorial text-5xl font-normal leading-[1.05] text-ink sm:text-6xl lg:text-7xl">
-                                Automatically monitor destinations.{" "}
-                                <span className="text-accent">Fix issues when they surface.</span>
+                                Broken link monitoring <span className="text-accent">for short URLs.</span>
                             </h1>
                             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                                 A short link is only useful when it leads somewhere. 301 Ping checks the pages

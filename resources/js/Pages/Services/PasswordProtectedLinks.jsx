@@ -21,6 +21,22 @@ const steps = [
     }
 ]
 
+const useCases = [
+    {
+        title: "Event resources",
+        description:
+            "Share a short link to attendee materials and give the password only to people who should reach them."
+    },
+    {
+        title: "Drafts and previews",
+        description: "Add a password gate to a saved short link when sharing a preview with a small group."
+    },
+    {
+        title: "Small-group sharing",
+        description: "Keep a link easy to share while asking visitors for a password before they continue."
+    }
+]
+
 export default function PasswordProtectedLinks() {
     const { auth } = usePage().props
     const user = auth?.user
@@ -29,10 +45,7 @@ export default function PasswordProtectedLinks() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Password Protected Short Links"
-                description="Add a password to your saved short links and require visitors to enter it before they reach the destination."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">
@@ -43,7 +56,7 @@ export default function PasswordProtectedLinks() {
                                 Services / Password-protected links
                             </p>
                             <h1 className="max-w-2xl font-editorial text-5xl font-normal leading-[1.05] text-ink sm:text-6xl lg:text-7xl">
-                                Share a link, <span className="text-accent">with a password.</span>
+                                Password-protected <span className="text-accent">short links.</span>
                             </h1>
                             <p className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
                                 Add a password to a saved short link. Visitors will be asked for it before they
@@ -110,6 +123,36 @@ export default function PasswordProtectedLinks() {
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="border-b border-line bg-white">
+                    <div className="mx-auto max-w-grid px-6 py-16 md:px-10 md:py-20 lg:px-16">
+                        <div className="max-w-2xl">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+                                When to use a password
+                            </p>
+                            <h2 className="mt-5 font-editorial text-4xl font-normal leading-tight text-ink sm:text-5xl">
+                                Add a password gate to a shared short link.
+                            </h2>
+                            <p className="mt-5 text-base leading-relaxed text-muted">
+                                Password protection is useful when you want to share a link with a selected
+                                audience without changing the short URL. It adds a prompt before visitors
+                                continue to the destination.
+                            </p>
+                        </div>
+                        <div className="mt-10 grid gap-8 sm:grid-cols-3">
+                            {useCases.map((useCase) => (
+                                <article key={useCase.title} className="border-t border-line pt-5">
+                                    <h3 className="font-grotesk text-base font-bold text-ink">
+                                        {useCase.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                                        {useCase.description}
+                                    </p>
+                                </article>
+                            ))}
                         </div>
                     </div>
                 </section>
