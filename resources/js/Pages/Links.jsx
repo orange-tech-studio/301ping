@@ -452,11 +452,20 @@ export default function Links({ auth }) {
                                                                                 d="M5 13l4 4L19 7"
                                                                             />
                                                                         ) : (
-                                                                            <path
-                                                                                strokeLinecap="round"
-                                                                                strokeLinejoin="round"
-                                                                                d="M9 9.75A2.25 2.25 0 0 1 11.25 7.5h6A2.25 2.25 0 0 1 19.5 9.75v6A2.25 2.25 0 0 1 17.25 18h-6A2.25 2.25 0 0 1 9 15.75v-6Zm-4.5 1.5A2.25 2.25 0 0 1 6.75 9h6A2.25 2.25 0 0 1 15 11.25v6A2.25 2.25 0 0 1 12.75 19.5h-6A2.25 2.25 0 0 1 4.5 17.25v-6Z"
-                                                                            />
+                                                                            <>
+                                                                                <rect
+                                                                                    x="8"
+                                                                                    y="8"
+                                                                                    width="13"
+                                                                                    height="13"
+                                                                                    rx="2"
+                                                                                />
+                                                                                <path
+                                                                                    strokeLinecap="round"
+                                                                                    strokeLinejoin="round"
+                                                                                    d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
+                                                                                />
+                                                                            </>
                                                                         )}
                                                                     </svg>
                                                                 </button>
