@@ -90,7 +90,7 @@ class PremiumSlugController extends Controller
                     'hyperlink_id' => $hyperlink->id,
                     'requested_slug' => $validated['shot_slug'],
                 ])
-                ->returnTo(route('links.show', $hyperlink->shot_slug));
+                ->returnTo(route('links.show', $validated['shot_slug']));
 
             return response()->json([
                 'checkout' => $checkout->options(),
