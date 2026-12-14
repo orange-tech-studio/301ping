@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class BuildHyperlinkLinksPayload
 {
-    public function handle(Request $request): array
+    public function handle(Request $request, BuildPremiumSlugSubscriptionDetails $buildPremiumSlugSubscriptionDetails): array
     {
         $query = Hyperlink::query()->where('user_id', auth()->id());
         $search = trim((string) $request->input('search', ''));
@@ -27,7 +27,11 @@ class BuildHyperlinkLinksPayload
                 'total' => (clone $query)->count(),
                 'visits' => (int) (clone $query)->sum('visits'),
             ],
-            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function ($link) {
+            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails) {
+                $premiumSlugSubscription = $link->is_premium_slug
+                    ? $buildPremiumSlugSubscriptionDetails->handle($link)
+                    : null;
+
                 return [
                     'id' => $link->id,
                     'url' => $link->url,
@@ -38,6 +42,9 @@ class BuildHyperlinkLinksPayload
                     'shortened_url' => url('/' . $link->shot_slug),
                     'status' => 'Active',
                     'is_premium_slug' => (bool) $link->is_premium_slug,
+                    'premium_slug_renews_at' => $premiumSlugSubscription['date'] ?? null,
+                    'premium_slug_canceled' => $premiumSlugSubscription['canceled'] ?? false,
+                    'premium_slug_subscription_status' => $premiumSlugSubscription['status'] ?? null,
                     'logo_url' => $link->logo?->url(),
                     'tags' => $link->tags->map(fn ($tag) => [
                         'id' => $tag->id,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\BuildDestinationUrl;
 use App\Actions\BuildHyperlinkLinksPayload;
+use App\Actions\BuildPremiumSlugSubscriptionDetails;
 use App\Actions\CountGuestLinks;
 use App\Actions\GenerateQrCode;
 use App\Actions\HasUnlockedLink;
@@ -42,9 +43,12 @@ class HyperlinkController extends Controller
         //
     }
 
-    public function links(Request $request, BuildHyperlinkLinksPayload $buildHyperlinkLinksPayload): JsonResponse
-    {
-        return response()->json($buildHyperlinkLinksPayload->handle($request));
+    public function links(
+        Request $request,
+        BuildHyperlinkLinksPayload $buildHyperlinkLinksPayload,
+        BuildPremiumSlugSubscriptionDetails $buildPremiumSlugSubscriptionDetails
+    ): JsonResponse {
+        return response()->json($buildHyperlinkLinksPayload->handle($request, $buildPremiumSlugSubscriptionDetails));
     }
 
     public function export(Request $request, ProtectCsvValue $protectCsvValue): StreamedResponse
@@ -89,7 +93,7 @@ class HyperlinkController extends Controller
         }, '301-ping-links.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function details(string $shot_slug)
+    public function details(string $shot_slug, BuildPremiumSlugSubscriptionDetails $buildPremiumSlugSubscriptionDetails)
     {
         $hyperlink = Hyperlink::query()
             ->where('user_id', auth()->id())
@@ -98,7 +102,7 @@ class HyperlinkController extends Controller
             ->firstOrFail();
 
         $canViewAnalytics = auth()->user()->currentPlan() !== Plan::Free;
-        $premiumSlugDate = $hyperlink->is_premium_slug ? $this->premiumSlugDateFor($hyperlink) : null;
+        $premiumSlugDate = $hyperlink->is_premium_slug ? $buildPremiumSlugSubscriptionDetails->handle($hyperlink) : null;
 
         return Inertia::render('LinkDetails', [
             'link' => [
@@ -134,32 +138,6 @@ class HyperlinkController extends Controller
                 'eligible_lengths' => PremiumSlugProduct::ELIGIBLE_LENGTHS,
             ],
         ]);
-    }
-
-    /**
-     * Resolve the renewal/expiration date for a hyperlink's premium slug subscription.
-     *
-     * @return array{date: ?string, canceled: bool}
-     */
-    protected function premiumSlugDateFor(Hyperlink $hyperlink): array
-    {
-        $subscription = auth()->user()->subscription($hyperlink->premiumSlugSubscriptionType());
-
-        if (! $subscription) {
-            return ['date' => null, 'canceled' => false];
-        }
-
-        if ($subscription->onGracePeriod() && $subscription->ends_at) {
-            return ['date' => $subscription->ends_at->format('F, d Y'), 'canceled' => true];
-        }
-
-        try {
-            $date = $subscription->nextPayment()?->date();
-        } catch (\Throwable $e) {
-            $date = null;
-        }
-
-        return ['date' => $date?->format('F, d Y'), 'canceled' => false];
     }
 
     /**

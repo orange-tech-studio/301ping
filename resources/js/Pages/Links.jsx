@@ -324,7 +324,7 @@ export default function Links({ auth }) {
                                 03 / Link Data
                             </p>
                             <div className="border border-line bg-paper">
-                                <div className="overflow-x-auto md:overflow-visible">
+                                <div className="overflow-x-auto">
                                     <table className="min-w-full border-collapse">
                                         <thead className="bg-ink text-paper">
                                             <tr>
@@ -343,6 +343,12 @@ export default function Links({ auth }) {
                                                 <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
                                                     Last visited
                                                 </th>
+                                                <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
+                                                    Renewal / expiry
+                                                </th>
+                                                <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
+                                                    Subscription status
+                                                </th>
                                                 <th className="px-5 py-4 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
                                                     Actions
                                                 </th>
@@ -358,6 +364,20 @@ export default function Links({ auth }) {
                                                         ? "Active"
                                                         : "Inactive"
                                                 const isActive = status === "Active"
+                                                const premiumSlugSubscriptionStatus =
+                                                    link.premium_slug_subscription_status
+                                                const premiumSlugSubscriptionStatusLabel =
+                                                    premiumSlugSubscriptionStatus === "canceling"
+                                                        ? "Canceling"
+                                                        : premiumSlugSubscriptionStatus === "active"
+                                                          ? "Active"
+                                                          : "Unknown"
+                                                const premiumSlugSubscriptionStatusClass =
+                                                    premiumSlugSubscriptionStatus === "canceling"
+                                                        ? "border-amber-200 bg-amber-50 text-amber-800"
+                                                        : premiumSlugSubscriptionStatus === "active"
+                                                          ? "border-green-200 bg-green-50 text-green-800"
+                                                          : "border-line bg-paper text-muted"
 
                                                 return (
                                                     <tr
@@ -472,6 +492,22 @@ export default function Links({ auth }) {
 
                                                         <td className="px-5 py-5 align-top text-sm text-muted">
                                                             {link.last_visit || "Never"}
+                                                        </td>
+
+                                                        <td className="px-5 py-5 align-top text-sm text-muted">
+                                                            {link.premium_slug_renews_at || "—"}
+                                                        </td>
+
+                                                        <td className="px-5 py-5 align-top">
+                                                            {link.is_premium_slug ? (
+                                                                <span
+                                                                    className={`inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${premiumSlugSubscriptionStatusClass}`}
+                                                                >
+                                                                    {premiumSlugSubscriptionStatusLabel}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-sm text-muted">—</span>
+                                                            )}
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top text-right">

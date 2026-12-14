@@ -281,6 +281,31 @@ test('authenticated user can view their links ordered by created_at descending',
         ->assertJsonPath('links.data.1.health', Health::Healthy->value);
 });
 
+test('links list includes premium slug subscription expiry and status', function () {
+    $user = User::factory()->create();
+    $endsAt = now()->addDays(14);
+    $hyperlink = Hyperlink::factory()->create([
+        'user_id' => $user->id,
+        'is_premium_slug' => true,
+    ]);
+
+    Subscription::create([
+        'billable_id' => $user->id,
+        'billable_type' => $user->getMorphClass(),
+        'type' => $hyperlink->premiumSlugSubscriptionType(),
+        'paddle_id' => 'sub_premium_expiring',
+        'status' => Subscription::STATUS_CANCELED,
+        'ends_at' => $endsAt,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson('/service/links')
+        ->assertOk()
+        ->assertJsonPath('links.data.0.premium_slug_renews_at', $endsAt->format('F, d Y'))
+        ->assertJsonPath('links.data.0.premium_slug_canceled', true)
+        ->assertJsonPath('links.data.0.premium_slug_subscription_status', 'canceling');
+});
+
 test('authenticated user can export their links and tags as CSV', function () {
     $user = User::factory()->create();
     $link = Hyperlink::factory()->create([
