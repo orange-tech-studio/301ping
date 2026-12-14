@@ -3,7 +3,14 @@ title: "Are URL Shorteners Safe? How to Check a Short Link"
 description: Learn how to check a short link before clicking, reveal its destination safely, and recognize warning signs of phishing or suspicious redirects.
 date: 2026-12-14
 author: 301 Ping Team
-tags: [safe-url-shortener, url-shortener-safety, unshorten-url, legitimate-url-shortener, get-full-link-from-short-link]
+tags:
+    [
+        safe-url-shortener,
+        url-shortener-safety,
+        unshorten-url,
+        legitimate-url-shortener,
+        get-full-link-from-short-link
+    ]
 ---
 
 A short link can point to a useful page, or somewhere you did not expect. If someone sends you a shortened URL out of the blue, take a moment to check it before you open it. A **safe URL shortener** can screen destinations, but no service can guarantee that every link or destination is harmless.
