@@ -490,6 +490,33 @@ test('destination edits validate URLs and enforce link ownership', function () {
     ])->assertForbidden();
 });
 
+test('custom link slug must be between 5 and 15 characters', function () {
+    $user = User::factory()->create();
+    $link = Hyperlink::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->patchJson("/service/links/{$link->id}/slug", [
+            'shot_slug' => 'abcd',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['shot_slug']);
+
+    $this->patchJson("/service/links/{$link->id}/slug", [
+        'shot_slug' => 'thisslugiswaytoolongforuse',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['shot_slug']);
+
+    $this->patchJson("/service/links/{$link->id}/slug", [
+        'shot_slug' => 'abcde',
+    ])->assertOk()
+        ->assertJsonPath('shot_slug', 'abcde');
+
+    $this->assertDatabaseHas('hyperlinks', [
+        'id' => $link->id,
+        'shot_slug' => 'abcde',
+    ]);
+});
+
 test('authenticated user cannot view another users link details', function () {
     $user = User::factory()->create();
     $link = Hyperlink::factory()->create([

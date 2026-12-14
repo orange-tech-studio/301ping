@@ -35,8 +35,8 @@ class UpdateHyperlinkSlugRequest extends FormRequest
             'shot_slug' => [
                 'required',
                 'string',
-                'min:3',
-                'max:8',
+                'min:5',
+                'max:15',
                 'regex:/^(?=.*[A-Za-z0-9])[A-Za-z0-9\-_.~]+$/',
                 Rule::unique('hyperlinks', 'shot_slug')->ignore($hyperlinkId),
                 fn ($attribute, $value, $fail) => in_array(strtolower($value), $reserved, true)
@@ -49,6 +49,8 @@ class UpdateHyperlinkSlugRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'shot_slug.min' => 'The short link must be at least 5 characters.',
+            'shot_slug.max' => 'The short link must not be greater than 15 characters.',
             'shot_slug.regex' => 'Use only letters, numbers, and - _ . ~ characters.',
             'shot_slug.unique' => 'This short link is already taken.',
         ];

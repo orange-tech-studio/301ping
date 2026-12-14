@@ -309,6 +309,11 @@ export default function LinkDetails({
         e.preventDefault()
         if (!editingSlug || savingSlug || slugInput === link.shot_slug) return
 
+        if (slugInput.length < 5 || slugInput.length > 15) {
+            setSlugError("The short link must be between 5 and 15 characters.")
+            return
+        }
+
         if (link.visits > 0) {
             setConfirmingSlugChange(true)
         } else {
@@ -465,7 +470,7 @@ export default function LinkDetails({
                                         </Link>
                                     </div>
                                     <p className="mb-3 text-xs text-muted">
-                                        3-8 characters: letters, numbers, and - _ . ~
+                                        5-15 characters: letters, numbers, and - _ . ~
                                     </p>
                                     {editsRemaining !== null && (
                                         <p className="mb-3 inline-block border border-accent bg-accent/10 px-3 py-1.5 font-mono text-xs font-semibold text-accent">
@@ -477,8 +482,8 @@ export default function LinkDetails({
                                             type="text"
                                             value={slugInput}
                                             onChange={(e) => setSlugInput(e.target.value)}
-                                            minLength={3}
-                                            maxLength={8}
+                                            minLength={5}
+                                            maxLength={15}
                                             readOnly={!editingSlug}
                                             aria-label="Short link slug"
                                             className={`min-w-0 flex-1 basis-64 border border-line px-4 py-3 font-mono text-sm text-ink focus:border-ink focus:ring-0 ${editingSlug ? "bg-white" : "bg-paper"}`}
