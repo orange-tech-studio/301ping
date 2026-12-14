@@ -7,6 +7,7 @@ import DangerButton from "@/Components/DangerButton"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -520,7 +521,9 @@ export default function Links({ auth }) {
                                                         </td>
 
                                                         <td className="whitespace-nowrap px-5 py-5 align-top font-mono text-xs text-muted">
-                                                            {link.premium_slug_renews_at || "—"}
+                                                            {link.premium_slug_renews_at
+                                                                ? formatDate(link.premium_slug_renews_at)
+                                                                : "—"}
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top">

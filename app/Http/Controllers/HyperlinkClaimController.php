@@ -39,7 +39,7 @@ class HyperlinkClaimController extends Controller
                 'visits' => (int) $link->visits,
                 'health' => $link->health instanceof Health ? $link->health->value : (string) $link->health,
                 'created_at' => $link->created_at?->toIso8601String(),
-                'formatted_created_at' => $link->created_at ? $link->created_at->format('M j, Y') : null,
+                'formatted_created_at' => $link->created_at ? $link->created_at->format('F, d Y') : null,
             ];
         })->values();
 

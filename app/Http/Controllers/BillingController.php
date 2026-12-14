@@ -20,7 +20,7 @@ class BillingController extends Controller
             ->map(fn (Transaction $transaction) => [
                 'id' => $transaction->id,
                 'number' => $transaction->invoice_number,
-                'date' => $transaction->billed_at?->toFormattedDateString(),
+                'date' => $transaction->billed_at?->format('F, d Y'),
                 'status' => $transaction->status,
                 'total' => $transaction->total(),
             ]);

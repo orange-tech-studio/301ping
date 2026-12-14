@@ -8,6 +8,7 @@ import DangerButton from "@/Components/DangerButton"
 import { DialogTitle } from "@headlessui/react"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import axios from "axios"
 import { useState } from "react"
 
@@ -735,8 +736,8 @@ export default function LinkDetails({
                                             be edited.
                                             {link.premium_slug_renews_at &&
                                                 (link.premium_slug_canceled
-                                                    ? ` This subscription has been canceled and will expire on ${link.premium_slug_renews_at}, after which the link will revert to normal.`
-                                                    : ` It will next renew on ${link.premium_slug_renews_at}.`)}
+                                                    ? ` This subscription has been canceled and will expire on ${formatDate(link.premium_slug_renews_at)}, after which the link will revert to normal.`
+                                                    : ` It will next renew on ${formatDate(link.premium_slug_renews_at)}.`)}
                                         </p>
                                     )}
                                 </form>
@@ -882,7 +883,7 @@ export default function LinkDetails({
                                         <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                                             Created
                                         </dt>
-                                        <dd className="font-mono text-xs">{link.created_at || "Unknown"}</dd>
+                                        <dd className="font-mono text-xs">{formatDate(link.created_at)}</dd>
                                     </div>
                                     <div className="flex justify-between gap-4 py-4">
                                         <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">

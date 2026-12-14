@@ -81,7 +81,7 @@ class BlogService
             'tags' => array_values(array_map('strval', (array) ($meta['tags'] ?? []))),
             'draft' => (bool) ($meta['draft'] ?? false),
             'date' => $date->toIso8601String(),
-            'date_formatted' => $date->format('F j, Y'),
+            'date_formatted' => $date->format('F, d Y'),
             'updated' => isset($meta['updated']) ? CarbonImmutable::parse($meta['updated'])->toIso8601String() : $date->toIso8601String(),
             'reading_time' => max(1, (int) ceil($words / 200)),
             'timestamp' => $date->getTimestamp(),

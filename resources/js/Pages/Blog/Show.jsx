@@ -5,6 +5,7 @@ import SeoHead from "@/Components/SeoHead"
 import Reveal from "@/Components/Home/Reveal"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import CopyLinkButton from "@/Components/CopyLinkButton"
+import { formatDate } from "@/Utils/date"
 
 export default function Show({ post }) {
     const { props } = usePage()
@@ -97,7 +98,7 @@ export default function Show({ post }) {
                                             [
                                                 "Published",
                                                 <time key="d" dateTime={post.date}>
-                                                    {post.date_formatted}
+                                                    {formatDate(post.date_formatted)}
                                                 </time>
                                             ],
                                             ["Reading time", `${post.reading_time} min`]

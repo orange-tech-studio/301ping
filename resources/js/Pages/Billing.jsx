@@ -3,6 +3,7 @@ import axios from "axios"
 import SeoHead from "@/Components/SeoHead"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import SubscriptionManager from "@/Pages/Profile/Partials/SubscriptionManager"
+import { formatDate } from "@/Utils/date"
 
 export default function Billing({ auth }) {
     const [activeTab, setActiveTab] = useState("subscription")
@@ -180,7 +181,7 @@ export default function Billing({ auth }) {
                                                                 {invoice.number}
                                                             </td>
                                                             <td className="px-4 py-4 text-muted">
-                                                                {invoice.date}
+                                                                {formatDate(invoice.date)}
                                                             </td>
                                                             <td className="px-4 py-4 capitalize text-muted">
                                                                 {invoice.status}

@@ -1,6 +1,7 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -289,9 +290,9 @@ export default function Dashboard({ auth }) {
                                                     </div>
                                                     <span
                                                         className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted"
-                                                        title={new Date(link.created_at).toLocaleString()}
+                                                        title={formatDate(link.created_at)}
                                                     >
-                                                        {new Date(link.created_at).toLocaleDateString()}
+                                                        {formatDate(link.created_at)}
                                                     </span>
                                                 </div>
                                             </Link>

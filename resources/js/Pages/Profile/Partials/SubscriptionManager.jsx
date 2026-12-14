@@ -4,6 +4,7 @@ import axios from "axios"
 import Modal from "@/Components/Modal"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { useToast } from "@/Components/ToastProvider"
+import { formatDate } from "@/Utils/date"
 
 export default function SubscriptionManager({ user, className = "" }) {
     const [subscription, setSubscription] = useState(user?.subscription || null)
@@ -141,7 +142,7 @@ export default function SubscriptionManager({ user, className = "" }) {
                             <p className="mt-2 max-w-md text-sm text-muted">
                                 {isSubscribed
                                     ? subscription?.on_grace_period
-                                        ? `Your subscription will end on ${subscription.ends_at}.`
+                                        ? `Your subscription will end on ${formatDate(subscription.ends_at)}.`
                                         : subscription?.interval
                                           ? `Billed ${subscription.interval}. Renews automatically.`
                                           : "Active Paddle subscription."

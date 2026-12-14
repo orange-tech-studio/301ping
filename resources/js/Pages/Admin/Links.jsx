@@ -1,5 +1,6 @@
 import AdminLayout from "@/Layouts/AdminLayout"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -141,7 +142,7 @@ export default function Links({ auth }) {
                                                         <span className="text-ink">Premium</span>
                                                         <span className="mt-1 block text-muted">
                                                             {link.premium_slug_renews_at
-                                                                ? `${link.premium_slug_canceled ? "Expires" : "Renews"} ${link.premium_slug_renews_at}`
+                                                                ? `${link.premium_slug_canceled ? "Expires" : "Renews"} ${formatDate(link.premium_slug_renews_at)}`
                                                                 : "Date unavailable"}
                                                         </span>
                                                     </>
@@ -151,7 +152,7 @@ export default function Links({ auth }) {
                                             </td>
                                             <td className="px-4 py-3 font-mono tabular-nums">{link.visits}</td>
                                             <td className="px-4 py-3 font-mono text-xs text-muted">
-                                                {new Date(link.created_at).toLocaleDateString()}
+                                                {formatDate(link.created_at)}
                                             </td>
                                         </tr>
                                     ))}

@@ -192,7 +192,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'interval' => $plan['interval'] ?? null,
             'status' => $subscription->status,
             'on_grace_period' => $subscription->onGracePeriod(),
-            'ends_at' => $subscription->ends_at?->toFormattedDateString(),
+            'ends_at' => $subscription->ends_at?->format('F, d Y'),
             'paddle_id' => $subscription->paddle_id,
             'paused' => $subscription->paused(),
             'past_due' => $subscription->pastDue(),
