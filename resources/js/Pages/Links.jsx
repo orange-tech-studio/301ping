@@ -10,10 +10,12 @@ import SeoHead from "@/Components/SeoHead"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
+const skeletonCellWidths = ["w-48", "w-32", "w-10", "w-16", "w-24", "w-24", "w-24", "w-10"]
+
 export default function Links({ auth }) {
     const [linksData, setLinksData] = useState(null)
     const [linksError, setLinksError] = useState("")
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState("")
     const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get("tag") || "")
     const [confirmingLinkDeletion, setConfirmingLinkDeletion] = useState(false)
@@ -290,11 +292,7 @@ export default function Links({ auth }) {
                         </p>
                     )}
 
-                    {linksData === null ? (
-                        <div className="border border-line bg-paper px-6 py-12 text-center">
-                            <p className="font-grotesk text-xl text-ink">Loading links...</p>
-                        </div>
-                    ) : links.length === 0 ? (
+                    {!loading && linksData === null ? null : !loading && links.length === 0 ? (
                         <div className="border border-line bg-paper px-6 py-12 text-center">
                             <p className="font-grotesk text-xl text-ink">
                                 {filters.search || filters.tag
@@ -309,21 +307,28 @@ export default function Links({ auth }) {
                         </div>
                     ) : (
                         <>
-                            <div className="mb-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                    Export your short URLs, destinations, and tags.
-                                </p>
-                                <a
-                                    href={route("service.links.export")}
-                                    className="inline-flex border border-ink bg-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:border-accent-dark hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
-                                >
-                                    Export all links (CSV)
-                                </a>
-                            </div>
+                            {links.length > 0 && (
+                                <div className="mb-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                        Export your short URLs, destinations, and tags.
+                                    </p>
+                                    <a
+                                        href={route("service.links.export")}
+                                        className="inline-flex border border-ink bg-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:border-accent-dark hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+                                    >
+                                        Export all links (CSV)
+                                    </a>
+                                </div>
+                            )}
                             <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                                 03 / Link Data
                             </p>
-                            <div className="border border-line bg-paper">
+                            {loading && (
+                                <p role="status" className="sr-only">
+                                    Loading links...
+                                </p>
+                            )}
+                            <div className="border border-line bg-paper" aria-busy={loading}>
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full border-collapse">
                                         <thead className="bg-ink text-paper">
@@ -355,7 +360,22 @@ export default function Links({ auth }) {
                                             </tr>
                                         </thead>
 
-                                        <tbody className="divide-y divide-line bg-paper">
+                                        {loading && (
+                                            <tbody className="divide-y divide-line bg-paper" aria-hidden="true">
+                                                {[0, 1, 2, 3].map((row) => (
+                                                    <tr key={row}>
+                                                        {skeletonCellWidths.map((width, index) => (
+                                                            <td key={index} className="px-5 py-5 align-top">
+                                                                <div
+                                                                    className={`h-4 ${width} bg-ink/10 motion-safe:animate-pulse`}
+                                                                />
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        )}
+                                        <tbody className="divide-y divide-line bg-paper" hidden={loading}>
                                             {links.map((link, index) => {
                                                 const rowId =
                                                     link.id ?? `${link.shortened_url ?? "short"}-${index}`
@@ -630,7 +650,7 @@ export default function Links({ auth }) {
                                 </div>
                             </div>
 
-                            {paginator.last_page > 1 && (
+                            {!loading && paginator.last_page > 1 && (
                                 <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
                                     <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                                         Showing {paginator.from}–{paginator.to} of {paginator.total}
