@@ -144,6 +144,16 @@ export default {
     "One clear action from the browser toolbar—no complicated interface to learn.":
         "Una acción sencilla desde la barra del navegador, sin interfaces complicadas que aprender.",
     "A link shortening service built for sharing.": "Un acortador de enlaces pensado para compartir.",
+    "Premium short links": "Enlaces cortos premium",
+    "Make your best links easier to remember.": "Haz que tus mejores enlaces sean fáciles de recordar.",
+    "Choose a distinctive 3- or 4-character address for the campaigns, profiles, and ideas you want people to remember.":
+        "Elige una dirección única de 3 o 4 caracteres para las campañas, perfiles e ideas que quieres que recuerden.",
+    "Explore premium short links": "Descubre los enlaces cortos premium",
+    "Premium address": "Dirección premium",
+    "Reserved for your link": "Reservada para tu enlace",
+    "A distinctive address for the links people need to remember.":
+        "Una dirección única para los enlaces que la gente necesita recordar.",
+    "3-4 characters": "3-4 caracteres",
     "Shorten a URL for free": "Acorta enlaces gratis",
     "Paste a long web address into the link shortener and copy your short URL. No account is needed.":
         "Pega una dirección larga y copia el enlace corto. No necesitas una cuenta.",

@@ -165,6 +165,16 @@ export default {
     "One clear action from the browser toolbar—no complicated interface to learn.":
         "خطوة واضحة واحدة من شريط المتصفح، بلا واجهات معقدة تحتاج إلى تعلّم.",
     "A link shortening service built for sharing.": "اختصار روابط صُمم لتسهيل المشاركة.",
+    "Premium short links": "روابط قصيرة مميزة",
+    "Make your best links easier to remember.": "اجعل روابطك الأهم أسهل في التذكّر.",
+    "Choose a distinctive 3- or 4-character address for the campaigns, profiles, and ideas you want people to remember.":
+        "اختر عنوانًا مميزًا من 3 أو 4 أحرف لحملاتك وملفاتك الشخصية وأفكارك التي تريد أن يتذكرها الناس.",
+    "Explore premium short links": "اكتشف الروابط القصيرة المميزة",
+    "Premium address": "عنوان مميز",
+    "Reserved for your link": "محجوز لرابطك",
+    "A distinctive address for the links people need to remember.":
+        "عنوان مميز للروابط التي تريد من الناس تذكّرها.",
+    "3-4 characters": "3-4 أحرف",
     "Shorten a URL for free": "اختصر أي رابط مجانًا",
     "Paste a long web address into the link shortener and copy your short URL. No account is needed.":
         "الصق عنوانًا طويلًا وانسخ رابطه المختصر. لا تحتاج إلى إنشاء حساب.",
