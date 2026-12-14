@@ -3,7 +3,7 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'best-url-shorteners-2027'));
+        ->where('posts.0.slug', 'are-url-shorteners-safe'));
 });
 
 test('2027 URL shortener comparison renders its metadata and five tools', function () {
@@ -14,7 +14,8 @@ test('2027 URL shortener comparison renders its metadata and five tools', functi
         ->where('post.tags', ['best-url-shortener', 'best-link-shortener', 'free-url-shortener', 'url-shortener-with-tracking', 'url-shortener-with-analytics', 'custom-url-shortener', 'url-shortener-with-qr-code'])
         ->where('post.html', fn ($html) => str_contains($html, '<table>'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="https://short.io/features/"'))
-        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/best-url-shorteners-2026"')));
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/best-url-shorteners-2026"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/are-url-shorteners-safe"')));
 });
 
 test('custom URL shortener article renders its metadata and links', function () {
@@ -60,13 +61,28 @@ test('blog post renders markdown with metadata', function () {
         ->where('post.title', 'What Is a URL Shortener? How Short Links Work')
         ->where('post.tags', ['url-shortener', 'link-shortener', 'shorten-url', 'short-links', 'link-management'])
         ->where('post.html', fn ($html) => str_contains($html, '<strong>URL shortener</strong>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/are-url-shorteners-safe"'))
         ->where('post.html', fn ($html) => str_contains($html, 'How 301 Ping can help')));
+});
+
+test('URL shortener safety article renders its metadata, guidance, and internal links', function () {
+    $this->get('/blog/are-url-shorteners-safe')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'Are URL Shorteners Safe? How to Check a Short Link')
+        ->where('post.description', 'Learn how to check a short link before clicking, reveal its destination safely, and recognize warning signs of phishing or suspicious redirects.')
+        ->where('post.tags', ['safe-url-shortener', 'url-shortener-safety', 'unshorten-url', 'legitimate-url-shortener', 'get-full-link-from-short-link'])
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/what-is-a-url-shortener"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/custom-url-shortener-guide"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/your-qr-code-is-forever-your-url-isnt"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/safety"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'get the full link from a short link')));
 });
 
 test('QR code blog post includes its explainer video', function () {
     $this->get('/blog/your-qr-code-is-forever-your-url-isnt')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
-        ->where('post.video', '/videos/301-ping-explainer-QR-Code.mp4'));
+        ->where('post.video', '/videos/301-ping-explainer-QR-Code.mp4')
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/are-url-shorteners-safe"')));
 });
 
 test('unknown blog post returns 404', function () {
@@ -80,6 +96,7 @@ test('sitemap includes blog pages', function () {
         ->assertSee('<loc>https://301p.ing/blog</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/what-is-a-url-shortener</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/custom-url-shortener-guide</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/are-url-shorteners-safe</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/best-url-shorteners-2027</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/track-short-links-click-analytics-utm</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/url-shortener-api</loc>', false);

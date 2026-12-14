@@ -64,6 +64,8 @@ No tool is perfect, and a buffer adds one small dependency:
 - **Safety rules are strict by design.** Some unusual destinations, such as non-allowlisted file types, may be rejected.
 - **The final URL is hidden until the scan.** Add a clear call to action next to the code so people know what to expect.
 
+For advice on checking an unexpected short link before opening it, read [how to check a short link safely](/blog/are-url-shorteners-safe).
+
 For most use cases these are small trade-offs next to the benefits.
 
 ## Best practices

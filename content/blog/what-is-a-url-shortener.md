@@ -59,6 +59,8 @@ Before choosing a service, consider:
 - **Integrations:** Browser extensions or an API can make link creation easier in your existing workflow.
 - **Safety:** Check how the service validates or restricts destination URLs.
 
+Short links also hide their destinations from the people who receive them. Read [how to check a short link before clicking](/blog/are-url-shorteners-safe) for practical safety checks.
+
 ## How 301 Ping can help
 
 301 Ping combines short links with practical tools for managing and sharing them. Create a short URL from the website, shorten the page you are viewing with the Chrome or Firefox extension, or use the authenticated API to create links from another workflow.

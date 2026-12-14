@@ -14,6 +14,7 @@ test('sitemap lists public pages and excludes account pages', function () {
         ->assertSee('<loc>https://301p.ing/safety</loc>', false)
         ->assertSee('<loc>https://301p.ing/vs/bitly</loc>', false)
         ->assertSee('<loc>https://301p.ing/vs/tinyurl</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/are-url-shorteners-safe</loc>', false)
         ->assertSee('<loc>https://301p.ing/services/custom-links</loc>', false)
         ->assertSee('<loc>https://301p.ing/services/password-protected-links</loc>', false)
         ->assertDontSee('/login', false)

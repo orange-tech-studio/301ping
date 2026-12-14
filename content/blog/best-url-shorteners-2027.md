@@ -78,6 +78,7 @@ A useful link shortener should do more than make a long web address smaller. For
 - **QR codes:** Can you make a QR code when a link needs to work in print?
 - **Automation:** Is there an API or browser extension for repetitive tasks?
 - **Fit and cost:** Are the available features and plan limits suitable for your workload?
+- **Safety and privacy:** Is the provider clear about destination screening, link privacy, and abuse reports? See our guide to [checking a short link before clicking](/blog/are-url-shorteners-safe).
 
 No single service wins for every team. A custom domain may matter most to one business, while another needs an API or a quick **short link generator** for occasional use. Compare the current plans and limits before moving important links to a new service.
 
