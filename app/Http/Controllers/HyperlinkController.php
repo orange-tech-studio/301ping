@@ -102,7 +102,7 @@ class HyperlinkController extends Controller
             ->firstOrFail();
 
         $canViewAnalytics = auth()->user()->currentPlan() !== Plan::Free;
-        $premiumSlugDate = $hyperlink->is_premium_slug ? $buildPremiumSlugSubscriptionDetails->handle($hyperlink) : null;
+        $premiumSlugDate = $hyperlink->is_premium_slug ? $buildPremiumSlugSubscriptionDetails->handle($hyperlink, auth()->user()) : null;
 
         return Inertia::render('LinkDetails', [
             'link' => [

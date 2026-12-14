@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\BuildPremiumSlugSubscriptionDetails;
 use App\Http\Controllers\Controller;
 use App\Models\Hyperlink;
 use Illuminate\Http\JsonResponse;
@@ -9,12 +10,12 @@ use Illuminate\Http\Request;
 
 class LinkController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, BuildPremiumSlugSubscriptionDetails $buildPremiumSlugSubscriptionDetails): JsonResponse
     {
         $search = trim((string) $request->query('search', ''));
 
         $links = Hyperlink::query()
-            ->with('user:id,name,email')
+            ->with(['user:id,name,email', 'user.subscriptions'])
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%' . addcslashes($search, '%_\\') . '%';
                 $query->where(function ($q) use ($like) {
@@ -25,7 +26,18 @@ class LinkController extends Controller
             })
             ->latest()
             ->paginate(15)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails) {
+                $details = $link->is_premium_slug
+                    ? $buildPremiumSlugSubscriptionDetails->handle($link, $link->user)
+                    : null;
+
+                $link->setAttribute('premium_slug_renews_at', $details['date'] ?? null);
+                $link->setAttribute('premium_slug_canceled', $details['canceled'] ?? false);
+                $link->user?->makeHidden('subscriptions');
+
+                return $link;
+            });
 
         return response()->json([
             'links' => $links,

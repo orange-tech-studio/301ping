@@ -106,6 +106,7 @@ export default function Links({ auth }) {
                                         <th className={th}>Slug</th>
                                         <th className={th}>Destination</th>
                                         <th className={th}>Owner</th>
+                                        <th className={th}>Premium</th>
                                         <th className={th}>Visits</th>
                                         <th className={th}>Created</th>
                                     </tr>
@@ -134,6 +135,20 @@ export default function Links({ auth }) {
                                                     </span>
                                                 )}
                                             </td>
+                                            <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                                                {link.is_premium_slug ? (
+                                                    <>
+                                                        <span className="text-ink">Premium</span>
+                                                        <span className="mt-1 block text-muted">
+                                                            {link.premium_slug_renews_at
+                                                                ? `${link.premium_slug_canceled ? "Expires" : "Renews"} ${link.premium_slug_renews_at}`
+                                                                : "Date unavailable"}
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <span className="text-muted">Standard</span>
+                                                )}
+                                            </td>
                                             <td className="px-4 py-3 font-mono tabular-nums">{link.visits}</td>
                                             <td className="px-4 py-3 font-mono text-xs text-muted">
                                                 {new Date(link.created_at).toLocaleDateString()}
@@ -142,7 +157,7 @@ export default function Links({ auth }) {
                                     ))}
                                     {links.data.length === 0 && (
                                         <tr>
-                                            <td colSpan={5} className="px-4 py-8 text-center text-muted">
+                                            <td colSpan={6} className="px-4 py-8 text-center text-muted">
                                                 No links found.
                                             </td>
                                         </tr>

@@ -27,9 +27,9 @@ class BuildHyperlinkLinksPayload
                 'total' => (clone $query)->count(),
                 'visits' => (int) (clone $query)->sum('visits'),
             ],
-            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails) {
+            'links' => $listing->with(['tags', 'logo'])->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(20)->withQueryString()->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails, $request) {
                 $premiumSlugSubscription = $link->is_premium_slug
-                    ? $buildPremiumSlugSubscriptionDetails->handle($link)
+                    ? $buildPremiumSlugSubscriptionDetails->handle($link, $request->user())
                     : null;
 
                 return [

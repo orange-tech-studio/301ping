@@ -3,7 +3,8 @@
 namespace App\Actions;
 
 use App\Models\Hyperlink;
-use Illuminate\Support\Facades\Auth;
+use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class BuildPremiumSlugSubscriptionDetails
@@ -11,9 +12,9 @@ class BuildPremiumSlugSubscriptionDetails
     /**
      * @return array{date: ?string, canceled: bool, status: ?string}
      */
-    public function handle(Hyperlink $hyperlink): array
+    public function handle(Hyperlink $hyperlink, ?User $owner): array
     {
-        $subscription = Auth::user()->subscription($hyperlink->premiumSlugSubscriptionType());
+        $subscription = $owner?->subscription($hyperlink->premiumSlugSubscriptionType());
 
         if (! $subscription) {
             return ['date' => null, 'canceled' => false, 'status' => null];
@@ -29,7 +30,11 @@ class BuildPremiumSlugSubscriptionDetails
 
         try {
             $date = $subscription->nextPayment()?->date();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            Log::warning('Unable to retrieve premium slug renewal date.', [
+                'hyperlink_id' => $hyperlink->id,
+                'exception' => $exception::class,
+            ]);
             $date = null;
         }
 
