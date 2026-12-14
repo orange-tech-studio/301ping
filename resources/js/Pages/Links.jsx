@@ -10,7 +10,7 @@ import SeoHead from "@/Components/SeoHead"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
-const skeletonCellWidths = ["w-48", "w-32", "w-10", "w-16", "w-24", "w-24", "w-24", "w-10"]
+const skeletonCellWidths = ["w-48", "w-32", "w-10", "w-16", "w-24", "w-24", "w-10"]
 
 export default function Links({ auth }) {
     const [linksData, setLinksData] = useState(null)
@@ -346,9 +346,6 @@ export default function Links({ auth }) {
                                                     Health
                                                 </th>
                                                 <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
-                                                    Last visited
-                                                </th>
-                                                <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
                                                     Renewal / expiry
                                                 </th>
                                                 <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
@@ -501,6 +498,9 @@ export default function Links({ auth }) {
                                                                     {link.visits || 0}
                                                                 </span>
                                                             </div>
+                                                            <span className="mt-1 block whitespace-nowrap font-mono text-[10px] text-muted">
+                                                                {link.last_visit || "Never"}
+                                                            </span>
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top">
@@ -519,11 +519,7 @@ export default function Links({ auth }) {
                                                             </span>
                                                         </td>
 
-                                                        <td className="px-5 py-5 align-top text-sm text-muted">
-                                                            {link.last_visit || "Never"}
-                                                        </td>
-
-                                                        <td className="px-5 py-5 align-top text-sm text-muted">
+                                                        <td className="whitespace-nowrap px-5 py-5 align-top font-mono text-xs text-muted">
                                                             {link.premium_slug_renews_at || "—"}
                                                         </td>
 
