@@ -150,6 +150,12 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             icon: "custom"
                         },
                         {
+                            key: "services.premium-short-links",
+                            href: route("services.premium-short-links"),
+                            label: "Premium short links",
+                            icon: "custom"
+                        },
+                        {
                             key: "services.broken-destinations",
                             href: route("services.broken-destinations"),
                             label: "Broken destination monitoring",

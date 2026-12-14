@@ -29,6 +29,7 @@ it('renders search metadata for the core service pages', function (string $path,
     ['/services/link-analytics', 'URL Shortener with Tracking', 'Track short link visits with 301 Ping. See visit counts for free and explore detailed link analytics on paid plans.'],
     ['/services/qr-code-logo', 'URL Shortener with QR Codes', 'Create a short link and download its QR code for print or digital use. Add your own logo to QR codes on paid plans.'],
     ['/services/password-protected-links', 'Password Protected Short Links', 'Add a password to your saved short links and require visitors to enter it before they reach the destination.'],
+    ['/services/premium-short-links', 'Premium Short Links', 'Reserve a distinctive 3 or 4 character short link for your most important campaigns with 301 Ping.'],
 ]);
 
 it('renders a self-referencing canonical url without a stray query string', function (string $path) {
@@ -48,6 +49,12 @@ it('renders the password protected links service page', function () {
     $this->get('/services/password-protected-links')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PasswordProtectedLinks'));
+});
+
+it('renders the premium short links service page', function () {
+    $this->get('/services/premium-short-links')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PremiumShortLinks'));
 });
 
 it('renders product offers in the pricing response', function () {

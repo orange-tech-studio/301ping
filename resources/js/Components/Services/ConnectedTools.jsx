@@ -158,6 +158,28 @@ const services = {
                     "Bring scans and other visits to the same short link into one continuous activity history."
             }
         ]
+    },
+    "premium-short-links": {
+        heading: "Give the important links a little more room to be remembered.",
+        connections: [
+            {
+                service: "custom-links",
+                title: "Start with a link people recognize.",
+                description: "Use a meaningful short address when a campaign needs more than a random code."
+            },
+            {
+                service: "link-analytics",
+                title: "Keep the signal after the upgrade.",
+                description:
+                    "Premium slugs still carry the same visit history and reporting as every other link."
+            },
+            {
+                service: "qr-code-logo",
+                title: "Put the short address everywhere.",
+                description:
+                    "Pair a compact premium link with a branded QR code for print, packaging, and events."
+            }
+        ]
     }
 }
 
@@ -195,6 +217,12 @@ const serviceDetails = {
     "qr-code-logo": {
         label: "Branded QR codes",
         route: "services.qr-code-logo",
+        workspaceRoute: "links",
+        workspaceAction: "Choose a link"
+    },
+    "premium-short-links": {
+        label: "Premium short links",
+        route: "services.premium-short-links",
         workspaceRoute: "links",
         workspaceAction: "Choose a link"
     }

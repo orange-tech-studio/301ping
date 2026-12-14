@@ -47,6 +47,10 @@ return [
             'title' => 'Password Protected Short Links',
             'description' => 'Add a password to your saved short links and require visitors to enter it before they reach the destination.',
         ],
+        'services.premium-short-links' => [
+            'title' => 'Premium Short Links',
+            'description' => 'Reserve a distinctive 3 or 4 character short link for campaigns, portfolios, personal brands and more with 301 Ping.',
+        ],
         'founder' => [
             'title' => 'Meet the Founder',
             'description' => 'Meet Mohammed Samgan Khan, founder of 301 Ping and a software engineer with 11+ years of experience building scalable systems and open-source tools.',
