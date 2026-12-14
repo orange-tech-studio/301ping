@@ -39,7 +39,7 @@ export default function PremiumShortLinks() {
                                 <span>{t("Premium address")}</span>
                                 <span className="flex items-center gap-2">
                                     <span className="h-2 w-2 bg-accent" aria-hidden="true" />
-                                    {t("Reserved for your link")}
+                                    {t("An example")}
                                 </span>
                             </div>
                             <div className="py-10 sm:py-12">
@@ -48,12 +48,32 @@ export default function PremiumShortLinks() {
                                     mint
                                 </p>
                                 <p className="mt-6 max-w-sm text-sm leading-relaxed text-paper/70">
-                                    {t("A distinctive address for the links people need to remember.")}
+                                    {t("Give your brand, product, or idea a short address people remember.")}
                                 </p>
                             </div>
                             <figcaption className="border-t border-paper/20 pt-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">
                                 {t("3-4 characters")}
                             </figcaption>
+                            <div className="mt-8 border-t border-paper/20 pt-6">
+                                <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/60">
+                                    {t("A few possibilities")}
+                                </p>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    {[
+                                        { slug: "sam", label: "Your name" },
+                                        { slug: "mug", label: "Your product" },
+                                        { slug: "brew", label: "Your brand" },
+                                        { slug: "sale", label: "Your campaign" }
+                                    ].map((example) => (
+                                        <div key={example.slug} className="border border-paper/20 px-3 py-3">
+                                            <p className="font-mono text-sm font-bold text-paper">
+                                                /{example.slug}
+                                            </p>
+                                            <p className="mt-2 text-xs text-paper/60">{t(example.label)}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     </Reveal>
                 </div>
