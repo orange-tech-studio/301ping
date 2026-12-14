@@ -21,7 +21,9 @@ use App\Models\Logo;
 use App\Models\Tag;
 use App\Services\GuestSessionService;
 use App\Shortener;
+use App\Support\PremiumSlugProduct;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
@@ -49,7 +51,7 @@ class HyperlinkController extends Controller
     {
         $userId = $request->user()->getKey();
 
-        return response()->streamDownload(function () use ($userId): void {
+        return response()->streamDownload(function () use ($protectCsvValue, $userId): void {
             $stream = fopen('php://output', 'w');
 
             if ($stream === false) {
@@ -96,6 +98,7 @@ class HyperlinkController extends Controller
             ->firstOrFail();
 
         $canViewAnalytics = auth()->user()->currentPlan() !== Plan::Free;
+        $premiumSlugDate = $hyperlink->is_premium_slug ? $this->premiumSlugDateFor($hyperlink) : null;
 
         return Inertia::render('LinkDetails', [
             'link' => [
@@ -108,6 +111,9 @@ class HyperlinkController extends Controller
                 'is_active' => $hyperlink->is_active,
                 'is_slug_edited' => (bool) $hyperlink->is_slug_edited,
                 'is_destination_edited' => (bool) $hyperlink->is_destination_edited,
+                'is_premium_slug' => (bool) $hyperlink->is_premium_slug,
+                'premium_slug_renews_at' => $premiumSlugDate['date'] ?? null,
+                'premium_slug_canceled' => $premiumSlugDate['canceled'] ?? false,
                 'is_password_protected' => $hyperlink->password_hash !== null,
                 'logo_id' => $hyperlink->logo_id,
                 'created_at' => $hyperlink->created_at?->format('F, d Y'),
@@ -123,7 +129,37 @@ class HyperlinkController extends Controller
             'destinationEditsRemaining' => auth()->user()->destinationEditsRemaining(),
             'canViewAnalytics' => $canViewAnalytics,
             'analytics' => $canViewAnalytics ? $this->analyticsFor($hyperlink) : null,
+            'premium_slug' => [
+                'details' => PremiumSlugProduct::details(),
+                'eligible_lengths' => PremiumSlugProduct::ELIGIBLE_LENGTHS,
+            ],
         ]);
+    }
+
+    /**
+     * Resolve the renewal/expiration date for a hyperlink's premium slug subscription.
+     *
+     * @return array{date: ?string, canceled: bool}
+     */
+    protected function premiumSlugDateFor(Hyperlink $hyperlink): array
+    {
+        $subscription = auth()->user()->subscription($hyperlink->premiumSlugSubscriptionType());
+
+        if (! $subscription) {
+            return ['date' => null, 'canceled' => false];
+        }
+
+        if ($subscription->onGracePeriod() && $subscription->ends_at) {
+            return ['date' => $subscription->ends_at->format('F, d Y'), 'canceled' => true];
+        }
+
+        try {
+            $date = $subscription->nextPayment()?->date();
+        } catch (\Throwable $e) {
+            $date = null;
+        }
+
+        return ['date' => $date?->format('F, d Y'), 'canceled' => false];
     }
 
     /**
@@ -330,6 +366,17 @@ class HyperlinkController extends Controller
             abort(403);
         }
 
+        if ($hyperlink->is_premium_slug) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This link has a premium short link subscription and cannot be deleted.',
+                ], 403);
+            }
+
+            abort(403, 'This link has a premium short link subscription and cannot be deleted.');
+        }
+
         $hyperlink->delete();
 
         if ($request->wantsJson()) {
@@ -345,6 +392,13 @@ class HyperlinkController extends Controller
     public function updateSlug(UpdateHyperlinkSlugRequest $request, Hyperlink $hyperlink): JsonResponse
     {
         $user = $request->user();
+
+        if ($hyperlink->is_premium_slug) {
+            return response()->json([
+                'message' => 'This link has a premium short link subscription and its short link cannot be edited.',
+                'errors' => ['shot_slug' => ['This link has a premium short link subscription and its short link cannot be edited.']],
+            ], 403);
+        }
 
         if (! $hyperlink->is_slug_edited && $user->slugEditsRemaining() === 0) {
             return response()->json([
@@ -381,7 +435,7 @@ class HyperlinkController extends Controller
     {
         $user = $request->user();
 
-        if (! $hyperlink->is_destination_edited && $user->destinationEditsRemaining() === 0) {
+        if (! $hyperlink->is_premium_slug && ! $hyperlink->is_destination_edited && $user->destinationEditsRemaining() === 0) {
             return response()->json([
                 'message' => 'Your plan allows up to ' . $user->currentPlan()->destinationEditLimit() . ' edited destinations. Upgrade to edit more.',
                 'errors' => ['url' => ['You have used your edited destination. Upgrade to edit more.']],

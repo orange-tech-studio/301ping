@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Hyperlink;
+use App\Rules\ShotSlugIsAvailable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
 class UpdateHyperlinkSlugRequest extends FormRequest
@@ -25,11 +25,6 @@ class UpdateHyperlinkSlugRequest extends FormRequest
     {
         $hyperlink = $this->route('hyperlink');
         $hyperlinkId = $hyperlink instanceof Hyperlink ? $hyperlink->id : null;
-        $reserved = collect(Route::getRoutes()->getRoutes())
-            ->map(fn ($route) => strtolower(explode('/', trim($route->uri(), '/'))[0]))
-            ->reject(fn ($segment) => $segment === '' || str_starts_with($segment, '{'))
-            ->unique()
-            ->all();
 
         return [
             'shot_slug' => [
@@ -39,9 +34,7 @@ class UpdateHyperlinkSlugRequest extends FormRequest
                 'max:15',
                 'regex:/^(?=.*[A-Za-z0-9])[A-Za-z0-9\-_.~]+$/',
                 Rule::unique('hyperlinks', 'shot_slug')->ignore($hyperlinkId),
-                fn ($attribute, $value, $fail) => in_array(strtolower($value), $reserved, true)
-                    ? $fail('This short link is reserved.')
-                    : null,
+                new ShotSlugIsAvailable,
             ],
         ];
     }

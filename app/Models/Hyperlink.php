@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property bool $is_active
  * @property bool $is_slug_edited
  * @property bool $is_destination_edited
+ * @property bool $is_premium_slug
  * @property Health|string $health
  * @property Source|string $source
  * @property string $last_visit
@@ -48,6 +49,7 @@ class Hyperlink extends Model
         'is_active',
         'is_slug_edited',
         'is_destination_edited',
+        'is_premium_slug',
         'health',
         'source',
         'last_visit',
@@ -65,6 +67,7 @@ class Hyperlink extends Model
     protected $casts = [
         'is_slug_edited' => 'boolean',
         'is_destination_edited' => 'boolean',
+        'is_premium_slug' => 'boolean',
         'health' => Health::class,
         'source' => Source::class,
     ];
@@ -103,5 +106,13 @@ class Hyperlink extends Model
     public function analytics(): HasMany
     {
         return $this->hasMany(Analytic::class);
+    }
+
+    /**
+     * The Cashier subscription type for this hyperlink's premium slug subscription.
+     */
+    public function premiumSlugSubscriptionType(): string
+    {
+        return "premium_slug:{$this->id}";
     }
 }

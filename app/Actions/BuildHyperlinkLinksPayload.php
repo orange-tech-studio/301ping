@@ -37,6 +37,7 @@ class BuildHyperlinkLinksPayload
                     'last_visit' => date('F, d Y', strtotime($link->last_visit)),
                     'shortened_url' => url('/' . $link->shot_slug),
                     'status' => 'Active',
+                    'is_premium_slug' => (bool) $link->is_premium_slug,
                     'logo_url' => $link->logo?->url(),
                     'tags' => $link->tags->map(fn ($tag) => [
                         'id' => $tag->id,

@@ -393,6 +393,14 @@ export default function Links({ auth }) {
                                                                 >
                                                                     {link.shot_slug}
                                                                 </Link>
+                                                                {link.is_premium_slug && (
+                                                                    <span
+                                                                        className="border-l border-line px-2 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-700"
+                                                                        title="Premium slug"
+                                                                    >
+                                                                        Premium
+                                                                    </span>
+                                                                )}
                                                                 <button
                                                                     type="button"
                                                                     onClick={() =>
@@ -538,9 +546,16 @@ export default function Links({ auth }) {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() =>
+                                                                                !link.is_premium_slug &&
                                                                                 confirmLinkDeletion(link)
                                                                             }
-                                                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-grotesk text-xs uppercase tracking-[0.08em] font-semibold text-accent transition-colors hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+                                                                            disabled={link.is_premium_slug}
+                                                                            title={
+                                                                                link.is_premium_slug
+                                                                                    ? "This link has a premium short link subscription and can't be deleted."
+                                                                                    : undefined
+                                                                            }
+                                                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-grotesk text-xs uppercase tracking-[0.08em] font-semibold text-accent transition-colors hover:bg-red-50 focus:bg-red-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                                                         >
                                                                             <svg
                                                                                 xmlns="http://www.w3.org/2000/svg"
