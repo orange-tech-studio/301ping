@@ -52,7 +52,6 @@ class ActivatePremiumSlugSubscription
         }
 
         $hyperlink->shot_slug = $requestedSlug;
-        $hyperlink->is_slug_edited = true;
         $hyperlink->is_premium_slug = true;
         $hyperlink->save();
     }
