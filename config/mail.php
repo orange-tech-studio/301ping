@@ -49,6 +49,17 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        'marketing' => [
+            'transport' => 'smtp',
+            'host' => env('MARKETING_MAIL_HOST'),
+            'port' => env('MARKETING_MAIL_PORT', 587),
+            'username' => env('MARKETING_MAIL_USERNAME'),
+            'password' => env('MARKETING_MAIL_PASSWORD'),
+            'require_tls' => true,
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

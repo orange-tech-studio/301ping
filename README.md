@@ -90,6 +90,14 @@ Report security vulnerabilities privately using the contact listed in [`security
 
 The app is available at the URL printed by `php artisan serve`. To build production assets, run `npm run build`.
 
+### Marketing email
+
+Set `MARKETING_MAIL_HOST`, `MARKETING_MAIL_PORT`, `MARKETING_MAIL_USERNAME`, and
+`MARKETING_MAIL_PASSWORD` in the environment to configure the separate marketing SMTP mailer.
+It requires TLS and uses the global `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME`. Select it explicitly
+with `Mail::mailer('marketing')`; other mail continues to use `MAIL_MAILER`. No marketing email
+sending workflow is currently included.
+
 ## API
 
 The API requires an account access token from the dashboard. Send it as a bearer token with a JSON `url` to `POST /api/shorten`:
