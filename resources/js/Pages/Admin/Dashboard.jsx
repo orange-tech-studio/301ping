@@ -319,6 +319,86 @@ export default function Dashboard({ auth }) {
                     ))}
                 </section>
 
+                <div className="mt-8 grid gap-8 xl:grid-cols-2">
+                    <TrendPanel
+                        eyebrow="Traffic"
+                        title="Redirect trend"
+                        totalLabel={`${fmt(redirectsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
+                    >
+                        <TrendChart
+                            daily={redirectsDaily}
+                            ariaLabel="Daily redirect counts over the last 30 days"
+                            series={[
+                                {
+                                    field: "total",
+                                    colorClass: "text-ink",
+                                    dotClass: "fill-ink",
+                                    titleSuffix: "redirects"
+                                }
+                            ]}
+                        />
+                    </TrendPanel>
+
+                    <TrendPanel
+                        eyebrow="Creation"
+                        title="Link creation trend"
+                        totalLabel={`${fmt(linkCreationsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
+                    >
+                        <TrendChart
+                            daily={linkCreationsDaily}
+                            ariaLabel="Daily short-link creation counts over the last 30 days"
+                            series={[
+                                {
+                                    field: "total",
+                                    colorClass: "text-accent",
+                                    dotClass: "fill-accent",
+                                    titleSuffix: "links created"
+                                }
+                            ]}
+                        />
+                    </TrendPanel>
+                </div>
+
+                <div className="mt-8">
+                    <TrendPanel
+                        eyebrow="Acquisition quality"
+                        title="Registration trend"
+                        totalLabel={`${fmt(registrationsDaily.reduce((sum, day) => sum + day.verified + day.nonVerified, 0))} total`}
+                        legend={
+                            <p className="flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                <span className="inline-flex items-center gap-2">
+                                    <span className="h-2 w-2 rounded-full bg-ink" />
+                                    Verified
+                                </span>
+                                <span className="inline-flex items-center gap-2">
+                                    <span className="h-2 w-2 rounded-full bg-accent" />
+                                    Non-verified
+                                </span>
+                            </p>
+                        }
+                    >
+                        <TrendChart
+                            daily={registrationsDaily}
+                            ariaLabel="Daily verified and non-verified user registrations over the last 30 days"
+                            series={[
+                                {
+                                    field: "verified",
+                                    colorClass: "text-ink",
+                                    dotClass: "fill-ink",
+                                    titleSuffix: "verified registrations"
+                                },
+                                {
+                                    field: "nonVerified",
+                                    colorClass: "text-accent-dark",
+                                    dotClass: "fill-accent-dark",
+                                    strokeDasharray: "8 6",
+                                    titleSuffix: "non-verified registrations"
+                                }
+                            ]}
+                        />
+                    </TrendPanel>
+                </div>
+
                 {/* Pan Product Analytics Section */}
                 <section className="mt-12 border border-line bg-white/55 p-6 md:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -539,86 +619,6 @@ export default function Dashboard({ auth }) {
                         </div>
                     )}
                 </section>
-
-                <div className="mt-8 grid gap-8 xl:grid-cols-2">
-                    <TrendPanel
-                        eyebrow="Traffic"
-                        title="Redirect trend"
-                        totalLabel={`${fmt(redirectsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
-                    >
-                        <TrendChart
-                            daily={redirectsDaily}
-                            ariaLabel="Daily redirect counts over the last 30 days"
-                            series={[
-                                {
-                                    field: "total",
-                                    colorClass: "text-ink",
-                                    dotClass: "fill-ink",
-                                    titleSuffix: "redirects"
-                                }
-                            ]}
-                        />
-                    </TrendPanel>
-
-                    <TrendPanel
-                        eyebrow="Creation"
-                        title="Link creation trend"
-                        totalLabel={`${fmt(linkCreationsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
-                    >
-                        <TrendChart
-                            daily={linkCreationsDaily}
-                            ariaLabel="Daily short-link creation counts over the last 30 days"
-                            series={[
-                                {
-                                    field: "total",
-                                    colorClass: "text-accent",
-                                    dotClass: "fill-accent",
-                                    titleSuffix: "links created"
-                                }
-                            ]}
-                        />
-                    </TrendPanel>
-                </div>
-
-                <div className="mt-8">
-                    <TrendPanel
-                        eyebrow="Acquisition quality"
-                        title="Registration trend"
-                        totalLabel={`${fmt(registrationsDaily.reduce((sum, day) => sum + day.verified + day.nonVerified, 0))} total`}
-                        legend={
-                            <p className="flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                <span className="inline-flex items-center gap-2">
-                                    <span className="h-2 w-2 rounded-full bg-ink" />
-                                    Verified
-                                </span>
-                                <span className="inline-flex items-center gap-2">
-                                    <span className="h-2 w-2 rounded-full bg-accent" />
-                                    Non-verified
-                                </span>
-                            </p>
-                        }
-                    >
-                        <TrendChart
-                            daily={registrationsDaily}
-                            ariaLabel="Daily verified and non-verified user registrations over the last 30 days"
-                            series={[
-                                {
-                                    field: "verified",
-                                    colorClass: "text-ink",
-                                    dotClass: "fill-ink",
-                                    titleSuffix: "verified registrations"
-                                },
-                                {
-                                    field: "nonVerified",
-                                    colorClass: "text-accent-dark",
-                                    dotClass: "fill-accent-dark",
-                                    strokeDasharray: "8 6",
-                                    titleSuffix: "non-verified registrations"
-                                }
-                            ]}
-                        />
-                    </TrendPanel>
-                </div>
             </div>
         </AdminLayout>
     )
