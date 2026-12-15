@@ -9,7 +9,7 @@ test('it returns failure when the blog post is not found', function () {
 });
 
 test('it publishes an existing blog post as a draft to dev.to by default', function () {
-    config(['services.devto.api_key' => 'test-api-key']);
+    config(['services.devto.api_key' => 'test-api-key', 'app.url' => 'https://301p.ing']);
 
     Http::fake([
         'https://dev.to/api/articles' => Http::response([
@@ -29,7 +29,9 @@ test('it publishes an existing blog post as a draft to dev.to by default', funct
         return $article['title'] === 'What Is a URL Shortener? How Short Links Work'
             && $article['published'] === false
             && str_contains((string) $article['body_markdown'], 'URL shortener')
-            && ! str_starts_with(trim((string) $article['body_markdown']), '---');
+            && ! str_starts_with(trim((string) $article['body_markdown']), '---')
+            && str_contains((string) $article['body_markdown'], '](https://301p.ing/blog/are-url-shorteners-safe)')
+            && ! str_contains((string) $article['body_markdown'], '](/blog/are-url-shorteners-safe)');
     });
 });
 

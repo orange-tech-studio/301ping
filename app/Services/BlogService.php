@@ -71,6 +71,17 @@ class BlogService
     }
 
     /**
+     * Rewrite root-relative Markdown links and images (e.g. "/blog/some-post") to absolute
+     * URLs using the application URL, so the content still works when published elsewhere.
+     */
+    public function absoluteLinks(string $markdown): string
+    {
+        $base = rtrim(config('app.url'), '/');
+
+        return preg_replace('/\]\(\/(?!\/)/', '](' . $base . '/', $markdown) ?? $markdown;
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     private function parse(string $path, string $filename, bool $withBody): ?array

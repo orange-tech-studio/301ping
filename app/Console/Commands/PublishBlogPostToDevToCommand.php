@@ -55,6 +55,8 @@ class PublishBlogPostToDevToCommand extends Command
             return self::FAILURE;
         }
 
+        $markdown = $this->blog->absoluteLinks($markdown);
+
         $this->info("Publishing \"{$post['title']}\" to dev.to...");
 
         try {
