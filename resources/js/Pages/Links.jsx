@@ -7,13 +7,16 @@ import DangerButton from "@/Components/DangerButton"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
+
+const skeletonCellWidths = ["w-48", "w-32", "w-10", "w-16", "w-24", "w-24", "w-10"]
 
 export default function Links({ auth }) {
     const [linksData, setLinksData] = useState(null)
     const [linksError, setLinksError] = useState("")
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState("")
     const [tag, setTag] = useState(() => new URLSearchParams(window.location.search).get("tag") || "")
     const [confirmingLinkDeletion, setConfirmingLinkDeletion] = useState(false)
@@ -290,11 +293,7 @@ export default function Links({ auth }) {
                         </p>
                     )}
 
-                    {linksData === null ? (
-                        <div className="border border-line bg-paper px-6 py-12 text-center">
-                            <p className="font-grotesk text-xl text-ink">Loading links...</p>
-                        </div>
-                    ) : links.length === 0 ? (
+                    {!loading && linksData === null ? null : !loading && links.length === 0 ? (
                         <div className="border border-line bg-paper px-6 py-12 text-center">
                             <p className="font-grotesk text-xl text-ink">
                                 {filters.search || filters.tag
@@ -309,22 +308,29 @@ export default function Links({ auth }) {
                         </div>
                     ) : (
                         <>
-                            <div className="mb-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
-                                    Export your short URLs, destinations, and tags.
-                                </p>
-                                <a
-                                    href={route("service.links.export")}
-                                    className="inline-flex border border-ink bg-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:border-accent-dark hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
-                                >
-                                    Export all links (CSV)
-                                </a>
-                            </div>
+                            {links.length > 0 && (
+                                <div className="mb-6 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                        Export your short URLs, destinations, and tags.
+                                    </p>
+                                    <a
+                                        href={route("service.links.export")}
+                                        className="inline-flex border border-ink bg-ink px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-paper transition-colors hover:border-accent-dark hover:bg-accent-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-dark"
+                                    >
+                                        Export all links (CSV)
+                                    </a>
+                                </div>
+                            )}
                             <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                                 03 / Link Data
                             </p>
-                            <div className="border border-line bg-paper">
-                                <div className="overflow-x-auto md:overflow-visible">
+                            {loading && (
+                                <p role="status" className="sr-only">
+                                    Loading links...
+                                </p>
+                            )}
+                            <div className="border border-line bg-paper" aria-busy={loading}>
+                                <div className="overflow-x-auto">
                                     <table className="min-w-full border-collapse">
                                         <thead className="bg-ink text-paper">
                                             <tr>
@@ -341,7 +347,10 @@ export default function Links({ auth }) {
                                                     Health
                                                 </th>
                                                 <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
-                                                    Last visited
+                                                    Renewal / expiry
+                                                </th>
+                                                <th className="px-5 py-4 text-left font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
+                                                    Subscription status
                                                 </th>
                                                 <th className="px-5 py-4 text-right font-mono text-[10px] uppercase tracking-[0.18em] text-paper/80">
                                                     Actions
@@ -349,7 +358,22 @@ export default function Links({ auth }) {
                                             </tr>
                                         </thead>
 
-                                        <tbody className="divide-y divide-line bg-paper">
+                                        {loading && (
+                                            <tbody className="divide-y divide-line bg-paper" aria-hidden="true">
+                                                {[0, 1, 2, 3].map((row) => (
+                                                    <tr key={row}>
+                                                        {skeletonCellWidths.map((width, index) => (
+                                                            <td key={index} className="px-5 py-5 align-top">
+                                                                <div
+                                                                    className={`h-4 ${width} bg-ink/10 motion-safe:animate-pulse`}
+                                                                />
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        )}
+                                        <tbody className="divide-y divide-line bg-paper" hidden={loading}>
                                             {links.map((link, index) => {
                                                 const rowId =
                                                     link.id ?? `${link.shortened_url ?? "short"}-${index}`
@@ -358,6 +382,20 @@ export default function Links({ auth }) {
                                                         ? "Active"
                                                         : "Inactive"
                                                 const isActive = status === "Active"
+                                                const premiumSlugSubscriptionStatus =
+                                                    link.premium_slug_subscription_status
+                                                const premiumSlugSubscriptionStatusLabel =
+                                                    premiumSlugSubscriptionStatus === "canceling"
+                                                        ? "Canceling"
+                                                        : premiumSlugSubscriptionStatus === "active"
+                                                          ? "Active"
+                                                          : "Unknown"
+                                                const premiumSlugSubscriptionStatusClass =
+                                                    premiumSlugSubscriptionStatus === "canceling"
+                                                        ? "border-amber-200 bg-amber-50 text-amber-800"
+                                                        : premiumSlugSubscriptionStatus === "active"
+                                                          ? "border-green-200 bg-green-50 text-green-800"
+                                                          : "border-line bg-paper text-muted"
 
                                                 return (
                                                     <tr
@@ -393,6 +431,14 @@ export default function Links({ auth }) {
                                                                 >
                                                                     {link.shot_slug}
                                                                 </Link>
+                                                                {link.is_premium_slug && (
+                                                                    <span
+                                                                        className="border-l border-line px-2 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-700"
+                                                                        title="Premium slug"
+                                                                    >
+                                                                        Premium
+                                                                    </span>
+                                                                )}
                                                                 <button
                                                                     type="button"
                                                                     onClick={() =>
@@ -424,11 +470,20 @@ export default function Links({ auth }) {
                                                                                 d="M5 13l4 4L19 7"
                                                                             />
                                                                         ) : (
-                                                                            <path
-                                                                                strokeLinecap="round"
-                                                                                strokeLinejoin="round"
-                                                                                d="M9 9.75A2.25 2.25 0 0 1 11.25 7.5h6A2.25 2.25 0 0 1 19.5 9.75v6A2.25 2.25 0 0 1 17.25 18h-6A2.25 2.25 0 0 1 9 15.75v-6Zm-4.5 1.5A2.25 2.25 0 0 1 6.75 9h6A2.25 2.25 0 0 1 15 11.25v6A2.25 2.25 0 0 1 12.75 19.5h-6A2.25 2.25 0 0 1 4.5 17.25v-6Z"
-                                                                            />
+                                                                            <>
+                                                                                <rect
+                                                                                    x="8"
+                                                                                    y="8"
+                                                                                    width="13"
+                                                                                    height="13"
+                                                                                    rx="2"
+                                                                                />
+                                                                                <path
+                                                                                    strokeLinecap="round"
+                                                                                    strokeLinejoin="round"
+                                                                                    d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"
+                                                                                />
+                                                                            </>
                                                                         )}
                                                                     </svg>
                                                                 </button>
@@ -444,6 +499,9 @@ export default function Links({ auth }) {
                                                                     {link.visits || 0}
                                                                 </span>
                                                             </div>
+                                                            <span className="mt-1 block whitespace-nowrap font-mono text-[10px] text-muted">
+                                                                {link.last_visit || "Never"}
+                                                            </span>
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top">
@@ -462,8 +520,22 @@ export default function Links({ auth }) {
                                                             </span>
                                                         </td>
 
-                                                        <td className="px-5 py-5 align-top text-sm text-muted">
-                                                            {link.last_visit || "Never"}
+                                                        <td className="whitespace-nowrap px-5 py-5 align-top font-mono text-xs text-muted">
+                                                            {link.premium_slug_renews_at
+                                                                ? formatDate(link.premium_slug_renews_at)
+                                                                : "—"}
+                                                        </td>
+
+                                                        <td className="px-5 py-5 align-top">
+                                                            {link.is_premium_slug ? (
+                                                                <span
+                                                                    className={`inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${premiumSlugSubscriptionStatusClass}`}
+                                                                >
+                                                                    {premiumSlugSubscriptionStatusLabel}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-sm text-muted">—</span>
+                                                            )}
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top text-right">
@@ -538,9 +610,16 @@ export default function Links({ auth }) {
                                                                         <button
                                                                             type="button"
                                                                             onClick={() =>
+                                                                                !link.is_premium_slug &&
                                                                                 confirmLinkDeletion(link)
                                                                             }
-                                                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-grotesk text-xs uppercase tracking-[0.08em] font-semibold text-accent transition-colors hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+                                                                            disabled={link.is_premium_slug}
+                                                                            title={
+                                                                                link.is_premium_slug
+                                                                                    ? "This link has a premium short link subscription and can't be deleted."
+                                                                                    : undefined
+                                                                            }
+                                                                            className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-grotesk text-xs uppercase tracking-[0.08em] font-semibold text-accent transition-colors hover:bg-red-50 focus:bg-red-50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                                                                         >
                                                                             <svg
                                                                                 xmlns="http://www.w3.org/2000/svg"
@@ -570,7 +649,7 @@ export default function Links({ auth }) {
                                 </div>
                             </div>
 
-                            {paginator.last_page > 1 && (
+                            {!loading && paginator.last_page > 1 && (
                                 <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
                                     <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
                                         Showing {paginator.from}–{paginator.to} of {paginator.total}

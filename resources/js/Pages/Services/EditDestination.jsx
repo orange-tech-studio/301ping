@@ -141,10 +141,7 @@ export default function EditDestination() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="Edit Short Link Destinations"
-                description="Change the destination behind an existing short link without changing its public URL. Correct mistakes, update campaigns, and keep printed materials and shared links working."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">

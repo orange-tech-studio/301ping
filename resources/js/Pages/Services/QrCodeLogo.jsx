@@ -47,10 +47,7 @@ export default function QrCodeLogo() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="URL Shortener with QR Codes"
-                description="Create a short link and download its QR code for print or digital use. Add your own logo to QR codes on paid plans."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">

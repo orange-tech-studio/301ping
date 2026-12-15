@@ -1,5 +1,6 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useToast } from "@/Components/ToastProvider"
 import { Link } from "@inertiajs/react"
 import { useEffect, useState } from "react"
@@ -257,7 +258,7 @@ export default function ClaimLinks({ auth }) {
                                                         {link.visits ?? 0}
                                                     </td>
                                                     <td className="py-4 px-4 align-middle font-mono text-xs text-muted hidden sm:table-cell">
-                                                        {link.formatted_created_at || "Just now"}
+                                                        {formatDate(link.formatted_created_at, "Just now")}
                                                     </td>
                                                     <td className="py-4 px-4 md:px-6 align-middle text-right">
                                                         <button

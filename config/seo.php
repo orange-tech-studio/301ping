@@ -21,31 +21,35 @@ return [
         ],
         'services.qr-code-logo' => [
             'title' => 'URL Shortener with QR Codes',
-            'description' => 'Create a short link and download its QR code for print or digital use. Add your own logo to QR codes on paid plans.',
+            'description' => 'Create a short link and downloadable QR code for menus, packaging, events, or campaigns. Add your logo on paid plans, then share a code that keeps working.',
         ],
         'services.link-tags' => [
             'title' => 'Organize Short Links with Tags',
-            'description' => 'Organize short links by campaign, client or channel. Filter your link library to find a destination and review visits.',
+            'description' => 'Organize short links with tags for campaigns, clients, and channels. Filter your link library, find destinations faster, and review visits. Start with 301 Ping.',
         ],
         'services.custom-links' => [
             'title' => 'Custom URL Shortener',
-            'description' => 'Create custom short links with memorable words instead of random characters. Start free and organize, track and share your links.',
+            'description' => 'Create custom short links with memorable words instead of random characters. Start free, organize links, track visits, and share URLs people can recall.',
         ],
         'services.link-analytics' => [
             'title' => 'URL Shortener with Tracking',
-            'description' => 'Track short link visits with 301 Ping. See visit counts for free and explore detailed link analytics on paid plans.',
+            'description' => 'Track short link visits with 301 Ping. See visit counts for free, explore detailed link analytics on paid plans, and choose a plan that fits your campaigns.',
         ],
         'services.broken-destinations' => [
             'title' => 'Broken Link Monitoring for Short URLs',
-            'description' => 'Check destinations behind short links for broken pages, repair issues and keep shared links and QR codes working.',
+            'description' => 'Monitor short-link destinations for broken pages with recurring checks. Review flagged URLs, update destinations, and keep shared links working. See limits.',
         ],
         'services.edit-destination' => [
             'title' => 'Edit Short Link Destinations',
-            'description' => 'Change a short link destination without changing its public URL, so shared links and printed QR codes keep working.',
+            'description' => 'Edit a short link destination without changing its public URL. Keep shared links and QR codes working when campaigns change. Update it in 301 Ping today.',
         ],
         'services.password-protected-links' => [
             'title' => 'Password Protected Short Links',
-            'description' => 'Add a password to your saved short links and require visitors to enter it before they reach the destination.',
+            'description' => 'Password protect short links so visitors enter a password before continuing to a destination. Manage links in your account, explore plan details, and start now.',
+        ],
+        'services.premium-short-links' => [
+            'title' => 'Premium Short Links',
+            'description' => 'Get a premium short link with a distinctive three- or four-character slug. Reserve a memorable address for campaigns, portfolios, or your brand with 301 Ping.',
         ],
         'founder' => [
             'title' => 'Meet the Founder',

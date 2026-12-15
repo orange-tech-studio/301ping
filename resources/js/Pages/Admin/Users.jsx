@@ -1,5 +1,6 @@
 import AdminLayout from "@/Layouts/AdminLayout"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -148,7 +149,7 @@ export default function Users({ auth }) {
                                                     {u.hyperlinks_count}
                                                 </td>
                                                 <td className="px-4 py-3 font-mono text-xs text-muted">
-                                                    {new Date(u.created_at).toLocaleDateString()}
+                                                    {formatDate(u.created_at)}
                                                 </td>
                                             </tr>
                                         )

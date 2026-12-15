@@ -3,6 +3,7 @@ import Header from "@/Components/Header.jsx"
 import Footer from "@/Components/Footer.jsx"
 import SeoHead from "@/Components/SeoHead"
 import Hero from "@/Components/Home/Hero"
+import PremiumShortLinks from "@/Components/Home/PremiumShortLinks"
 import BrowserExtension from "@/Components/Home/BrowserExtension"
 import Features from "@/Components/Home/Features"
 import QRCodeFeature from "@/Components/Home/QRCodeFeature"
@@ -38,6 +39,7 @@ export default function Welcome() {
 
             <main className="bg-paper font-grotesk">
                 <Hero />
+                <PremiumShortLinks />
                 <BrowserExtension />
                 <Features />
                 <QRCodeFeature />

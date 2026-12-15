@@ -1,5 +1,6 @@
 import AdminLayout from "@/Layouts/AdminLayout"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -171,9 +172,7 @@ export default function Redirects({ auth }) {
                                                     {!location && !clientInfo && !item.ip && "—"}
                                                 </td>
                                                 <td className="px-4 py-3 font-mono text-xs text-muted whitespace-nowrap">
-                                                    {new Date(
-                                                        item.visited_at || item.created_at
-                                                    ).toLocaleString()}
+                                                    {formatDate(item.visited_at || item.created_at)}
                                                 </td>
                                             </tr>
                                         )

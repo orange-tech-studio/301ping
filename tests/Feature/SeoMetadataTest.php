@@ -17,7 +17,7 @@ it('renders search and social metadata in the homepage response', function () {
         ->toContain('https://addons.mozilla.org/en-US/firefox/addon/301ping-url-shortener/');
 });
 
-it('renders search metadata for the core service pages', function (string $path, string $title, string $description) {
+it('renders search metadata for every service page', function (string $path, string $title, string $description) {
     $html = $this->get($path)->assertOk()->getContent();
 
     expect($html)
@@ -25,10 +25,14 @@ it('renders search metadata for the core service pages', function (string $path,
         ->toContain('name="description" content="' . $description . '"')
         ->toContain('rel="canonical"');
 })->with([
-    ['/services/custom-links', 'Custom URL Shortener', 'Create custom short links with memorable words instead of random characters. Start free and organize, track and share your links.'],
-    ['/services/link-analytics', 'URL Shortener with Tracking', 'Track short link visits with 301 Ping. See visit counts for free and explore detailed link analytics on paid plans.'],
-    ['/services/qr-code-logo', 'URL Shortener with QR Codes', 'Create a short link and download its QR code for print or digital use. Add your own logo to QR codes on paid plans.'],
-    ['/services/password-protected-links', 'Password Protected Short Links', 'Add a password to your saved short links and require visitors to enter it before they reach the destination.'],
+    ['/services/custom-links', 'Custom URL Shortener', 'Create custom short links with memorable words instead of random characters. Start free, organize links, track visits, and share URLs people can recall.'],
+    ['/services/link-analytics', 'URL Shortener with Tracking', 'Track short link visits with 301 Ping. See visit counts for free, explore detailed link analytics on paid plans, and choose a plan that fits your campaigns.'],
+    ['/services/qr-code-logo', 'URL Shortener with QR Codes', 'Create a short link and downloadable QR code for menus, packaging, events, or campaigns. Add your logo on paid plans, then share a code that keeps working.'],
+    ['/services/link-tags', 'Organize Short Links with Tags', 'Organize short links with tags for campaigns, clients, and channels. Filter your link library, find destinations faster, and review visits. Start with 301 Ping.'],
+    ['/services/broken-destinations', 'Broken Link Monitoring for Short URLs', 'Monitor short-link destinations for broken pages with recurring checks. Review flagged URLs, update destinations, and keep shared links working. See limits.'],
+    ['/services/edit-destination', 'Edit Short Link Destinations', 'Edit a short link destination without changing its public URL. Keep shared links and QR codes working when campaigns change. Update it in 301 Ping today.'],
+    ['/services/password-protected-links', 'Password Protected Short Links', 'Password protect short links so visitors enter a password before continuing to a destination. Manage links in your account, explore plan details, and start now.'],
+    ['/services/premium-short-links', 'Premium Short Links', 'Get a premium short link with a distinctive three- or four-character slug. Reserve a memorable address for campaigns, portfolios, or your brand with 301 Ping.'],
 ]);
 
 it('renders a self-referencing canonical url without a stray query string', function (string $path) {
@@ -39,6 +43,11 @@ it('renders a self-referencing canonical url without a stray query string', func
     '/services/custom-links',
     '/services/edit-destination',
     '/services/link-tags',
+    '/services/link-analytics',
+    '/services/qr-code-logo',
+    '/services/broken-destinations',
+    '/services/password-protected-links',
+    '/services/premium-short-links',
     '/terms',
     '/refund-policy',
     '/documentation/api',
@@ -48,6 +57,12 @@ it('renders the password protected links service page', function () {
     $this->get('/services/password-protected-links')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PasswordProtectedLinks'));
+});
+
+it('renders the premium short links service page', function () {
+    $this->get('/services/premium-short-links')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PremiumShortLinks'));
 });
 
 it('renders product offers in the pricing response', function () {

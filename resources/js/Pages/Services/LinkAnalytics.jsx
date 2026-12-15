@@ -162,10 +162,7 @@ export default function LinkAnalytics() {
 
     return (
         <div className="min-h-screen bg-paper">
-            <SeoHead
-                title="URL Shortener with Tracking"
-                description="Track short link visits with 301 Ping. See visit counts for free and explore detailed link analytics on paid plans."
-            />
+            <SeoHead />
             <Header isAuthenticated={isAuthenticated} user={user} />
 
             <main className="font-grotesk text-ink">

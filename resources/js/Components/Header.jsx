@@ -124,6 +124,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
             sections: [
                 {
                     label: "Tools",
+                    columns: 2,
                     children: [
                         {
                             key: "services.qr-code-logo",
@@ -147,6 +148,12 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             key: "services.custom-links",
                             href: route("services.custom-links"),
                             label: "Custom links",
+                            icon: "custom"
+                        },
+                        {
+                            key: "services.premium-short-links",
+                            href: route("services.premium-short-links"),
+                            label: "Premium short links",
                             icon: "custom"
                         },
                         {
@@ -237,11 +244,15 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 </button>
                                 {openNavGroup === item.key && (
                                     <div
-                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : "w-[36rem]"}`}
+                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : item.sections.some((section) => section.columns === 2) ? "w-[56rem]" : "w-[36rem]"}`}
                                     >
                                         <div
                                             className={
-                                                item.compact ? "" : "grid grid-cols-2 divide-x divide-line"
+                                                item.compact || item.sections.length === 1
+                                                    ? ""
+                                                    : item.sections.some((section) => section.columns === 2)
+                                                      ? "grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] divide-x divide-line"
+                                                      : "grid grid-cols-2 divide-x divide-line"
                                             }
                                         >
                                             {item.sections.map((section) => (
@@ -260,7 +271,13 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                             </p>
                                                         </div>
                                                     )}
-                                                    <div className="grid grid-cols-1">
+                                                    <div
+                                                        className={
+                                                            section.columns === 2
+                                                                ? "grid grid-cols-2 gap-x-2"
+                                                                : "grid grid-cols-1"
+                                                        }
+                                                    >
                                                         {section.children.map((child) => {
                                                             const isActive = route().current(child.key)
                                                             const childClassName = `flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm transition-colors ${isActive ? "bg-ink/5 text-accent-dark" : "text-ink hover:bg-ink/5 hover:text-accent-dark"}`

@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Hyperlink;
+use App\Rules\ShotSlugIsAvailable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
 class UpdateHyperlinkSlugRequest extends FormRequest
@@ -25,23 +25,16 @@ class UpdateHyperlinkSlugRequest extends FormRequest
     {
         $hyperlink = $this->route('hyperlink');
         $hyperlinkId = $hyperlink instanceof Hyperlink ? $hyperlink->id : null;
-        $reserved = collect(Route::getRoutes()->getRoutes())
-            ->map(fn ($route) => strtolower(explode('/', trim($route->uri(), '/'))[0]))
-            ->reject(fn ($segment) => $segment === '' || str_starts_with($segment, '{'))
-            ->unique()
-            ->all();
 
         return [
             'shot_slug' => [
                 'required',
                 'string',
-                'min:3',
-                'max:8',
+                'min:5',
+                'max:15',
                 'regex:/^(?=.*[A-Za-z0-9])[A-Za-z0-9\-_.~]+$/',
                 Rule::unique('hyperlinks', 'shot_slug')->ignore($hyperlinkId),
-                fn ($attribute, $value, $fail) => in_array(strtolower($value), $reserved, true)
-                    ? $fail('This short link is reserved.')
-                    : null,
+                new ShotSlugIsAvailable,
             ],
         ];
     }
@@ -49,6 +42,8 @@ class UpdateHyperlinkSlugRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'shot_slug.min' => 'The short link must be at least 5 characters.',
+            'shot_slug.max' => 'The short link must not be greater than 15 characters.',
             'shot_slug.regex' => 'Use only letters, numbers, and - _ . ~ characters.',
             'shot_slug.unique' => 'This short link is already taken.',
         ];

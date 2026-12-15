@@ -6,6 +6,7 @@ import Reveal from "@/Components/Home/Reveal"
 import ArrowIcon from "@/Components/Home/ArrowIcon"
 import CopyLinkButton from "@/Components/CopyLinkButton"
 import TextInput from "@/Components/TextInput"
+import { formatDate } from "@/Utils/date"
 import { useState } from "react"
 
 export default function Index({ posts }) {
@@ -122,7 +123,7 @@ export default function Index({ posts }) {
                                                         </span>
                                                         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
                                                             <time dateTime={post.date}>
-                                                                {post.date_formatted}
+                                                                {formatDate(post.date_formatted)}
                                                             </time>
                                                             <span className="mx-2 md:hidden">·</span>
                                                             <br className="hidden md:block" />

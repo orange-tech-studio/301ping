@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\PremiumSlugController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\TagController;
@@ -60,6 +61,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/subscription/cancel', 'cancel')->name('subscription.cancel');
         Route::post('/subscription/resume', 'resume')->name('subscription.resume');
         Route::get('/subscription/payment-method', 'paymentMethod')->name('subscription.payment-method');
+    });
+
+    Route::controller(PremiumSlugController::class)->group(function () {
+        Route::get('/premium-slug/details', 'details')->name('premium-slug.details');
+        Route::get('/links/{hyperlink}/premium-slug/availability', 'availability')->name('links.premium-slug.availability');
+        Route::post('/links/{hyperlink}/premium-slug/checkout', 'checkout')->name('links.premium-slug.checkout');
+        Route::get('/links/{hyperlink}/premium-slug/status', 'status')->name('links.premium-slug.status');
+        Route::post('/links/{hyperlink}/premium-slug/cancel', 'cancel')->name('links.premium-slug.cancel');
+        Route::post('/links/{hyperlink}/premium-slug/resume', 'resume')->name('links.premium-slug.resume');
     });
 
     Route::controller(TagController::class)->group(function () {

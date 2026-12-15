@@ -8,13 +8,25 @@ import DangerButton from "@/Components/DangerButton"
 import { DialogTitle } from "@headlessui/react"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import axios from "axios"
 import { useState } from "react"
 
 const actionButtonClass =
     "border border-ink px-4 py-3 text-center font-mono text-[11px] uppercase tracking-[0.14em] transition-colors disabled:opacity-50"
 
-function FieldActions({ editing, onEdit, onCancel, onSave, saving, dirty, locked, label }) {
+function FieldActions({
+    editing,
+    onEdit,
+    onCancel,
+    onSave,
+    saving,
+    dirty,
+    locked,
+    lockedReason,
+    label,
+    saveLabel
+}) {
     if (!editing) {
         return (
             <button
@@ -23,7 +35,7 @@ function FieldActions({ editing, onEdit, onCancel, onSave, saving, dirty, locked
                 onClick={onEdit}
                 disabled={locked}
                 aria-label={`Edit ${label}`}
-                title={locked ? "No edits remaining" : `Edit ${label}`}
+                title={locked ? lockedReason || "No edits remaining" : `Edit ${label}`}
                 className="flex h-[46px] w-[46px] items-center justify-center border border-line bg-white text-muted transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
             >
                 <svg
@@ -52,7 +64,7 @@ function FieldActions({ editing, onEdit, onCancel, onSave, saving, dirty, locked
                 disabled={saving || !dirty}
                 className={`${actionButtonClass} bg-ink text-paper hover:bg-paper hover:text-ink`}
             >
-                {saving ? "Saving..." : "Save"}
+                {saveLabel ?? (saving ? "Saving..." : "Save")}
             </button>
             <button
                 type="button"
@@ -247,12 +259,13 @@ export default function LinkDetails({
     slugEditsRemaining: initialEdits = null,
     destinationEditsRemaining: initialDestinationEdits = null,
     canViewAnalytics = false,
-    analytics = null
+    analytics = null,
+    premium_slug: premiumSlug = null
 }) {
     const [link, setLink] = useState(initialLink)
     const [slugInput, setSlugInput] = useState(initialLink.shot_slug)
     const [editsRemaining, setEditsRemaining] = useState(initialEdits)
-    const slugLocked = editsRemaining === 0 && !link.is_slug_edited
+    const slugLocked = (editsRemaining === 0 && !link.is_slug_edited) || link.is_premium_slug
     const [destinationEditsRemaining, setDestinationEditsRemaining] = useState(initialDestinationEdits)
     const destinationLocked = destinationEditsRemaining === 0 && !link.is_destination_edited
     const [destinationInput, setDestinationInput] = useState(initialLink.url)
@@ -269,11 +282,24 @@ export default function LinkDetails({
     const [editingSlug, setEditingSlug] = useState(false)
     const [editingDestination, setEditingDestination] = useState(false)
     const [editingLogo, setEditingLogo] = useState(false)
+    const [premiumSlugSubmitting, setPremiumSlugSubmitting] = useState(false)
+    const [premiumSlugActivating, setPremiumSlugActivating] = useState(false)
+    const [premiumAvailability, setPremiumAvailability] = useState(null)
+    const [cancelingPremiumSlug, setCancelingPremiumSlug] = useState(false)
+    const [confirmingPremiumSlugCancellation, setConfirmingPremiumSlugCancellation] = useState(false)
+    const [resumingPremiumSlug, setResumingPremiumSlug] = useState(false)
     const showToast = useToast()
+
+    const premiumSlugLengths = premiumSlug?.eligible_lengths || [3, 4]
+    const premiumSlugPrice = premiumSlug?.details?.formatted
+    const premiumSlugInterval = premiumSlug?.details?.interval || "year"
+    const isPremiumSlugCandidate =
+        editingSlug && !link.is_premium_slug && premiumSlugLengths.includes(slugInput.trim().length)
 
     const cancelSlug = () => {
         setSlugInput(link.shot_slug)
         setSlugError("")
+        setPremiumAvailability(null)
         setEditingSlug(false)
     }
     const cancelDestination = () => {
@@ -307,7 +333,21 @@ export default function LinkDetails({
 
     const submitSlug = (e) => {
         e.preventDefault()
-        if (!editingSlug || savingSlug || slugInput === link.shot_slug) return
+        if (!editingSlug || savingSlug || premiumSlugSubmitting || slugInput === link.shot_slug) return
+
+        if (isPremiumSlugCandidate) {
+            if (premiumAvailability?.status === "available") {
+                purchasePremiumSlug()
+            } else {
+                checkPremiumSlugAvailability()
+            }
+            return
+        }
+
+        if (slugInput.length < 5 || slugInput.length > 15) {
+            setSlugError("The short link must be between 5 and 15 characters.")
+            return
+        }
 
         if (link.visits > 0) {
             setConfirmingSlugChange(true)
@@ -368,6 +408,96 @@ export default function LinkDetails({
         }
     }
 
+    const pollPremiumSlugStatus = () => {
+        setPremiumSlugActivating(true)
+        let attempts = 0
+        const interval = window.setInterval(async () => {
+            attempts += 1
+            try {
+                const { data } = await axios.get(route("links.premium-slug.status", link.id))
+                if (data.is_premium_slug) {
+                    window.clearInterval(interval)
+                    setPremiumSlugActivating(false)
+                    setLink((prev) => ({
+                        ...prev,
+                        is_premium_slug: true,
+                        is_slug_edited: true,
+                        shot_slug: data.shot_slug,
+                        shortened_url: `${window.location.origin}/${data.shot_slug}`
+                    }))
+                    setSlugInput(data.shot_slug)
+                    setPremiumAvailability(null)
+                    setEditingSlug(false)
+                    window.history.replaceState(null, "", route("links.show", data.shot_slug))
+                    showToast("Premium short link activated.", "success")
+                    return
+                }
+            } catch (error) {
+                console.error("Failed to poll premium slug status", error)
+            }
+            if (attempts >= 20) {
+                window.clearInterval(interval)
+                setPremiumSlugActivating(false)
+            }
+        }, 3000)
+    }
+
+    const checkPremiumSlugAvailability = async () => {
+        setSlugError("")
+        setPremiumAvailability({ status: "checking" })
+
+        try {
+            const { data } = await axios.get(route("links.premium-slug.availability", link.id), {
+                params: { shot_slug: slugInput.trim() }
+            })
+
+            setPremiumAvailability({
+                status: data.available ? "available" : "unavailable",
+                message: data.message
+            })
+        } catch (error) {
+            setPremiumAvailability({
+                status: "error",
+                message: error.response?.data?.message || "Failed to check availability."
+            })
+        }
+    }
+
+    const purchasePremiumSlug = async () => {
+        setSlugError("")
+
+        try {
+            setPremiumSlugSubmitting(true)
+            const { data } = await axios.post(route("links.premium-slug.checkout", link.id), {
+                shot_slug: slugInput.trim()
+            })
+
+            if (data.checkout) {
+                if (window.Paddle?.Checkout) {
+                    window.Paddle.Checkout.open({
+                        ...data.checkout,
+                        settings: {
+                            ...data.checkout.settings,
+                            displayMode: "overlay",
+                            variant: "one-page"
+                        }
+                    })
+                    pollPremiumSlugStatus()
+                } else if (data.checkout.url) {
+                    window.location.href = data.checkout.url
+                }
+            }
+        } catch (error) {
+            setSlugError(
+                error.response?.data?.errors?.shot_slug?.[0] ||
+                    error.response?.data?.message ||
+                    "Failed to start checkout."
+            )
+        } finally {
+            setPremiumSlugSubmitting(false)
+        }
+    }
+
     const copyShortLink = async () => {
         try {
             await navigator.clipboard.writeText(link.shortened_url)
@@ -391,6 +521,40 @@ export default function LinkDetails({
             console.error("Failed to generate and download QR code", error)
         } finally {
             setDownloadingQr(false)
+        }
+    }
+
+    const cancelPremiumSlugSubscription = async () => {
+        setConfirmingPremiumSlugCancellation(false)
+
+        try {
+            setCancelingPremiumSlug(true)
+            const { data } = await axios.post(route("links.premium-slug.cancel", link.id))
+            setLink((prev) => ({
+                ...prev,
+                premium_slug_canceled: true
+            }))
+            showToast(data.message || "Premium short link subscription has been canceled.", "success")
+        } catch (error) {
+            showToast(error.response?.data?.message || "Failed to cancel subscription.", "error")
+        } finally {
+            setCancelingPremiumSlug(false)
+        }
+    }
+
+    const resumePremiumSlugSubscription = async () => {
+        try {
+            setResumingPremiumSlug(true)
+            const { data } = await axios.post(route("links.premium-slug.resume", link.id))
+            setLink((prev) => ({
+                ...prev,
+                premium_slug_canceled: false
+            }))
+            showToast(data.message || "Premium short link subscription has been resumed.", "success")
+        } catch (error) {
+            showToast(error.response?.data?.message || "Failed to resume subscription.", "error")
+        } finally {
+            setResumingPremiumSlug(false)
         }
     }
 
@@ -464,10 +628,12 @@ export default function LinkDetails({
                                             View plans
                                         </Link>
                                     </div>
-                                    <p className="mb-3 text-xs text-muted">
-                                        3-8 characters: letters, numbers, and - _ . ~
-                                    </p>
-                                    {editsRemaining !== null && (
+                                    {!link.is_premium_slug && (
+                                        <p className="mb-3 text-xs text-muted">
+                                            {`5-15 characters: letters, numbers, and - _ . ~. Or enter a ${premiumSlugLengths.join("-")} character slug to subscribe to a premium short link${premiumSlugPrice ? ` for ${premiumSlugPrice} / ${premiumSlugInterval}` : ""}.`}
+                                        </p>
+                                    )}
+                                    {editsRemaining !== null && !link.is_premium_slug && (
                                         <p className="mb-3 inline-block border border-accent bg-accent/10 px-3 py-1.5 font-mono text-xs font-semibold text-accent">
                                             {`${editsRemaining} edit${editsRemaining === 1 ? "" : "s"} left for new links on your plan.`}
                                         </p>
@@ -476,9 +642,12 @@ export default function LinkDetails({
                                         <input
                                             type="text"
                                             value={slugInput}
-                                            onChange={(e) => setSlugInput(e.target.value)}
-                                            minLength={3}
-                                            maxLength={8}
+                                            onChange={(e) => {
+                                                setSlugInput(e.target.value)
+                                                setPremiumAvailability(null)
+                                            }}
+                                            minLength={Math.min(...premiumSlugLengths)}
+                                            maxLength={15}
                                             readOnly={!editingSlug}
                                             aria-label="Short link slug"
                                             className={`min-w-0 flex-1 basis-64 border border-line px-4 py-3 font-mono text-sm text-ink focus:border-ink focus:ring-0 ${editingSlug ? "bg-white" : "bg-paper"}`}
@@ -487,13 +656,90 @@ export default function LinkDetails({
                                             editing={editingSlug}
                                             onEdit={() => setEditingSlug(true)}
                                             onCancel={cancelSlug}
-                                            saving={savingSlug}
-                                            dirty={slugInput !== link.shot_slug}
+                                            saving={
+                                                savingSlug ||
+                                                premiumSlugSubmitting ||
+                                                premiumSlugActivating ||
+                                                premiumAvailability?.status === "checking"
+                                            }
+                                            dirty={isPremiumSlugCandidate ? true : slugInput !== link.shot_slug}
                                             locked={slugLocked}
+                                            lockedReason={
+                                                link.is_premium_slug
+                                                    ? "Locked while the premium short link subscription is active"
+                                                    : undefined
+                                            }
                                             label="short link"
+                                            saveLabel={
+                                                isPremiumSlugCandidate
+                                                    ? premiumSlugActivating
+                                                        ? "Activating..."
+                                                        : premiumSlugSubmitting
+                                                          ? "Starting..."
+                                                          : premiumAvailability?.status === "checking"
+                                                            ? "Checking..."
+                                                            : premiumAvailability?.status === "available"
+                                                              ? "Subscribe"
+                                                              : undefined
+                                                    : undefined
+                                            }
                                         />
                                     </div>
-                                    {slugError && <p className="mt-2 text-xs text-red-600">{slugError}</p>}
+                                    {slugError ? (
+                                        <p className="mt-2 text-xs text-red-600">{slugError}</p>
+                                    ) : (
+                                        isPremiumSlugCandidate &&
+                                        premiumAvailability &&
+                                        (premiumAvailability.status === "available" ? (
+                                            <div className="mt-3 border border-green-200 bg-green-50 p-4">
+                                                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-green-800">
+                                                    Premium short link available
+                                                </p>
+                                                <p className="mt-2 font-grotesk text-lg font-semibold text-ink">
+                                                    {slugInput.trim()} is available
+                                                </p>
+                                                <ul className="mt-3 space-y-1.5 font-mono text-xs text-green-800">
+                                                    <li>
+                                                        • Locked in for as long as the subscription stays active
+                                                    </li>
+                                                    <li>• Destination can always be edited, no quota limits</li>
+                                                    <li>• Link can never be deleted while subscribed</li>
+                                                </ul>
+                                                <p className="mt-3 font-mono text-sm font-semibold text-green-800">
+                                                    {premiumSlugPrice
+                                                        ? `${premiumSlugPrice} / ${premiumSlugInterval}`
+                                                        : "Billed annually"}
+                                                </p>
+                                                <p className="mt-2 text-xs text-green-700">
+                                                    Click Subscribe to continue to checkout.
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            <p
+                                                className={`mt-2 text-xs ${
+                                                    premiumAvailability.status === "checking"
+                                                        ? "text-muted"
+                                                        : "text-red-600"
+                                                }`}
+                                            >
+                                                {premiumAvailability.status === "checking"
+                                                    ? "Checking availability..."
+                                                    : premiumAvailability.message ||
+                                                      "This short link isn't available."}
+                                            </p>
+                                        ))
+                                    )}
+                                    {link.is_premium_slug && (
+                                        <p className="mt-2 text-xs text-muted">
+                                            This link has an active premium short link subscription: its short
+                                            link is locked, it cannot be deleted, and its destination can always
+                                            be edited.
+                                            {link.premium_slug_renews_at &&
+                                                (link.premium_slug_canceled
+                                                    ? ` This subscription has been canceled and will expire on ${formatDate(link.premium_slug_renews_at)}, after which the link will revert to normal.`
+                                                    : ` It will next renew on ${formatDate(link.premium_slug_renews_at)}.`)}
+                                        </p>
+                                    )}
                                 </form>
                                 <form onSubmit={saveDestination} className="mt-8 border-t border-line pt-6">
                                     <div className="mb-3 flex items-center justify-between gap-3">
@@ -507,7 +753,7 @@ export default function LinkDetails({
                                             View plans
                                         </Link>
                                     </div>
-                                    {destinationEditsRemaining !== null && (
+                                    {!link.is_premium_slug && destinationEditsRemaining !== null && (
                                         <p className="mb-3 inline-block border border-accent bg-accent/10 px-3 py-1.5 font-mono text-xs font-semibold text-accent">
                                             {`${destinationEditsRemaining} destination edit${destinationEditsRemaining === 1 ? "" : "s"} left on your plan.`}
                                         </p>
@@ -601,6 +847,18 @@ export default function LinkDetails({
                                     </p>
                                 </div>
                                 <dl className="divide-y divide-line">
+                                    {link.is_premium_slug && (
+                                        <div className="flex items-center justify-between gap-4 py-4">
+                                            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                                Plan
+                                            </dt>
+                                            <dd>
+                                                <span className="inline-flex items-center border border-green-200 bg-green-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-green-800">
+                                                    Premium
+                                                </span>
+                                            </dd>
+                                        </div>
+                                    )}
                                     <div className="flex items-center justify-between gap-4 py-4">
                                         <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                                             Health
@@ -625,7 +883,7 @@ export default function LinkDetails({
                                         <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                                             Created
                                         </dt>
-                                        <dd className="font-mono text-xs">{link.created_at || "Unknown"}</dd>
+                                        <dd className="font-mono text-xs">{formatDate(link.created_at)}</dd>
                                     </div>
                                     <div className="flex justify-between gap-4 py-4">
                                         <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
@@ -664,6 +922,26 @@ export default function LinkDetails({
                                 >
                                     {downloadingQr ? "Preparing QR code..." : "Download QR code"}
                                 </button>
+                                {link.is_premium_slug &&
+                                    (link.premium_slug_canceled ? (
+                                        <button
+                                            type="button"
+                                            onClick={resumePremiumSlugSubscription}
+                                            disabled={resumingPremiumSlug}
+                                            className="mt-2 w-full border border-green-800 bg-green-800 px-4 py-3 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-green-900 disabled:opacity-50"
+                                        >
+                                            {resumingPremiumSlug ? "Resuming..." : "Resume subscription"}
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setConfirmingPremiumSlugCancellation(true)}
+                                            disabled={cancelingPremiumSlug}
+                                            className="mt-2 w-full border border-red-600 bg-red-600 px-4 py-3 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                                        >
+                                            {cancelingPremiumSlug ? "Canceling..." : "Cancel subscription"}
+                                        </button>
+                                    ))}
                             </aside>
                         </div>
                     </div>
@@ -723,6 +1001,33 @@ export default function LinkDetails({
                         <SecondaryButton onClick={() => setConfirmingSlugChange(false)}>Cancel</SecondaryButton>
                         <DangerButton type="button" onClick={saveSlug}>
                             Change link
+                        </DangerButton>
+                    </div>
+                </div>
+            </Modal>
+            <Modal
+                show={confirmingPremiumSlugCancellation}
+                onClose={() => setConfirmingPremiumSlugCancellation(false)}
+                maxWidth="md"
+            >
+                <div className="border-t-4 border-red-600 bg-paper p-6">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-red-600">
+                        Confirm cancellation
+                    </p>
+                    <DialogTitle className="mt-2 font-editorial text-2xl text-ink">
+                        Cancel premium short link subscription?
+                    </DialogTitle>
+                    <p className="mt-4 font-grotesk text-sm text-muted">
+                        Once this annual subscription ends, this link will keep its current short link{" "}
+                        <span className="font-semibold text-ink">{link.shot_slug}</span>, but it will become
+                        deletable again and subject to your plan's normal slug and destination edit limits.
+                    </p>
+                    <div className="mt-6 flex justify-end gap-3">
+                        <SecondaryButton onClick={() => setConfirmingPremiumSlugCancellation(false)}>
+                            Keep Subscription
+                        </SecondaryButton>
+                        <DangerButton type="button" onClick={cancelPremiumSlugSubscription}>
+                            Cancel Subscription
                         </DangerButton>
                     </div>
                 </div>

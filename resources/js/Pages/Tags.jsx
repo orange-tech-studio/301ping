@@ -6,6 +6,7 @@ import DangerButton from "@/Components/DangerButton"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -373,7 +374,7 @@ export default function Tags({ auth }) {
                                                         </div>
                                                     </td>
                                                     <td className="px-5 py-5 align-top text-sm text-muted">
-                                                        {tag.created_at}
+                                                        {formatDate(tag.created_at)}
                                                     </td>
                                                     <td className="px-5 py-5 align-top text-right">
                                                         <div className="flex justify-end">
