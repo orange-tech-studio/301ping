@@ -151,27 +151,13 @@ class HandleInertiaRequests extends Middleware
                         ],
                     ],
                     [
-                        '@type' => 'SoftwareApplication',
+                        '@type' => 'WebSite',
+                        '@id' => $baseUrl . '/#website',
                         'name' => '301 Ping',
-                        'applicationCategory' => 'BusinessApplication',
-                        'operatingSystem' => 'Web',
-                        'description' => 'A URL shortener for creating and managing short links, custom URLs, click analytics, and branded QR codes.',
-                        'offers' => [
-                            '@type' => 'AggregateOffer',
-                            'lowPrice' => '0',
-                            'highPrice' => '10',
-                            'priceCurrency' => 'USD',
-                            'offerCount' => '3',
-                            'offers' => array_map(
-                                fn (string $name, string $price): array => [
-                                    '@type' => 'Offer',
-                                    'name' => $name,
-                                    'price' => $price,
-                                    'priceCurrency' => 'USD',
-                                ],
-                                ['Free', 'Redirect', 'Redirect Plus'],
-                                ['0', '5', '10'],
-                            ),
+                        'url' => $baseUrl . '/',
+                        'description' => $seo['description'],
+                        'publisher' => [
+                            '@id' => $baseUrl . '/#organization',
                         ],
                     ],
                 ],

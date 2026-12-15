@@ -6,14 +6,14 @@ it('renders search and social metadata in the homepage response', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('name="description" content="Shorten URLs for free with 301 Ping. Create custom short links and QR codes, track visits, and organize links in one place."')
+        ->toContain('name="description" content="Shorten URLs for free with 301 Ping. Create custom short links and branded QR codes, track visits, and organize links in one place."')
         ->toContain('rel="canonical"')
         ->toContain('property="og:title"')
         ->toContain('name="twitter:card"')
         ->toContain('"@type":"Organization"')
-        ->toContain('"@type":"AggregateOffer"')
-        ->toContain('"price":"5"')
-        ->toContain('"price":"10"')
+        ->toContain('"@type":"WebSite"')
+        ->toContain('"publisher":{"@id":"' . rtrim(config('app.url'), '/') . '/#organization"}')
+        ->not->toContain('"@type":"SoftwareApplication"')
         ->toContain('https://addons.mozilla.org/en-US/firefox/addon/301ping-url-shortener/');
 });
 
