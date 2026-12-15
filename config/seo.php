@@ -4,8 +4,8 @@ return [
     'image' => '/android-chrome-512x512.png',
     'routes' => [
         'home' => [
-            'title' => 'Free URL Shortener & Link Shortener',
-            'description' => 'Shorten URLs for free with 301 Ping. Create custom short links and QR codes, track visits, and organize links in one place.',
+            'title' => 'Free URL and Link Shortener & Branded QR Codes',
+            'description' => 'Shorten URLs for free with 301 Ping. Create custom short links and branded QR codes, track visits, and organize links in one place.',
         ],
         'pricing' => [
             'title' => 'URL Shortener Pricing',
