@@ -114,6 +114,16 @@ A successful request returns the short URL:
 
 Requests with a missing or invalid token return `401`. Missing, invalid, or unsafe URLs return `422`. See [`/documentation/api`](https://301p.ing/documentation/api) for request and response details.
 
+## Publishing blog posts to dev.to
+
+Blog posts in [`content/blog`](content/blog) can be cross-posted to [dev.to](https://dev.to) via the Forem API using the `blog:publish-devto` Artisan command:
+
+```sh
+php artisan blog:publish-devto what-is-a-url-shortener
+```
+
+The post is saved as a draft on dev.to by default; pass `--publish` to publish it immediately, and `--series=` to group it under a dev.to series. Set `DEVTO_API_KEY` (and optionally `DEVTO_ORGANIZATION_ID`) in `.env` before running the command.
+
 ## Future scope
 
 The following are potential directions for future development, not features currently offered:

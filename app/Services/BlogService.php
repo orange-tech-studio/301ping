@@ -51,6 +51,26 @@ class BlogService
     }
 
     /**
+     * Get the raw Markdown body (front matter stripped) for the given post slug.
+     */
+    public function markdown(string $slug): ?string
+    {
+        $post = $this->all()->firstWhere('slug', $slug);
+
+        if ($post === null) {
+            return null;
+        }
+
+        try {
+            $raw = File::get($post['file']);
+
+            return $this->frontMatterParser()->parse($raw)->getContent();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     private function parse(string $path, string $filename, bool $withBody): ?array

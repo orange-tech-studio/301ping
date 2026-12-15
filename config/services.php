@@ -45,4 +45,9 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    'devto' => [
+        'api_key' => env('DEVTO_API_KEY'),
+        'organization_id' => env('DEVTO_ORGANIZATION_ID'),
+    ],
+
 ];
