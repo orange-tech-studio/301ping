@@ -24,36 +24,28 @@ class Plans
                 'name' => 'Redirect Monthly',
                 'tier' => 'Redirect',
                 'interval' => 'monthly',
-                'price_id' => config('cashier.plans.redirect_monthly')
-                    ?: config('services.paddle.plans.redirect_monthly')
-                    ?: self::REDIRECT_MONTHLY,
+                'price_id' => config('cashier.plans.redirect_monthly') ?: self::REDIRECT_MONTHLY,
                 'price' => '$5 / month',
             ],
             'redirect_annual' => [
                 'name' => 'Redirect Annual',
                 'tier' => 'Redirect',
                 'interval' => 'annual',
-                'price_id' => config('cashier.plans.redirect_annual')
-                    ?: config('services.paddle.plans.redirect_annual')
-                    ?: self::REDIRECT_ANNUAL,
+                'price_id' => config('cashier.plans.redirect_annual') ?: self::REDIRECT_ANNUAL,
                 'price' => '$50 / year',
             ],
             'redirect_plus_monthly' => [
                 'name' => 'Redirect Plus Monthly',
                 'tier' => 'Redirect Plus',
                 'interval' => 'monthly',
-                'price_id' => config('cashier.plans.redirect_plus_monthly')
-                    ?: config('services.paddle.plans.redirect_plus_monthly')
-                    ?: self::REDIRECT_PLUS_MONTHLY,
+                'price_id' => config('cashier.plans.redirect_plus_monthly') ?: self::REDIRECT_PLUS_MONTHLY,
                 'price' => '$10 / month',
             ],
             'redirect_plus_annual' => [
                 'name' => 'Redirect Plus Annual',
                 'tier' => 'Redirect Plus',
                 'interval' => 'annual',
-                'price_id' => config('cashier.plans.redirect_plus_annual')
-                    ?: config('services.paddle.plans.redirect_plus_annual')
-                    ?: self::REDIRECT_PLUS_ANNUAL,
+                'price_id' => config('cashier.plans.redirect_plus_annual') ?: self::REDIRECT_PLUS_ANNUAL,
                 'price' => '$100 / year',
             ],
         ];

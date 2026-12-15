@@ -22,9 +22,7 @@ class PremiumSlugProduct
      */
     public static function priceId(): string
     {
-        return config('cashier.plans.premium_slug')
-            ?: config('services.paddle.plans.premium_slug')
-            ?: self::PRICE_ID;
+        return config('cashier.plans.premium_slug') ?: self::PRICE_ID;
     }
 
     /**

@@ -101,6 +101,7 @@ return [
         'redirect_annual' => env('PADDLE_PRICE_REDIRECT_ANNUAL', 'pri_01m5jg2fkxbnc0a7dzhb1gzp8z'),
         'redirect_plus_monthly' => env('PADDLE_PRICE_REDIRECT_PLUS_MONTHLY', 'pri_01m5jg4h9xgxbb3549cttxpws1'),
         'redirect_plus_annual' => env('PADDLE_PRICE_REDIRECT_PLUS_ANNUAL', 'pri_01m5jg5fbpp64p31r1ze1t9dt2'),
+        'premium_slug' => env('PADDLE_PRICE_PREMIUM_SLUG', 'pri_01m9tgjnd89g40ej93xr7fn57r'),
     ],
 
 ];
