@@ -8,9 +8,7 @@
     <meta name="description" content="The page you requested could not be found. Return to 301 Ping to shorten a URL, manage your short links, or browse the API documentation and product information.">
     <meta name="robots" content="noindex,follow">
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-    <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800|dm-serif-display:400|jetbrains-mono:400,500,600&display=swap" rel="stylesheet" />
+    @include('partials.fonts')
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
