@@ -60,7 +60,7 @@ export default function Features() {
                     </div>
                     <Reveal as="figure" className="lg:col-span-7">
                         <img
-                            src="/images/analytics-dashboard.png"
+                            src="/images/analytics-dashboard.webp"
                             alt={t(
                                 "301ping analytics dashboard showing visit totals, daily visits, devices, countries, browsers, operating systems, languages, and referrers."
                             )}
