@@ -87,7 +87,7 @@ Some services offer custom back-halves on a free plan, with limits. 301 Ping inc
 
 ### Can I change where a custom short link goes?
 
-Some services let you edit the destination; others don't, or restrict it by plan. Check the provider's rules first. In 301 Ping, see the [destination editing guide](/services/edit-destination) for the available workflow and limits.
+Some services let you edit the destination; others don't, or restrict it by plan. Check the provider's rules first. In 301 Ping, see the [destination editing guide](/services/edit-destination) for the available workflow and limits. If a link is already broken, read [how to fix it without changing the short URL](/blog/how-to-fix-broken-short-links).
 
 ### Will a custom link improve my search rankings?
 

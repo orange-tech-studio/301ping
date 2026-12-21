@@ -83,3 +83,5 @@ Printing a QR code is a commitment, and linking it directly to a final URL means
 Ready to try it? [Create your free account](/register) or shorten a link at [301p.ing](https://301p.ing) and download your QR code in seconds. See the [QR codes with your logo](/services/qr-code-logo) page for details on branded, high-resolution downloads.
 
 For the basics of how redirects work, read [what a URL shortener is](/blog/what-is-a-url-shortener). If you are comparing providers, see our guide to the [best URL shorteners in 2026](/blog/best-url-shorteners-2026).
+
+If a destination changes after you've printed the code, see our guide to [fixing broken short links without changing the URL](/blog/how-to-fix-broken-short-links).

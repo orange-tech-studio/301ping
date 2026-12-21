@@ -3,7 +3,7 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'are-url-shorteners-safe'));
+        ->where('posts.0.slug', 'how-to-fix-broken-short-links'));
 });
 
 test('2027 URL shortener comparison renders its metadata and five tools', function () {
@@ -28,6 +28,18 @@ test('custom URL shortener article renders its metadata and links', function () 
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/custom-links"'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/edit-destination"'))
         ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/track-short-links-click-analytics-utm"')));
+});
+
+test('broken short link article is published with its metadata and internal links', function () {
+    $this->get('/blog/how-to-fix-broken-short-links')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'How to Fix Broken Short Links Without Changing the URL')
+        ->where('seo.description', 'Learn how to fix broken short links, update URL destinations, and monitor links automatically without replacing your shared links or QR codes.')
+        ->where('post.html', fn ($html) => ! str_contains($html, '<h1>'))
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/your-qr-code-is-forever-your-url-isnt"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/custom-url-shortener-guide"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/services/broken-destinations"')));
 });
 
 test('short link tracking article renders its metadata, comparison, and internal links', function () {
