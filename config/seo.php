@@ -47,6 +47,10 @@ return [
             'title' => 'Password Protected Short Links',
             'description' => 'Password protect short links so visitors enter a password before continuing to a destination. Manage links in your account, explore plan details, and start now.',
         ],
+        'services.link-expiration' => [
+            'title' => 'Short Link Expiration',
+            'description' => 'Set an expiry date for short links and let them close automatically when the date passes. Manage time-sensitive links for events, offers, forms, and temporary resources.',
+        ],
         'services.premium-short-links' => [
             'title' => 'Premium Short Links',
             'description' => 'Get a premium short link with a distinctive three- or four-character slug. Reserve a memorable address for campaigns, portfolios, or your brand with 301 Ping.',

@@ -125,7 +125,8 @@ export default function PasswordProtection({ linkId, initiallyProtected = false,
                 show={showRegistration}
                 onClose={() => setShowRegistration(false)}
                 title="Create an account to protect your link"
-                description="Register or log in, claim your link, then open its details to add a password. Your password has not been saved."
+                description="Register or log in, claim your link, then open its details to add a password."
+                warning="Your password has not been saved."
             />
         </div>
     )

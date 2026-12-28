@@ -12,8 +12,9 @@ export default {
     "Password settings saved.": "تم حفظ إعدادات كلمة المرور.",
     "Could not save password settings. Please try again.": "تعذّر حفظ إعدادات كلمة المرور. حاول مرة أخرى.",
     "Create an account to protect your link": "أنشئ حسابًا لحماية رابطك",
-    "Register or log in, claim your link, then open its details to add a password. Your password has not been saved.":
-        "سجّل أو سجّل الدخول، واستعد رابطك، ثم افتح تفاصيله لإضافة كلمة مرور. لم يتم حفظ كلمة المرور.",
+    "Register or log in, claim your link, then open its details to add a password.":
+        "سجّل أو سجّل الدخول، واستعد رابطك، ثم افتح تفاصيله لإضافة كلمة مرور.",
+    "Your password has not been saved.": "لم يتم حفظ كلمة المرور.",
     "Password protected link": "رابط محمي بكلمة مرور",
     "Enter the password to open this link.": "أدخل كلمة المرور لفتح هذا الرابط.",
     "Incorrect password.": "كلمة المرور غير صحيحة.",

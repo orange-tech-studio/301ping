@@ -13,8 +13,9 @@ export default {
     "Could not save password settings. Please try again.":
         "No se pudo guardar la contraseña. Inténtalo de nuevo.",
     "Create an account to protect your link": "Crea una cuenta para proteger tu enlace",
-    "Register or log in, claim your link, then open its details to add a password. Your password has not been saved.":
-        "Regístrate o inicia sesión, recupera tu enlace y abre sus detalles para añadir una contraseña. Tu contraseña no se ha guardado.",
+    "Register or log in, claim your link, then open its details to add a password.":
+        "Regístrate o inicia sesión, recupera tu enlace y abre sus detalles para añadir una contraseña.",
+    "Your password has not been saved.": "Tu contraseña no se ha guardado.",
     "Password protected link": "Enlace protegido con contraseña",
     "Enter the password to open this link.": "Introduce la contraseña para abrir este enlace.",
     "Incorrect password.": "Contraseña incorrecta.",

@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string $guest_session_id
  * @property string $logo_id
  * @property string|null $password_hash
+ * @property Carbon|null $expires_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -54,6 +55,7 @@ class Hyperlink extends Model
         'source',
         'last_visit',
         'logo_id',
+        'expires_at',
     ];
 
     protected $attributes = [
@@ -70,6 +72,7 @@ class Hyperlink extends Model
         'is_premium_slug' => 'boolean',
         'health' => Health::class,
         'source' => Source::class,
+        'expires_at' => 'datetime',
     ];
 
     protected $keyType = 'string';

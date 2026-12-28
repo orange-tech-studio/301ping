@@ -26,6 +26,7 @@ use App\Support\PremiumSlugProduct;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -119,6 +120,7 @@ class HyperlinkController extends Controller
                 'premium_slug_renews_at' => $premiumSlugDate['date'] ?? null,
                 'premium_slug_canceled' => $premiumSlugDate['canceled'] ?? false,
                 'is_password_protected' => $hyperlink->password_hash !== null,
+                'expires_at' => $hyperlink->expires_at?->toDateString(),
                 'logo_id' => $hyperlink->logo_id,
                 'created_at' => $hyperlink->created_at?->format('F, d Y'),
                 'last_visit' => $hyperlink->last_visit ? date('F, d Y', strtotime($hyperlink->last_visit)) : null,
@@ -226,6 +228,7 @@ class HyperlinkController extends Controller
                 'short_url' => url('/' . $hyperlinkExists->shot_slug),
                 'link_id' => $hyperlinkExists->id,
                 'is_password_protected' => $hyperlinkExists->password_hash !== null,
+                'expires_at' => $hyperlinkExists->expires_at?->toDateString(),
                 'qr_code' => $generateQrCode->handle($hyperlinkExists->shot_slug),
                 'unclaimed_links_count' => $guestSessionId ? $countGuestLinks->handle($guestSessionId) : null,
             ]);
@@ -257,6 +260,7 @@ class HyperlinkController extends Controller
             'short_url' => url('/' . $shotSlug),
             'link_id' => $hyperlink->id,
             'is_password_protected' => false,
+            'expires_at' => null,
             'qr_code' => $generateQrCode->handle($shotSlug),
             'unclaimed_links_count' => $guestSessionId ? $countGuestLinks->handle($guestSessionId) : null,
         ]);
@@ -277,6 +281,12 @@ class HyperlinkController extends Controller
         $hyperlink = Hyperlink::query()->where('shot_slug', $shortSlug)->first();
 
         abort_unless($hyperlink, 404);
+
+        if ($hyperlink->expires_at?->isPast()) {
+            return Inertia::render('ExpiredLink')
+                ->toResponse($request)
+                ->header('Cache-Control', 'no-store, private');
+        }
 
         if ($hyperlink->password_hash !== null) {
             if ($hasUnlockedLink->handle($request, $hyperlink, $passwordAccessSessionKey)) {
@@ -299,6 +309,14 @@ class HyperlinkController extends Controller
         RedirectToHyperlinkDestination $redirectToHyperlinkDestination
     ): JsonResponse {
         $hyperlink = Hyperlink::query()->where('shot_slug', $shot_slug)->firstOrFail();
+
+        if ($hyperlink->expires_at?->isPast()) {
+            return response()->json([
+                'message' => 'This link has expired.',
+                'expired' => true,
+            ], 410)->header('Cache-Control', 'no-store, private');
+        }
+
         $validated = $request->validate(['password' => ['required', 'string', 'max:72']]);
 
         if ($hyperlink->password_hash === null || strlen($validated['password']) > 72 || ! Hash::check($validated['password'], $hyperlink->password_hash)) {
@@ -333,6 +351,24 @@ class HyperlinkController extends Controller
         $hyperlink->save();
 
         return response()->json(['is_password_protected' => $hyperlink->password_hash !== null]);
+    }
+
+    public function updateExpiration(Request $request, Hyperlink $hyperlink): JsonResponse
+    {
+        abort_if($hyperlink->user_id !== $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'expires_at' => ['present', 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+        ]);
+
+        $hyperlink->expires_at = $validated['expires_at'] === null
+            ? null
+            : Carbon::createFromFormat('Y-m-d', $validated['expires_at'])->endOfDay();
+        $hyperlink->save();
+
+        return response()->json([
+            'expires_at' => $hyperlink->expires_at?->toDateString(),
+        ]);
     }
 
     /**

@@ -306,6 +306,21 @@ test('links list includes premium slug subscription expiry and status', function
         ->assertJsonPath('links.data.0.premium_slug_subscription_status', 'canceling');
 });
 
+test('links list includes link expiry date', function () {
+    $user = User::factory()->create();
+    $expiresAt = now()->addDays(14)->endOfDay();
+    $hyperlink = Hyperlink::factory()->create([
+        'user_id' => $user->id,
+        'expires_at' => $expiresAt,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson('/service/links')
+        ->assertOk()
+        ->assertJsonPath('links.data.0.id', $hyperlink->id)
+        ->assertJsonPath('links.data.0.expires_at', $expiresAt->toDateString());
+});
+
 test('authenticated user can export their links and tags as CSV', function () {
     $user = User::factory()->create();
     $link = Hyperlink::factory()->create([

@@ -40,6 +40,7 @@ class BuildHyperlinkLinksPayload
                     'health' => $link->health->value,
                     'last_visit' => date('F, d Y', strtotime($link->last_visit)),
                     'shortened_url' => url('/' . $link->shot_slug),
+                    'expires_at' => $link->expires_at?->toDateString(),
                     'status' => 'Active',
                     'is_premium_slug' => (bool) $link->is_premium_slug,
                     'premium_slug_renews_at' => $premiumSlugSubscription['date'] ?? null,

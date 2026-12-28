@@ -28,8 +28,10 @@
         "printWidth": 112
     },
     "dependencies": {
+        "date-fns": "^4.4.0",
         "prettier": "^3.3.3",
-        "qrcode": "^1.5.4"
+        "qrcode": "^1.5.4",
+        "react-day-picker": "^10.0.3"
     },
     "optionalDependencies": {
         "@rollup/rollup-darwin-arm64": "^4.69.3"

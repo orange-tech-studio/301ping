@@ -22,6 +22,10 @@ export default function ProtectedLink({ slug }) {
             window.location.assign(data.url)
         } catch (err) {
             setPassword("")
+            if (err.response?.status === 410) {
+                window.location.reload()
+                return
+            }
             setError(
                 err.response?.status === 429
                     ? t("Too many attempts. Please try again later.")
