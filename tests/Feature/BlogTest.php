@@ -3,7 +3,17 @@
 test('blog index lists posts newest first', function () {
     $this->get('/blog')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Index')
-        ->where('posts.0.slug', 'how-to-fix-broken-short-links'));
+        ->where('posts.0.slug', 'password-protected-links-guide'));
+});
+
+test('password protected links article is published with its guidance and links', function () {
+    $this->get('/blog/password-protected-links-guide')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'Password-Protected Links: How to Share Links Securely in 2027')
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/services/password-protected-links"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'the destination itself'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/your-qr-code-is-forever-your-url-isnt"')));
 });
 
 test('2027 URL shortener comparison renders its metadata and five tools', function () {
