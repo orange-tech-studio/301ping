@@ -7,6 +7,7 @@ import DangerButton from "@/Components/DangerButton"
 import SecondaryButton from "@/Components/SecondaryButton"
 import { Link } from "@inertiajs/react"
 import SeoHead from "@/Components/SeoHead"
+import { endOfDay, isPast, parseISO } from "date-fns"
 import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
@@ -521,9 +522,34 @@ export default function Links({ auth }) {
                                                         </td>
 
                                                         <td className="whitespace-nowrap px-5 py-5 align-top font-mono text-xs text-muted">
-                                                            {link.premium_slug_renews_at
-                                                                ? formatDate(link.premium_slug_renews_at)
-                                                                : "—"}
+                                                            <div className="space-y-1">
+                                                                {link.premium_slug_renews_at && (
+                                                                    <span className="block">
+                                                                        Renews:{" "}
+                                                                        {formatDate(
+                                                                            link.premium_slug_renews_at
+                                                                        )}
+                                                                    </span>
+                                                                )}
+                                                                {link.expires_at && (
+                                                                    <span
+                                                                        className={`block ${
+                                                                            isPast(
+                                                                                endOfDay(
+                                                                                    parseISO(link.expires_at)
+                                                                                )
+                                                                            )
+                                                                                ? "text-red-700"
+                                                                                : "text-ink"
+                                                                        }`}
+                                                                    >
+                                                                        Expires: {formatDate(link.expires_at)}
+                                                                    </span>
+                                                                )}
+                                                                {!link.premium_slug_renews_at &&
+                                                                    !link.expires_at &&
+                                                                    "—"}
+                                                            </div>
                                                         </td>
 
                                                         <td className="px-5 py-5 align-top">

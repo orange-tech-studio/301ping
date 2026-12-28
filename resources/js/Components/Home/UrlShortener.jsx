@@ -4,6 +4,7 @@ import GuestClaimModal from "@/Components/GuestClaimModal"
 import { useTranslation } from "@/i18n"
 import { usePage } from "@inertiajs/react"
 import PasswordProtection from "@/Components/PasswordProtection"
+import LinkExpiration from "@/Components/LinkExpiration"
 import axios from "axios"
 
 const getCharacterCount = (value) => [...value].length
@@ -345,12 +346,15 @@ export default function UrlShortener({ onSuccess, home = false } = {}) {
                             )}
                         </div>
                         {shortUrl && linkId && (
-                            <PasswordProtection
-                                key={linkId}
-                                linkId={linkId}
-                                initiallyProtected={isPasswordProtected}
-                                user={user}
-                            />
+                            <>
+                                <PasswordProtection
+                                    key={`password-${linkId}`}
+                                    linkId={linkId}
+                                    initiallyProtected={isPasswordProtected}
+                                    user={user}
+                                />
+                                <LinkExpiration key={`expiration-${linkId}`} linkId={linkId} user={user} />
+                            </>
                         )}
                     </div>
                 </div>

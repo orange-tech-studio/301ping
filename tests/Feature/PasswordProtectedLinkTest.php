@@ -91,6 +91,58 @@ test('password attempts are rate limited and unprotected links cannot be unlocke
     $this->postJson('/s/secure/unlock', ['password' => 'secret'])->assertTooManyRequests();
 });
 
+test('only the owner can set and remove a link expiry', function () {
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+    $link = Hyperlink::factory()->create(['user_id' => $owner->id]);
+    $endpoint = "/service/links/{$link->id}/expiration";
+    $expiresAt = now()->addDay()->toDateString();
+
+    $this->patchJson($endpoint, ['expires_at' => $expiresAt])->assertUnauthorized();
+    $this->actingAs($other)->patchJson($endpoint, ['expires_at' => $expiresAt])->assertForbidden();
+    $this->actingAs($owner)->patchJson($endpoint, ['expires_at' => $expiresAt])
+        ->assertOk()
+        ->assertJsonPath('expires_at', fn ($value) => $value !== null);
+
+    expect($link->fresh()->expires_at)->not->toBeNull();
+
+    $this->patchJson($endpoint, ['expires_at' => now()->subDay()->toDateString()])
+        ->assertUnprocessable();
+    $this->patchJson($endpoint, ['expires_at' => null])->assertOk()->assertJson(['expires_at' => null]);
+    expect($link->fresh()->expires_at)->toBeNull();
+});
+
+test('expired links show an expired page without visiting the destination', function () {
+    Queue::fake();
+    $link = Hyperlink::factory()->create([
+        'url' => 'https://example.com/expired',
+        'shot_slug' => 'expired',
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/expired')
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertInertia(fn (Assert $page) => $page->component('ExpiredLink'));
+
+    expect($link->fresh()->visits)->toBe(0);
+    Queue::assertNotPushed(RecordAnalyticsJob::class);
+});
+
+test('expired protected links cannot be unlocked', function () {
+    $link = Hyperlink::factory()->create([
+        'shot_slug' => 'expired-secure',
+        'password_hash' => Hash::make('secret'),
+        'expires_at' => now()->subMinute(),
+    ]);
+
+    $this->postJson('/s/expired-secure/unlock', ['password' => 'secret'])
+        ->assertStatus(410)
+        ->assertJson(['expired' => true]);
+
+    expect($link->fresh()->visits)->toBe(0);
+});
+
 test('a guest can claim a generated link and then protect it', function () {
     $token = Str::random(64);
     $response = $this->withCredentials()->withUnencryptedCookie(GuestSessionService::COOKIE_NAME, $token)
