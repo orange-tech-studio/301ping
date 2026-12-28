@@ -281,12 +281,13 @@ export default function Show({ post }) {
                                             </div>
                                             <div className="mt-4 flex flex-wrap gap-2">
                                                 {post.tags.map((tag) => (
-                                                    <span
+                                                    <Link
                                                         key={tag}
-                                                        className="border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted"
+                                                        href={`${route("blog.index")}?tag=${encodeURIComponent(tag)}`}
+                                                        className="border border-line px-3 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-ink hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                                                     >
                                                         #{tag}
-                                                    </span>
+                                                    </Link>
                                                 ))}
                                             </div>
                                         </section>

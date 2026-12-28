@@ -6,6 +6,14 @@ test('blog index lists posts newest first', function () {
         ->where('posts.0.slug', 'password-protected-links-guide'));
 });
 
+test('blog index filters posts by tag', function () {
+    $this->get('/blog?tag=custom-url-shortener')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Index')
+        ->where('posts', fn ($posts) => $posts->every(
+            fn (array $post) => in_array('custom-url-shortener', $post['tags'], true)
+        )));
+});
+
 test('password protected links article is published with its guidance and links', function () {
     $this->get('/blog/password-protected-links-guide')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')

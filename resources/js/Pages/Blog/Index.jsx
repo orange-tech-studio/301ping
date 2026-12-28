@@ -11,9 +11,10 @@ import { useState } from "react"
 
 export default function Index({ posts }) {
     const [search, setSearch] = useState("")
-    const { props } = usePage()
+    const { props, url } = usePage()
     const user = props.auth?.user
     const siteUrl = (props.siteUrl || "").replace(/\/+$/, "")
+    const selectedTag = new URL(url, "http://localhost").searchParams.get("tag")?.trim() || ""
     const query = search.trim().toLocaleLowerCase()
     const filteredPosts = query
         ? posts.filter((post) =>
@@ -22,7 +23,7 @@ export default function Index({ posts }) {
               )
           )
         : posts
-    const title = "Blog"
+    const title = selectedTag ? `Articles tagged ${selectedTag}` : "Blog"
     const description =
         "Explore practical guides, product updates, and ideas for managing short links, QR codes, and online campaigns. Learn how to create more useful links and keep them working."
 
@@ -71,6 +72,34 @@ export default function Index({ posts }) {
                 </section>
 
                 <section className="mx-auto max-w-grid px-6 py-12 md:px-10 lg:px-16">
+                    {selectedTag && (
+                        <div className="relative mb-10 overflow-hidden border border-ink bg-ink px-5 py-5 text-paper shadow-[6px_6px_0_theme(colors.accent.DEFAULT)] sm:px-7 sm:py-6">
+                            <div className="pointer-events-none absolute -right-4 -top-8 font-editorial text-8xl leading-none text-white/10">
+                                #
+                            </div>
+                            <div className="relative flex flex-wrap items-end justify-between gap-6">
+                                <div>
+                                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
+                                        Filtered collection
+                                    </p>
+                                    <p className="mt-2 font-editorial text-4xl leading-none sm:text-5xl">
+                                        #{selectedTag}
+                                    </p>
+                                    <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
+                                        {posts.length} {posts.length === 1 ? "article" : "articles"} with this
+                                        tag
+                                    </p>
+                                </div>
+                                <Link
+                                    href={route("blog.index")}
+                                    aria-label="Clear tag filter and view all articles"
+                                    className="inline-flex items-center border border-white/40 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                >
+                                    Clear filter <span className="ml-2 text-accent">×</span>
+                                </Link>
+                            </div>
+                        </div>
+                    )}
                     {posts.length === 0 ? (
                         <p className="text-muted">No articles published yet. Check back soon.</p>
                     ) : (
