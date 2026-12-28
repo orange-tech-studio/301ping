@@ -42,6 +42,18 @@ test('broken short link article is published with its metadata and internal link
         ->where('post.html', fn ($html) => str_contains($html, 'href="/services/broken-destinations"')));
 });
 
+test('premium short links article is published with its metadata and links', function () {
+    $this->get('/blog/premium-short-links-guide')->assertOk()->assertInertia(fn ($page) => $page
+        ->component('Blog/Show')
+        ->where('post.title', 'Premium Short Links Explained | 3 & 4 Character URLs')
+        ->where('post.description', 'Discover premium short links, how to get a 3 or 4 character URL, and when a memorable short address is worth it for your business or personal brand.')
+        ->where('post.date_formatted', 'December, 21 2026')
+        ->where('post.tags', ['premium-short-links', 'premium-url-shortener', 'short-vanity-url', 'three-character-url', 'four-character-short-link', 'custom-short-url', 'branded-short-links'])
+        ->where('post.html', fn ($html) => str_contains($html, '<table>'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/services/premium-short-links"'))
+        ->where('post.html', fn ($html) => str_contains($html, 'href="/blog/custom-url-shortener-guide"')));
+});
+
 test('short link tracking article renders its metadata, comparison, and internal links', function () {
     $this->get('/blog/track-short-links-click-analytics-utm')->assertOk()->assertInertia(fn ($page) => $page
         ->component('Blog/Show')
@@ -110,6 +122,7 @@ test('sitemap includes blog pages', function () {
         ->assertSee('<loc>https://301p.ing/blog/custom-url-shortener-guide</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/are-url-shorteners-safe</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/best-url-shorteners-2027</loc>', false)
+        ->assertSee('<loc>https://301p.ing/blog/premium-short-links-guide</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/track-short-links-click-analytics-utm</loc>', false)
         ->assertSee('<loc>https://301p.ing/blog/url-shortener-api</loc>', false);
 });
