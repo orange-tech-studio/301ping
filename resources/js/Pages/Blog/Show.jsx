@@ -1,4 +1,5 @@
 import { Link, usePage } from "@inertiajs/react"
+import { useMemo, useState } from "react"
 import Header from "@/Components/Header.jsx"
 import Footer from "@/Components/Footer.jsx"
 import SeoHead from "@/Components/SeoHead"
@@ -8,11 +9,58 @@ import CopyLinkButton from "@/Components/CopyLinkButton"
 import { formatDate } from "@/Utils/date"
 
 export default function Show({ post }) {
+    const [fontSize, setFontSize] = useState("default")
+    const [readingTheme, setReadingTheme] = useState("light")
+    const [wideLayout, setWideLayout] = useState(false)
     const { props } = usePage()
     const user = props.auth?.user
     const siteUrl = (props.siteUrl || "").replace(/\/+$/, "")
     const url = `${siteUrl}/blog/${post.slug}`
     const image = post.image || `${siteUrl}/android-chrome-512x512.png`
+    const { contentHtml, headings } = useMemo(() => {
+        if (typeof window === "undefined") {
+            return { contentHtml: post.html, headings: [] }
+        }
+
+        const document = new DOMParser().parseFromString(post.html, "text/html")
+        const usedIds = new Set()
+        const headings = Array.from(document.querySelectorAll("h2, h3, h4")).map((heading) => {
+            const baseId =
+                heading.textContent
+                    ?.toLocaleLowerCase()
+                    .trim()
+                    .replace(/[^\p{L}\p{N}]+/gu, "-")
+                    .replace(/^-+|-+$/g, "") || "section"
+            let id = baseId
+            let suffix = 2
+
+            while (usedIds.has(id)) {
+                id = `${baseId}-${suffix}`
+                suffix += 1
+            }
+
+            usedIds.add(id)
+            heading.id = id
+
+            return { id, level: heading.tagName.toLocaleLowerCase(), title: (heading.textContent || "").trim() }
+        })
+
+        return { contentHtml: document.body.innerHTML, headings }
+    }, [post.html])
+
+    const readingThemeClass = {
+        light: "",
+        dark: "blog-reading-dark"
+    }[readingTheme]
+    const readingSurfaceClass = {
+        light: "bg-paper/95",
+        dark: "bg-[#171717]/95"
+    }[readingTheme]
+    const fontSizeClass = {
+        small: "blog-reading-small",
+        default: "",
+        large: "blog-reading-large"
+    }[fontSize]
 
     const structuredData = {
         "@context": "https://schema.org",
@@ -63,7 +111,9 @@ export default function Show({ post }) {
             />
             <Header isAuthenticated={!!user} user={user} />
 
-            <main className="bg-paper font-grotesk text-ink">
+            <main
+                className={`blog-reading-page ${readingTheme === "light" ? "bg-paper" : ""} font-grotesk text-ink ${readingThemeClass}`}
+            >
                 <article>
                     <header className="border-b border-line">
                         <div className="mx-auto max-w-grid px-6 pb-12 pt-16 md:px-10 md:pt-20 lg:px-16">
@@ -124,13 +174,102 @@ export default function Show({ post }) {
                                             </div>
                                         )}
                                     </dl>
-                                    <div className="mt-5">
-                                        <CopyLinkButton url={url} primary />
-                                    </div>
+                                    {headings.length > 0 && (
+                                        <nav
+                                            aria-labelledby="table-of-contents-heading"
+                                            className="mt-8 border-t border-ink pt-5"
+                                        >
+                                            <h2
+                                                id="table-of-contents-heading"
+                                                className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
+                                            >
+                                                On this page
+                                            </h2>
+                                            <ol className="mt-3 space-y-2 border-l border-line pl-3">
+                                                {headings.map((heading) => (
+                                                    <li key={heading.id}>
+                                                        <a
+                                                            href={`#${heading.id}`}
+                                                            className={`block text-sm leading-snug text-muted transition-colors hover:text-accent-dark ${
+                                                                heading.level === "h4" ? "pl-3 text-xs" : ""
+                                                            }`}
+                                                        >
+                                                            {heading.title}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ol>
+                                        </nav>
+                                    )}
                                 </div>
                             </aside>
 
                             <div className="lg:col-span-8 lg:col-start-5">
+                                <div
+                                    className={`fixed bottom-4 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 flex-wrap items-center justify-center gap-2 border border-line ${readingSurfaceClass} px-3 py-3 shadow-[0_8px_30px_rgb(17_17_17_/_12%)] backdrop-blur sm:bottom-6`}
+                                    aria-label="Reading tools"
+                                >
+                                    <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                        Read
+                                    </span>
+                                    <div
+                                        className="flex items-center border border-line"
+                                        aria-label="Font size"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={() => setFontSize("small")}
+                                            aria-label="Use smaller text"
+                                            aria-pressed={fontSize === "small"}
+                                            className="h-10 min-w-10 px-2 font-mono text-sm transition-colors hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            A−
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFontSize("default")}
+                                            aria-label="Use default text size"
+                                            aria-pressed={fontSize === "default"}
+                                            className="h-10 min-w-10 border-x border-line px-2 font-mono text-base transition-colors hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            A
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setFontSize("large")}
+                                            aria-label="Use larger text"
+                                            aria-pressed={fontSize === "large"}
+                                            className="h-10 min-w-10 px-2 font-mono text-lg transition-colors hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            A+
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setReadingTheme(readingTheme === "dark" ? "light" : "dark")
+                                        }
+                                        aria-label={`Switch to ${readingTheme === "dark" ? "light" : "dark"} mode`}
+                                        className="inline-flex h-10 items-center gap-2 border border-line px-3 text-sm font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                    >
+                                        <span aria-hidden="true">{readingTheme === "dark" ? "☼" : "◐"}</span>
+                                        <span className="hidden sm:inline">
+                                            {readingTheme === "dark" ? "Light mode" : "Dark mode"}
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setWideLayout(!wideLayout)}
+                                        aria-label={`${wideLayout ? "Use comfortable" : "Use wider"} reading width`}
+                                        aria-pressed={wideLayout}
+                                        className="hidden h-10 items-center border border-line px-3 text-sm font-semibold transition-colors hover:border-ink hover:bg-ink hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex"
+                                    >
+                                        {wideLayout ? "Comfortable width" : "Wider width"}
+                                    </button>
+                                    <div className="ml-auto">
+                                        <CopyLinkButton url={url} primary />
+                                    </div>
+                                </div>
                                 {post.image && (
                                     <img
                                         src={post.image}
@@ -152,8 +291,8 @@ export default function Show({ post }) {
                                     </video>
                                 )}
                                 <div
-                                    className="blog-content max-w-3xl"
-                                    dangerouslySetInnerHTML={{ __html: post.html }}
+                                    className={`blog-content ${fontSizeClass} ${wideLayout ? "max-w-4xl" : "max-w-3xl"}`}
+                                    dangerouslySetInnerHTML={{ __html: contentHtml }}
                                 />
                                 <div className="mt-14 border-t border-ink pt-6">
                                     <Link

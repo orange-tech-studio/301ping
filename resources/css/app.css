@@ -73,6 +73,47 @@ html[lang="ar"] code {
     font-size: 1.0625rem;
     line-height: 1.8;
 }
+.blog-content h2,
+.blog-content h3,
+.blog-content h4 {
+    scroll-margin-top: 5rem;
+}
+.blog-reading-small {
+    font-size: 0.96875rem;
+}
+.blog-reading-large {
+    font-size: 1.1875rem;
+}
+.blog-reading-dark {
+    background: #171717;
+    color: #f5f3ed;
+}
+.blog-reading-dark .border-line {
+    border-color: #3a3a3a;
+}
+.blog-reading-dark .border-ink {
+    border-color: #f5f3ed;
+}
+.blog-reading-dark .text-ink,
+.blog-reading-dark .blog-content h2,
+.blog-reading-dark .blog-content h3,
+.blog-reading-dark .blog-content h4,
+.blog-reading-dark .blog-content strong,
+.blog-reading-dark .blog-content blockquote {
+    color: #f5f3ed;
+}
+.blog-reading-dark .text-muted,
+.blog-reading-dark .blog-content p,
+.blog-reading-dark .blog-content li {
+    color: #c7c2b8;
+}
+.blog-reading-dark .blog-content a {
+    color: #f5f3ed;
+}
+.blog-reading-dark .blog-content code {
+    background: #252525;
+    color: #f5f3ed;
+}
 .blog-content > * + * {
     margin-top: 1.25rem;
 }
