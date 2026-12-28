@@ -213,7 +213,8 @@ export default function LinkExpiration({ linkId, initiallyExpiresAt = null, user
                 show={showRegistration}
                 onClose={() => setShowRegistration(false)}
                 title="Create an account to set an expiry"
-                description="Register or log in, claim your link, then open its details to set an expiry date. Your expiry date has not been saved."
+                description="Register or log in, claim your link, then open its details to set an expiry date."
+                warning="Your expiry date has not been saved."
             />
             {showPicker &&
                 createPortal(

@@ -5,7 +5,7 @@ import GoogleAuthButton from "@/Components/GoogleAuthButton"
 import Modal from "@/Components/Modal"
 import { useTranslation } from "@/i18n"
 
-export default function GuestClaimModal({ show, count, onClose, title, description }) {
+export default function GuestClaimModal({ show, count, onClose, title, description, warning }) {
     const [email, setEmail] = useState("")
     const emailId = useId()
     const { language, t } = useTranslation()
@@ -62,6 +62,14 @@ export default function GuestClaimModal({ show, count, onClose, title, descripti
                               }
                           )}
                 </p>
+                {warning && (
+                    <p
+                        role="alert"
+                        className="mt-3 border-l-4 border-accent bg-accent/10 px-3 py-2 font-grotesk text-sm font-semibold leading-relaxed text-ink"
+                    >
+                        {t(warning)}
+                    </p>
+                )}
                 <form onSubmit={continueWithEmail} className="mt-6">
                     <label
                         htmlFor={emailId}
