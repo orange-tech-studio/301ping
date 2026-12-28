@@ -88,11 +88,25 @@ html[lang="ar"] code {
     background: #171717;
     color: #f5f3ed;
 }
+.blog-reading-dark.text-ink {
+    color: #f5f3ed;
+}
+.blog-reading-dark h1,
+.blog-reading-dark h2,
+.blog-reading-dark h3,
+.blog-reading-dark h4,
+.blog-reading-dark h5,
+.blog-reading-dark h6 {
+    color: #f5f3ed;
+}
 .blog-sidebar-panel {
     background: rgb(255 255 255 / 30%);
 }
 .blog-reading-dark .blog-sidebar-panel {
     background: rgb(255 255 255 / 5%);
+}
+.blog-reading-dark .blog-sidebar-panel h2 {
+    color: #f5f3ed;
 }
 .blog-reading-dark .border-line {
     border-color: #3a3a3a;
