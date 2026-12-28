@@ -88,6 +88,12 @@ html[lang="ar"] code {
     background: #171717;
     color: #f5f3ed;
 }
+.blog-sidebar-panel {
+    background: rgb(255 255 255 / 30%);
+}
+.blog-reading-dark .blog-sidebar-panel {
+    background: rgb(255 255 255 / 5%);
+}
 .blog-reading-dark .border-line {
     border-color: #3a3a3a;
 }

@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Header from "@/Components/Header.jsx"
 import Footer from "@/Components/Footer.jsx"
 import SeoHead from "@/Components/SeoHead"
@@ -12,6 +12,7 @@ export default function Show({ post }) {
     const [fontSize, setFontSize] = useState("default")
     const [readingTheme, setReadingTheme] = useState("light")
     const [wideLayout, setWideLayout] = useState(false)
+    const [activeHeading, setActiveHeading] = useState()
     const { props } = usePage()
     const user = props.auth?.user
     const siteUrl = (props.siteUrl || "").replace(/\/+$/, "")
@@ -61,6 +62,30 @@ export default function Show({ post }) {
         default: "",
         large: "blog-reading-large"
     }[fontSize]
+
+    useEffect(() => {
+        setActiveHeading(headings[0]?.id)
+
+        if (headings.length === 0) return undefined
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visibleHeading = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+
+                if (visibleHeading) setActiveHeading(visibleHeading.target.id)
+            },
+            { rootMargin: "-12% 0px -72% 0px", threshold: 0 }
+        )
+
+        headings.forEach(({ id }) => {
+            const heading = document.getElementById(id)
+            if (heading) observer.observe(heading)
+        })
+
+        return () => observer.disconnect()
+    }, [headings])
 
     const structuredData = {
         "@context": "https://schema.org",
@@ -116,7 +141,7 @@ export default function Show({ post }) {
             >
                 <article>
                     <header className="border-b border-line">
-                        <div className="mx-auto max-w-grid px-6 pb-12 pt-16 md:px-10 md:pt-20 lg:px-16">
+                        <div className="mx-auto max-w-[1560px] px-6 pb-12 pt-16 md:px-10 md:pt-20 lg:px-16">
                             <Reveal className="mb-8 flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted md:mb-12">
                                 <Link
                                     href={route("blog.index")}
@@ -138,68 +163,133 @@ export default function Show({ post }) {
                         </div>
                     </header>
 
-                    <div className="mx-auto max-w-grid px-6 py-12 md:px-10 md:py-16 lg:px-16">
+                    <div className="mx-auto max-w-[1560px] px-6 py-12 md:px-10 md:py-16 lg:px-16">
                         <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-12">
-                            <aside className="lg:col-span-3">
+                            <aside className="lg:col-span-4">
                                 <div className="lg:sticky lg:top-8">
-                                    <dl className="border-t border-ink font-mono text-[11px] uppercase tracking-[0.16em]">
-                                        {[
-                                            ["Author", post.author],
-                                            [
-                                                "Published",
-                                                <time key="d" dateTime={post.date}>
-                                                    {formatDate(post.date_formatted)}
-                                                </time>
-                                            ],
-                                            ["Reading time", `${post.reading_time} min`]
-                                        ].map(([label, value]) => (
-                                            <div key={label} className="border-b border-line py-4">
-                                                <dt className="text-muted">{label}</dt>
-                                                <dd className="mt-1 text-ink">{value}</dd>
-                                            </div>
-                                        ))}
-                                        {post.tags.length > 0 && (
-                                            <div className="border-b border-line py-4">
-                                                <dt className="text-muted">Tags</dt>
-                                                <dd className="mt-2 flex flex-wrap gap-2">
-                                                    {post.tags.map((tag) => (
-                                                        <span
-                                                            key={tag}
-                                                            className="border border-line px-2 py-1 normal-case tracking-normal"
-                                                        >
-                                                            #{tag}
-                                                        </span>
-                                                    ))}
-                                                </dd>
-                                            </div>
-                                        )}
-                                    </dl>
+                                    <section className="blog-sidebar-panel border border-line p-4">
+                                        <div className="border-b border-line pb-3">
+                                            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-dark">
+                                                Details
+                                            </p>
+                                            <h2 className="mt-1 font-editorial text-2xl leading-none text-ink">
+                                                Article info
+                                            </h2>
+                                        </div>
+                                        <dl className="font-mono text-[11px] uppercase tracking-[0.16em]">
+                                            {[
+                                                ["Author", post.author],
+                                                [
+                                                    "Published",
+                                                    <time key="d" dateTime={post.date}>
+                                                        {formatDate(post.date_formatted)}
+                                                    </time>
+                                                ],
+                                                ["Reading time", `${post.reading_time} min`]
+                                            ].map(([label, value]) => (
+                                                <div
+                                                    key={label}
+                                                    className="border-b border-line py-4 last:border-b-0 last:pb-0"
+                                                >
+                                                    <dt className="text-muted">{label}</dt>
+                                                    <dd className="mt-1 text-ink">{value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </section>
                                     {headings.length > 0 && (
                                         <nav
                                             aria-labelledby="table-of-contents-heading"
-                                            className="mt-8 border-t border-ink pt-5"
+                                            className="blog-sidebar-panel mt-8 border border-line p-4"
                                         >
-                                            <h2
-                                                id="table-of-contents-heading"
-                                                className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted"
-                                            >
-                                                On this page
-                                            </h2>
-                                            <ol className="mt-3 space-y-2 border-l border-line pl-3">
+                                            <div className="flex items-end justify-between gap-4 border-b border-line pb-3">
+                                                <div>
+                                                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-dark">
+                                                        Guide
+                                                    </p>
+                                                    <h2
+                                                        id="table-of-contents-heading"
+                                                        className="mt-1 font-editorial text-2xl leading-none text-ink"
+                                                    >
+                                                        On this page
+                                                    </h2>
+                                                </div>
+                                                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                                    {String(headings.length).padStart(2, "0")} sections
+                                                </span>
+                                            </div>
+                                            <ol className="mt-4 space-y-1">
                                                 {headings.map((heading) => (
-                                                    <li key={heading.id}>
+                                                    <li key={heading.id} className="relative">
                                                         <a
                                                             href={`#${heading.id}`}
-                                                            className={`block text-sm leading-snug text-muted transition-colors hover:text-accent-dark ${
-                                                                heading.level === "h4" ? "pl-3 text-xs" : ""
+                                                            aria-current={
+                                                                activeHeading === heading.id
+                                                                    ? "location"
+                                                                    : undefined
+                                                            }
+                                                            className={`group flex items-start gap-3 py-2 text-sm leading-snug transition-colors hover:text-accent-dark ${
+                                                                heading.level === "h3"
+                                                                    ? "pl-4"
+                                                                    : heading.level === "h4"
+                                                                      ? "pl-8 text-xs"
+                                                                      : ""
+                                                            } ${
+                                                                activeHeading === heading.id
+                                                                    ? "text-ink"
+                                                                    : "text-muted"
                                                             }`}
                                                         >
-                                                            {heading.title}
+                                                            <span
+                                                                className={`mt-0.5 font-mono text-[10px] ${
+                                                                    activeHeading === heading.id
+                                                                        ? "text-accent-dark"
+                                                                        : "text-muted"
+                                                                }`}
+                                                                aria-hidden="true"
+                                                            >
+                                                                {String(headings.indexOf(heading) + 1).padStart(
+                                                                    2,
+                                                                    "0"
+                                                                )}
+                                                            </span>
+                                                            <span className="relative">
+                                                                {heading.title}
+                                                                <span
+                                                                    className={`absolute -bottom-0.5 left-0 h-px bg-accent transition-all ${
+                                                                        activeHeading === heading.id
+                                                                            ? "w-full"
+                                                                            : "w-0 group-hover:w-full"
+                                                                    }`}
+                                                                />
+                                                            </span>
                                                         </a>
                                                     </li>
                                                 ))}
                                             </ol>
                                         </nav>
+                                    )}
+                                    {post.tags.length > 0 && (
+                                        <section className="blog-sidebar-panel mt-8 border border-line p-4">
+                                            <div className="border-b border-line pb-3">
+                                                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent-dark">
+                                                    Explore
+                                                </p>
+                                                <h2 className="mt-1 font-editorial text-2xl leading-none text-ink">
+                                                    Tags
+                                                </h2>
+                                            </div>
+                                            <div className="mt-4 flex flex-wrap gap-2">
+                                                {post.tags.map((tag) => (
+                                                    <span
+                                                        key={tag}
+                                                        className="border border-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted"
+                                                    >
+                                                        #{tag}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </section>
                                     )}
                                 </div>
                             </aside>
