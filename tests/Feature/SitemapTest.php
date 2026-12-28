@@ -22,6 +22,7 @@ test('sitemap lists public pages and excludes account pages', function () {
         ->assertSee('<loc>https://301p.ing/services/broken-destinations</loc>', false)
         ->assertSee('<loc>https://301p.ing/services/edit-destination</loc>', false)
         ->assertSee('<loc>https://301p.ing/services/password-protected-links</loc>', false)
+        ->assertSee('<loc>https://301p.ing/services/link-expiration</loc>', false)
         ->assertSee('<loc>https://301p.ing/services/premium-short-links</loc>', false)
         ->assertDontSee('/login', false)
         ->assertDontSee('/dashboard', false);

@@ -21,6 +21,29 @@ const services = {
             }
         ]
     },
+    "link-expiration": {
+        heading: "Give every shared link the right lifespan.",
+        connections: [
+            {
+                service: "edit-destination",
+                title: "Change the page before it expires.",
+                description:
+                    "Update where the short link leads while keeping its expiry date and shared address."
+            },
+            {
+                service: "link-tags",
+                title: "Keep timed links organized.",
+                description:
+                    "Tag event, launch, and offer links so you can find and update them before they close."
+            },
+            {
+                service: "qr-code-logo",
+                title: "Print once, control the destination.",
+                description:
+                    "Use a QR code for a timed campaign and let the short link decide when access ends."
+            }
+        ]
+    },
     "custom-links": {
         heading: "Start with a link people remember.",
         connections: [
@@ -246,6 +269,12 @@ const serviceDetails = {
     "password-protected-links": {
         label: "Password protection",
         route: "services.password-protected-links",
+        workspaceRoute: "links",
+        workspaceAction: "Manage your links"
+    },
+    "link-expiration": {
+        label: "Link expiration",
+        route: "services.link-expiration",
         workspaceRoute: "links",
         workspaceAction: "Manage your links"
     }

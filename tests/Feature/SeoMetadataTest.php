@@ -32,6 +32,7 @@ it('renders search metadata for every service page', function (string $path, str
     ['/services/broken-destinations', 'Broken Link Monitoring for Short URLs', 'Monitor short-link destinations for broken pages with recurring checks. Review flagged URLs, update destinations, and keep shared links working. See limits.'],
     ['/services/edit-destination', 'Edit Short Link Destinations', 'Edit a short link destination without changing its public URL. Keep shared links and QR codes working when campaigns change. Update it in 301 Ping today.'],
     ['/services/password-protected-links', 'Password Protected Short Links', 'Password protect short links so visitors enter a password before continuing to a destination. Manage links in your account, explore plan details, and start now.'],
+    ['/services/link-expiration', 'Short Link Expiration', 'Set an expiry date for short links and let them close automatically when the date passes. Manage time-sensitive links for events, offers, forms, and temporary resources.'],
     ['/services/premium-short-links', 'Premium Short Links', 'Get a premium short link with a distinctive three- or four-character slug. Reserve a memorable address for campaigns, portfolios, or your brand with 301 Ping.'],
 ]);
 
@@ -47,6 +48,7 @@ it('renders a self-referencing canonical url without a stray query string', func
     '/services/qr-code-logo',
     '/services/broken-destinations',
     '/services/password-protected-links',
+    '/services/link-expiration',
     '/services/premium-short-links',
     '/terms',
     '/refund-policy',
@@ -63,6 +65,12 @@ it('renders the premium short links service page', function () {
     $this->get('/services/premium-short-links')
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/PremiumShortLinks'));
+});
+
+it('renders the link expiration service page', function () {
+    $this->get('/services/link-expiration')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Services/LinkExpiration'));
 });
 
 it('renders product offers in the pricing response', function () {

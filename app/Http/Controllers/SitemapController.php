@@ -28,6 +28,7 @@ class SitemapController extends Controller
             'services.broken-destinations',
             'services.edit-destination',
             'services.password-protected-links',
+            'services.link-expiration',
             'services.premium-short-links',
             'privacy',
             'terms',
