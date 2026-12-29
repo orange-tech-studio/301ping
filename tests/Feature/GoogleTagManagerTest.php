@@ -10,7 +10,9 @@ it('includes analytics scripts only in production', function (string $environmen
         $response->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-TXQRR8MX', false)
             ->assertSee("gtag('js', new Date());", false)
             ->assertSee('https://cloud.umami.is/script.js', false)
-            ->assertSee('3c509567-0d86-4a80-bf53-a796c06d390a', false);
+            ->assertSee('3c509567-0d86-4a80-bf53-a796c06d390a', false)
+            ->assertSee('data-before-send="umamiBeforeSend"', false)
+            ->assertSee('/^\/admin(\/|$)/.test(path) ? false : payload', false);
     } else {
         $response->assertDontSee('googletagmanager.com', false)
             ->assertDontSee('window.dataLayer', false)
