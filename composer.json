@@ -19,6 +19,7 @@
         "laravel/tinker": "^3.0",
         "league/commonmark": "^2.10",
         "panphp/pan": "^0.1.10",
+        "sentry/sentry-laravel": "^4.32",
         "symfony/yaml": "^8.1",
         "tightenco/ziggy": "^2.6"
     },

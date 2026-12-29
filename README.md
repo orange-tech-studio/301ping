@@ -124,6 +124,16 @@ php artisan blog:publish-devto what-is-a-url-shortener
 
 The post is saved as a draft on dev.to by default; pass `--publish` to publish it immediately, and `--series=` to group it under a dev.to series. Set `DEVTO_API_KEY` (and optionally `DEVTO_ORGANIZATION_ID`) in `.env` before running the command.
 
+## Error monitoring with Sentry
+
+The backend ([`sentry/sentry-laravel`](config/sentry.php)) and the React frontend ([`@sentry/react`](resources/js/instrument.js)) report errors, traces, logs, Session Replay, and scheduled-task check-ins to [Sentry](https://sentry.io). Both stay disabled until their DSN is set in `.env`:
+
+- `SENTRY_LARAVEL_DSN` enables the backend; add `sentry_logs` to `LOG_STACK` and set `SENTRY_ENABLE_LOGS=true` to forward Laravel logs.
+- `VITE_SENTRY_DSN` enables the frontend. It is read at build time, so it must be set before `npm run build`.
+- `SENTRY_TRACES_SAMPLE_RATE` overrides the backend trace sample rate, which defaults to `0.1` in production and `1.0` elsewhere.
+- `SENTRY_RELEASE` tags events with a release.
+- `SENTRY_AUTH_TOKEN`, with `SENTRY_ORG` and `SENTRY_PROJECT`, makes `npm run build` upload source maps so production stack traces stay readable. Never commit the token.
+
 ## Future scope
 
 The following are potential directions for future development, not features currently offered:
