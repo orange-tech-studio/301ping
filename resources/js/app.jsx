@@ -1,6 +1,8 @@
+import "./instrument"
 import "./bootstrap"
 import "../css/app.css"
 
+import * as Sentry from "@sentry/react"
 import { createRoot } from "react-dom/client"
 import { createInertiaApp } from "@inertiajs/react"
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers"
@@ -20,12 +22,14 @@ createInertiaApp({
         const root = createRoot(el)
 
         root.render(
-            <LanguageProvider>
-                <ToastProvider>
-                    <App {...props} />
-                    <SiteNotice />
-                </ToastProvider>
-            </LanguageProvider>
+            <Sentry.ErrorBoundary>
+                <LanguageProvider>
+                    <ToastProvider>
+                        <App {...props} />
+                        <SiteNotice />
+                    </ToastProvider>
+                </LanguageProvider>
+            </Sentry.ErrorBoundary>
         )
     },
     progress: {

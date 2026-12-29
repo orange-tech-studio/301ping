@@ -10,7 +10,10 @@ export default function ExpiredLink() {
             <SeoHead title={t("Link expired")} description={t("This shortened link has expired.")} noindex />
             <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-grid flex-col sm:min-h-[calc(100vh-5rem)]">
                 <header className="flex items-center justify-between border-b border-line pb-5 sm:pb-6">
-                    <Link href={route("home")} className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    <Link
+                        href={route("home")}
+                        className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
                         <img src="/301ping.svg" alt="301 Ping" className="h-8 w-auto sm:h-9" />
                     </Link>
                     <span className="font-mono text-[10px] tracking-[0.16em] text-muted sm:text-xs">
@@ -50,14 +53,19 @@ export default function ExpiredLink() {
                         </div>
 
                         <div className="relative min-h-64 border-y-2 border-ink py-8 sm:min-h-72 sm:py-10 lg:border-y-0 lg:border-l-2 lg:pl-10">
-                            <div className="absolute right-0 top-0 h-3 w-3 bg-accent lg:left-8 lg:right-auto" aria-hidden="true" />
+                            <div
+                                className="absolute right-0 top-0 h-3 w-3 bg-accent lg:left-8 lg:right-auto"
+                                aria-hidden="true"
+                            />
                             <div className="flex h-full flex-col justify-between gap-12">
                                 <div>
                                     <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                                         {t("Redirect status")}
                                     </p>
                                     <div className="mt-5 flex items-center gap-4">
-                                        <span className="font-mono text-6xl leading-none text-ink sm:text-7xl">410</span>
+                                        <span className="font-mono text-6xl leading-none text-ink sm:text-7xl">
+                                            410
+                                        </span>
                                         <span className="max-w-28 text-sm leading-5 text-muted">
                                             {t("Gone from the routing map")}
                                         </span>
@@ -65,7 +73,9 @@ export default function ExpiredLink() {
                                 </div>
                                 <div className="border-t border-line pt-4">
                                     <p className="font-mono text-xs leading-5 text-muted">
-                                        {t("Short links are made to move people forward. This one has reached its end.")}
+                                        {t(
+                                            "Short links are made to move people forward. This one has reached its end."
+                                        )}
                                     </p>
                                 </div>
                             </div>

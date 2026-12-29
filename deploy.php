@@ -36,7 +36,7 @@ task('deploy:restartQueue', function () {
 });
 
 // Hooks
-after('deploy:update_code', 'deploy:build');
+after('deploy:shared', 'deploy:build');
 after('deploy:symlink', 'deploy:apiDocumentation');
 after('deploy:apiDocumentation', 'deploy:restartQueue');
 

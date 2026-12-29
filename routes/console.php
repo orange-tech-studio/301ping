@@ -1,6 +1,6 @@
 <?php
 
-Schedule::command('hyperlinks:ping redirect')->twiceDaily();
-Schedule::command('hyperlinks:ping redirectPlus')->everyTwoHours();
-Schedule::command('users:send-verification-reminders')->weekly();
-Schedule::command('premium-slug:sync')->daily();
+Schedule::command('hyperlinks:ping redirect')->twiceDaily()->sentryMonitor('hyperlinks-ping-redirect');
+Schedule::command('hyperlinks:ping redirectPlus')->everyTwoHours()->sentryMonitor('hyperlinks-ping-redirect-plus');
+Schedule::command('users:send-verification-reminders')->weekly()->sentryMonitor();
+Schedule::command('premium-slug:sync')->daily()->sentryMonitor();

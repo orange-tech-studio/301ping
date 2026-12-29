@@ -48,13 +48,13 @@ There are fewer possible three-character slugs than four-character slugs. Some n
 
 A regular custom short URL gives you a name you choose within the regular link rules and plan limits. A premium short link is specifically for a three- or four-character slug and requires a separate subscription.
 
-| Feature | Regular custom short URL | 301 Ping premium short link |
-| --- | --- | --- |
-| Slug length | Follows regular character and plan limits | Three or four characters |
-| Availability | Depends on the name you choose | Checked before checkout |
-| Cost | Included limits depend on your plan | Separate premium subscription |
-| Link management | Depends on your plan | Plan features and limits still apply |
-| Best suited to | Descriptive names for campaigns or projects | Compact addresses you will share repeatedly |
+| Feature         | Regular custom short URL                    | 301 Ping premium short link                 |
+| --------------- | ------------------------------------------- | ------------------------------------------- |
+| Slug length     | Follows regular character and plan limits   | Three or four characters                    |
+| Availability    | Depends on the name you choose              | Checked before checkout                     |
+| Cost            | Included limits depend on your plan         | Separate premium subscription               |
+| Link management | Depends on your plan                        | Plan features and limits still apply        |
+| Best suited to  | Descriptive names for campaigns or projects | Compact addresses you will share repeatedly |
 
 If a descriptive name is a better fit, see the [custom URL shortener guide](/blog/custom-url-shortener-guide). A longer name such as `/spring-menu` can be easier to understand than an abbreviation.
 
