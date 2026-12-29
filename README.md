@@ -2,97 +2,140 @@
     <img src="public/301ping.svg" alt="301 Ping logo" width="360">
 </p>
 
-# 301 Ping
+<h1 align="center">301 Ping</h1>
 
-301 Ping is a URL shortener for creating, sharing, and organizing compact links. Shorten a URL from the website, a browser extension, or the authenticated API. Registered users can manage their links, organize them with tags, generate QR codes, and track visits.
+<p align="center">
+    A reliable URL management platform for creating, securing, organizing, and monitoring short links.
+</p>
 
-## Features
+<p align="center">
+    <a href="https://301p.ing">Website</a>
+    ·
+    <a href="https://301p.ing/documentation/api">API documentation</a>
+    ·
+    <a href="https://github.com/msamgan/ms0">Repository</a>
+</p>
 
-### Shorten and share
+## Overview
 
-- Create a short link from the home page without an account, or while signed in.
-- Redirect visitors to the original destination and count each visit.
-- Return the existing short link when the same destination URL has already been shortened.
-- Copy short links to the clipboard from the link library.
-- Search your links by destination URL or short slug, filter by tag, and browse paginated results.
-- Download a high-resolution PNG QR code for a short link, with the 301 Ping logo embedded in the center.
+301 Ping provides a central platform for teams and individuals that need dependable short links without giving up control of their destinations. It combines link creation, redirect handling, access controls, organization, QR codes, analytics, billing, and an authenticated API in one application.
 
-### Browser extensions
+The platform is built for operational reliability and secure link delivery:
 
-Shorten the current page and copy its short link directly from the browser toolbar:
+- Guest and authenticated link creation
+- Persistent link ownership and account management
+- Password-protected and expiring destinations
+- Link health monitoring and destination management
+- Tags, search, filtering, and pagination for link libraries
+- Visit tracking and analytics
+- Branded QR codes
+- Browser extensions for Chrome and Firefox
+- Token-authenticated API access
+- Subscription billing and premium link capabilities
+- Administrative dashboards for users, links, and redirects
 
-- [Chrome Web Store](https://chromewebstore.google.com/detail/ms0org-url-shortener/goaddbeloaeledjpkaankdiglhnmpdld)
-- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/301ping-url-shortener/)
+## Product capabilities
 
-### Accounts and link management
+### Link management
 
-- Register and sign in, verify your email, and reset or update your password.
-- Manage your profile and delete your account from account settings.
-- View your link count and total visits on the dashboard.
-- Manage your links: search, filter, copy, tag, download QR codes, and delete.
-- Add, change, or remove password protection after creating a link or from its details page. Visitors must enter the password before being redirected; guest links must first be claimed by an account.
-- Create, search, edit, and delete tags; attach tags to links to keep them organized.
-- View visit counts and the most recent visit for each link.
+- Create short links from the web application, browser extensions, or the API.
+- Redirect visitors to validated HTTP and HTTPS destinations.
+- Reuse an existing short link when the destination already exists.
+- Claim links created as a guest and associate them with an account.
+- Edit destinations while preserving link history and operational visibility.
+- Search by destination or slug, filter by tag, and manage links in a paginated library.
+- Copy links and download high-resolution QR codes with the 301 Ping logo.
 
-### API access
+### Access and lifecycle controls
 
-- Create links programmatically with the authenticated `POST /api/shorten` endpoint.
-- Return the existing short link for a destination or create a new one.
-- Find the interactive API documentation at [`/documentation/api`](https://301p.ing/documentation/api).
-- View, copy, and regenerate the API access token from the dashboard. Regenerating a token invalidates the previous one.
+- Protect destinations with a password.
+- Set an expiration date for links that should only be available for a defined period.
+- Support premium and managed short-link capabilities through subscription plans.
+- Track link health and surface broken or unavailable destinations.
 
-### URL safety
+### Organization and analytics
 
-Destinations are validated before shortening. Only HTTP and HTTPS URLs are accepted by default. The application also blocks configured dangerous domains and keywords, private or reserved hosts, and file extensions outside the configured allowlist. See [`config/url_safety.php`](config/url_safety.php) for the current rules.
+- Create, update, search, and delete tags.
+- Attach tags to links for consistent organization.
+- Track visits and view recent activity for individual links.
+- Review account-level link and visit summaries from the dashboard.
+- Use platform analytics for operational monitoring and product insights.
 
-### Security reporting
+### Integrations
 
-Report security vulnerabilities privately using the contact listed in [`security.txt`](public/.well-known/security.txt). Review its contact information and renew its expiry before 2027-12-04.
+- Chrome extension: [301 Ping URL Shortener](https://chromewebstore.google.com/detail/ms0org-url-shortener/goaddbeloaeledjpkaankdiglhnmpdld)
+- Firefox extension: [301 Ping URL Shortener](https://addons.mozilla.org/en-US/firefox/addon/301ping-url-shortener/)
+- Google authentication through Laravel Socialite
+- Paddle subscription billing
+- Sentry error monitoring and performance telemetry
+- Dev.to publishing for managed blog content
+
+## Technology
+
+| Layer | Technology |
+| --- | --- |
+| Backend | PHP 8.4+, Laravel 13 |
+| Web application | Inertia.js, React 18, Tailwind CSS |
+| Asset pipeline | Vite |
+| Database | MySQL or another Laravel-supported database |
+| Authentication | Laravel authentication, email verification, Sanctum-compatible access tokens |
+| API documentation | OpenAPI through L5-Swagger |
+| Testing | Pest, PHPUnit, in-memory SQLite |
+| Observability | Sentry for Laravel and React |
 
 ## Requirements
 
-- PHP 8.4+
+- PHP 8.4 or newer
 - Composer
 - Node.js and npm
 - MySQL or another database supported by Laravel
+- A configured mail transport for production email delivery
 
-## Local development
+## Installation
 
-1. Install PHP and JavaScript dependencies:
+### 1. Install dependencies
 
-    ```sh
-    composer install
-    npm ci
-    ```
+```sh
+composer install
+npm ci
+```
 
-2. Create your environment file and application key:
+### 2. Configure the application
 
-    ```sh
-    cp .env.example .env
-    php artisan key:generate
-    ```
+```sh
+cp .env.example .env
+php artisan key:generate
+```
 
-3. Configure the `DB_*` values in `.env` for your local database. The example environment uses MySQL; make sure the database exists, then run migrations:
+Configure the database, mail transport, application URL, and any optional integrations in `.env`. The example environment is configured for MySQL.
 
-    ```sh
-    php artisan migrate
-    ```
+### 3. Prepare the database
 
-4. Start the Laravel server and Vite development server in separate terminals:
+```sh
+php artisan migrate
+```
 
-    ```sh
-    php artisan serve
-    ```
+### 4. Start the application
 
-    ```sh
-    npm run dev
-    ```
+Run the Laravel and Vite processes in separate terminals during development:
 
-The app is available at the URL printed by `php artisan serve`. To build production assets, run `npm run build`.
+```sh
+php artisan serve
+```
+
+```sh
+npm run dev
+```
+
+The application will be available at the URL printed by Laravel. Build optimized frontend assets with:
+
+```sh
+npm run build
+```
 
 ## API
 
-The API requires an account access token from the dashboard. Send it as a bearer token with a JSON `url` to `POST /api/shorten`:
+The API exposes an authenticated endpoint for creating short links. Generate or regenerate an access token from the authenticated dashboard, then send it as a bearer token:
 
 ```sh
 curl --request POST \
@@ -102,7 +145,7 @@ curl --request POST \
   --data '{"url":"https://example.com/very/long/url"}'
 ```
 
-A successful request returns the short URL:
+Successful responses contain the short URL:
 
 ```json
 {
@@ -112,42 +155,79 @@ A successful request returns the short URL:
 }
 ```
 
-Requests with a missing or invalid token return `401`. Missing, invalid, or unsafe URLs return `422`. See [`/documentation/api`](https://301p.ing/documentation/api) for request and response details.
+The endpoint returns `401` for missing or invalid credentials and `422` for invalid or unsafe destinations. Complete request and response details are available in the interactive [API documentation](https://301p.ing/documentation/api).
 
-## Publishing blog posts to dev.to
+## URL safety
 
-Blog posts in [`content/blog`](content/blog) can be cross-posted to [dev.to](https://dev.to) via the Forem API using the `blog:publish-devto` Artisan command:
+Every destination is validated before a short link is created. The default policy:
+
+- Accepts HTTP and HTTPS destinations only
+- Blocks configured dangerous domains and keywords
+- Rejects private and reserved hosts
+- Enforces the configured file-extension allowlist
+
+Review and maintain the policy in [`config/url_safety.php`](config/url_safety.php) before deploying the application in a new environment.
+
+## Production operations
+
+Before deploying, configure:
+
+- `APP_ENV`, `APP_URL`, and a secure `APP_KEY`
+- A production database and queue connection
+- A real mail provider and verified sender address
+- Paddle credentials and webhook signing configuration for billing
+- Google OAuth credentials if social sign-in is enabled
+- Sentry DSNs and release metadata for backend and frontend monitoring
+- `ADMIN_USER_IDS` for administrative access
+
+For a production release, install dependencies without development packages, cache Laravel configuration and routes, run migrations, and build frontend assets:
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci
+php artisan migrate --force
+php artisan optimize
+npm run build
+```
+
+Run queue workers and the Laravel scheduler using the process manager used by your deployment environment. Do not expose development servers or commit secrets such as OAuth, Paddle, Sentry, or Dev.to credentials.
+
+## Observability
+
+301 Ping supports Sentry for backend and frontend error reporting, traces, logs, Session Replay, and scheduled-task check-ins. Set `SENTRY_LARAVEL_DSN` and `VITE_SENTRY_DSN` to enable reporting. Frontend Sentry configuration is read during the asset build, so `VITE_SENTRY_DSN` must be available before `npm run build`.
+
+When source maps are uploaded, use `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_RELEASE`. Keep authentication tokens outside the repository and deployment logs.
+
+## Content publishing
+
+Blog content in [`content/blog`](content/blog) can be cross-posted to Dev.to:
 
 ```sh
 php artisan blog:publish-devto what-is-a-url-shortener
 ```
 
-The post is saved as a draft on dev.to by default; pass `--publish` to publish it immediately, and `--series=` to group it under a dev.to series. Set `DEVTO_API_KEY` (and optionally `DEVTO_ORGANIZATION_ID`) in `.env` before running the command.
+Posts are saved as drafts by default. Use `--publish` to publish immediately and `--series=` to assign a Dev.to series. Configure `DEVTO_API_KEY` and, when required, `DEVTO_ORGANIZATION_ID`.
 
-## Error monitoring with Sentry
+## Quality checks
 
-The backend ([`sentry/sentry-laravel`](config/sentry.php)) and the React frontend ([`@sentry/react`](resources/js/instrument.js)) report errors, traces, logs, Session Replay, and scheduled-task check-ins to [Sentry](https://sentry.io). Both stay disabled until their DSN is set in `.env`:
-
-- `SENTRY_LARAVEL_DSN` enables the backend; add `sentry_logs` to `LOG_STACK` and set `SENTRY_ENABLE_LOGS=true` to forward Laravel logs.
-- `VITE_SENTRY_DSN` enables the frontend. It is read at build time, so it must be set before `npm run build`.
-- `SENTRY_TRACES_SAMPLE_RATE` overrides the backend trace sample rate, which defaults to `0.1` in production and `1.0` elsewhere.
-- `SENTRY_RELEASE` tags events with a release.
-- `SENTRY_AUTH_TOKEN`, with `SENTRY_ORG` and `SENTRY_PROJECT`, makes `npm run build` upload source maps so production stack traces stay readable. Never commit the token.
-
-## Future scope
-
-The following are potential directions for future development, not features currently offered:
-
-- More detailed analytics, such as visits over time and referral or device summaries.
-- Custom short slugs and support for customer-owned domains.
-- Link controls such as expiration dates, scheduled activation, and pause/resume.
-- Bulk link creation and export for larger link libraries.
-- Additional browser integrations and API management options.
-
-## Tests
-
-Run the test suite with:
+Run the automated test suite with:
 
 ```sh
 php artisan test
 ```
+
+Generate the OpenAPI specification with:
+
+```sh
+composer openapi
+```
+
+The project uses Pest for application tests, Laravel Pint for PHP formatting, and Prettier for frontend formatting.
+
+## Security
+
+Do not report security vulnerabilities through public issues. Use the private contact listed in [`public/.well-known/security.txt`](public/.well-known/security.txt), and review its expiry date before each release.
+
+## License
+
+301 Ping is released under the MIT License.
