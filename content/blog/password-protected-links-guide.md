@@ -64,13 +64,13 @@ For highly sensitive files, use a secure sharing service with individual authent
 
 ## Password protection vs. account-based file sharing
 
-| Feature | Password-protected short link | Account-based file sharing |
-|---|---|---|
-| Access method | Shared password | Individual account or invitation |
-| Easy to distribute | Yes | Depends on sharing settings |
-| Verifies individual identity | No | Can do so |
-| Protects the original file | Requires separate protection | Can enforce file-level permissions |
-| Best suited for | Simple shared access | Sensitive files and individual permissions |
+| Feature                      | Password-protected short link | Account-based file sharing                 |
+| ---------------------------- | ----------------------------- | ------------------------------------------ |
+| Access method                | Shared password               | Individual account or invitation           |
+| Easy to distribute           | Yes                           | Depends on sharing settings                |
+| Verifies individual identity | No                            | Can do so                                  |
+| Protects the original file   | Requires separate protection  | Can enforce file-level permissions         |
+| Best suited for              | Simple shared access          | Sensitive files and individual permissions |
 
 Combining destination-level permissions with a password-protected short link can provide both convenient sharing and more precise access control.
 

@@ -4,7 +4,16 @@ description: Learn how to fix broken short links, update URL destinations, and m
 date: 2026-12-21
 author: 301 Ping Team
 slug: how-to-fix-broken-short-links
-tags: [broken-short-links, url-changer, edit-short-link-destination, broken-link-checker, link-monitoring, permanent-short-link, change-url-destination]
+tags:
+    [
+        broken-short-links,
+        url-changer,
+        edit-short-link-destination,
+        broken-link-checker,
+        link-monitoring,
+        permanent-short-link,
+        change-url-destination
+    ]
 ---
 
 You share a link in an email, print it on a flyer, or add it to a social media post. Weeks later, the destination changes. Anyone who follows your short link may end up on an error page.
@@ -97,13 +106,13 @@ Monitoring also cannot guarantee that the content on a reachable page is still a
 
 Choose the next step based on what happened to the page.
 
-| Situation | Recommended action |
-|---|---|
-| A page moved to a new URL | Update the short link to the new location. |
-| The destination contains a typo | Correct the address and test the redirect. |
-| A server is temporarily unavailable | Check again before replacing the destination. |
-| A promotion has ended | Point to a relevant update or an explanation that the offer ended. |
-| Content was permanently removed | Use a genuinely relevant replacement if one exists. |
+| Situation                           | Recommended action                                                 |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| A page moved to a new URL           | Update the short link to the new location.                         |
+| The destination contains a typo     | Correct the address and test the redirect.                         |
+| A server is temporarily unavailable | Check again before replacing the destination.                      |
+| A promotion has ended               | Point to a relevant update or an explanation that the offer ended. |
+| Content was permanently removed     | Use a genuinely relevant replacement if one exists.                |
 
 Avoid sending every broken link to a generic homepage. Google explains that redirects to unrelated pages can confuse visitors and may be treated as soft 404 errors. See [Google’s guidance on missing pages](https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors).
 
