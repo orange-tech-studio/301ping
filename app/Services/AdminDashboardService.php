@@ -38,12 +38,18 @@ class AdminDashboardService
      */
     public function getStats(): array
     {
+        $today = now()->startOfDay();
+
         return [
             'users' => User::count(),
             'verifiedUsers' => User::whereNotNull('email_verified_at')->count(),
+            'unverifiedUsers' => User::whereNull('email_verified_at')->count(),
             'newUsers7Days' => User::where('created_at', '>=', now()->subDays(7))->count(),
+            'newUsersToday' => User::where('created_at', '>=', $today)->count(),
             'links' => Hyperlink::count(),
+            'linksToday' => Hyperlink::where('created_at', '>=', $today)->count(),
             'visits' => (int) Hyperlink::sum('visits'),
+            'redirectsToday' => Analytic::where('created_at', '>=', $today)->count(),
         ];
     }
 

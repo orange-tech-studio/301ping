@@ -35,7 +35,7 @@ class RedirectController extends Controller
                 });
             })
             ->latest()
-            ->paginate(15)
+            ->paginate(50)
             ->withQueryString();
 
         return response()->json([

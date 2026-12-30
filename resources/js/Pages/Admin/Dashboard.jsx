@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import AdminLayout from "@/Layouts/AdminLayout"
+import AdminPageHeader from "@/Components/AdminPageHeader"
 import SeoHead from "@/Components/SeoHead"
 import { formatDate } from "@/Utils/date"
 import axios from "axios"
@@ -20,26 +21,11 @@ const PAGE_SIZE = 50
 
 const CHART_BOX = {
     width: 1000,
-    height: 230,
+    height: 280,
     left: 56,
     right: 20,
     top: 18,
-    bottom: 42
-}
-
-function buildSeriesPoints(daily, field, maxValue) {
-    const { width, height, left, right, top, bottom } = CHART_BOX
-    const chartWidth = width - left - right
-    const chartHeight = height - top - bottom
-    const denominator = Math.max(daily.length - 1, 1)
-
-    return daily.map((day, index) => {
-        const x = left + (index * chartWidth) / denominator
-        const ratio = Number(day[field] ?? 0) / Math.max(maxValue, 1)
-        const y = top + chartHeight - ratio * chartHeight
-
-        return { ...day, x, y }
-    })
+    bottom: 48
 }
 
 function TrendPanel({ eyebrow, title, totalLabel, legend, children }) {
@@ -60,126 +46,177 @@ function TrendPanel({ eyebrow, title, totalLabel, legend, children }) {
 
 function TrendChart({ daily, ariaLabel, series }) {
     const maxValue = Math.max(...daily.flatMap((day) => series.map((item) => Number(day[item.field] ?? 0))), 1)
-    const xAxisPoints = buildSeriesPoints(daily, series[0].field, maxValue)
-    const xLabels = daily.filter((_, index) => index % 7 === 0 || index === daily.length - 1)
+    const [hoveredDay, setHoveredDay] = useState(null)
+    const { width, height, left, right, top, bottom } = CHART_BOX
+    const chartWidth = width - left - right
+    const chartHeight = height - top - bottom
+    const groupWidth = chartWidth / Math.max(daily.length, 1)
+    const barWidth = Math.max(5, Math.min(12, (groupWidth * 0.72) / series.length))
+    const xLabels = daily.filter((_, index) => index % 5 === 0 || index === daily.length - 1)
+    const formatAxisDate = (date) =>
+        new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(
+            new Date(`${date}T00:00:00`)
+        )
 
     return (
-        <svg
-            viewBox={`0 0 ${CHART_BOX.width} ${CHART_BOX.height}`}
-            role="img"
-            aria-label={ariaLabel}
-            className="min-w-[640px] w-full"
-        >
-            {[0, 0.5, 1].map((fraction) => {
-                const { width, left, right, top, bottom, height } = CHART_BOX
-                const chartHeight = height - top - bottom
-                const y = top + chartHeight - fraction * chartHeight
-                const value = Math.round(maxValue * fraction)
+        <div className="relative">
+            {hoveredDay && (
+                <div
+                    className="pointer-events-none absolute right-2 top-0 z-10 min-w-44 border border-line bg-ink px-3 py-2 text-paper shadow-sm"
+                    role="status"
+                >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-paper/60">
+                        {dateLabel(hoveredDay.date)}
+                    </p>
+                    <div className="mt-1 space-y-0.5">
+                        {series.map((item) => (
+                            <p key={item.field} className="flex justify-between gap-4 font-mono text-xs">
+                                <span>{item.label}</span>
+                                <span className="tabular-nums">{fmt(hoveredDay[item.field])}</span>
+                            </p>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <svg
+                viewBox={`0 0 ${CHART_BOX.width} ${CHART_BOX.height}`}
+                role="img"
+                aria-label={ariaLabel}
+                className="min-w-[760px] w-full"
+            >
+                {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+                    const y = top + chartHeight - fraction * chartHeight
+                    const value = Math.round(maxValue * fraction)
 
-                return (
-                    <g key={fraction} className="text-line">
-                        <line
-                            x1={left}
-                            x2={width - right}
-                            y1={y}
-                            y2={y}
-                            stroke="currentColor"
-                            strokeWidth="1"
-                        />
+                    return (
+                        <g key={fraction} className="text-line">
+                            <line
+                                x1={left}
+                                x2={width - right}
+                                y1={y}
+                                y2={y}
+                                stroke="currentColor"
+                                strokeWidth="1"
+                            />
+                            <text
+                                x={left - 12}
+                                y={y + 4}
+                                textAnchor="end"
+                                className="fill-muted font-mono text-[10px]"
+                            >
+                                {value}
+                            </text>
+                        </g>
+                    )
+                })}
+
+                {daily.map((day, dayIndex) =>
+                    series.map((item, seriesIndex) => {
+                        const value = Number(day[item.field] ?? 0)
+                        const barHeight = (value / maxValue) * chartHeight
+                        const x =
+                            left +
+                            dayIndex * groupWidth +
+                            (groupWidth - barWidth * series.length) / 2 +
+                            seriesIndex * barWidth
+                        const y = top + chartHeight - barHeight
+                        const isHovered = hoveredDay?.date === day.date
+
+                        return (
+                            <rect
+                                key={`${item.field}-${day.date}`}
+                                x={x}
+                                y={barHeight > 0 ? y : top + chartHeight - 1}
+                                width={barWidth}
+                                height={Math.max(barHeight, 1)}
+                                rx="1"
+                                className={`${item.barClass} cursor-pointer transition-opacity ${
+                                    hoveredDay && !isHovered ? "opacity-45" : ""
+                                }`}
+                                tabIndex="0"
+                                role="img"
+                                aria-label={`${dateLabel(day.date)}: ${fmt(value)} ${item.titleSuffix}`}
+                                onMouseEnter={() => setHoveredDay(day)}
+                                onMouseLeave={() => setHoveredDay(null)}
+                                onFocus={() => setHoveredDay(day)}
+                                onBlur={() => setHoveredDay(null)}
+                            />
+                        )
+                    })
+                )}
+
+                {xLabels.map((day) => {
+                    const dayIndex = daily.findIndex((entry) => entry.date === day.date)
+                    const x = left + dayIndex * groupWidth + groupWidth / 2
+                    const isLast = day.date === xLabels[xLabels.length - 1].date
+
+                    return (
                         <text
-                            x={left - 12}
-                            y={y + 4}
-                            textAnchor="end"
+                            key={`x-${day.date}`}
+                            x={x}
+                            y={height - 12}
+                            textAnchor={isLast ? "end" : "middle"}
                             className="fill-muted font-mono text-[10px]"
                         >
-                            {value}
+                            {formatAxisDate(day.date)}
                         </text>
-                    </g>
-                )
-            })}
-
-            {series.map((item) => {
-                const points = buildSeriesPoints(daily, item.field, maxValue)
-
-                return (
-                    <g key={item.field} className={item.colorClass}>
-                        <polyline
-                            points={points.map(({ x, y }) => `${x},${y}`).join(" ")}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="3"
-                            strokeLinejoin="round"
-                            strokeLinecap="round"
-                            strokeDasharray={item.strokeDasharray}
-                        />
-                        {points.map((day) => (
-                            <circle
-                                key={`${item.field}-${day.date}`}
-                                cx={day.x}
-                                cy={day.y}
-                                r="3.5"
-                                className={item.dotClass}
-                            >
-                                <title>{`${dateLabel(day.date)}: ${fmt(day[item.field])} ${item.titleSuffix}`}</title>
-                            </circle>
-                        ))}
-                    </g>
-                )
-            })}
-
-            {xLabels.map((day) => {
-                const point = xAxisPoints.find((entry) => entry.date === day.date)
-                const isLast = day.date === xLabels[xLabels.length - 1].date
-
-                return (
-                    <text
-                        key={`x-${day.date}`}
-                        x={point?.x}
-                        y={CHART_BOX.height - 10}
-                        textAnchor={isLast ? "end" : "middle"}
-                        className="fill-muted font-mono text-[10px]"
-                    >
-                        {dateLabel(day.date)}
-                    </text>
-                )
-            })}
-        </svg>
+                    )
+                })}
+            </svg>
+        </div>
     )
 }
 
 export default function Dashboard({ auth }) {
     const [dashboardData, setDashboardData] = useState(null)
     const [dashboardError, setDashboardError] = useState("")
+    const [refreshing, setRefreshing] = useState(false)
     const [panSearch, setPanSearch] = useState("")
     const [panFilter, setPanFilter] = useState("all") // 'all', 'link', 'button'
     const [panPageFilter, setPanPageFilter] = useState("all")
     const [panCurrentPage, setPanCurrentPage] = useState(1)
+    const isMounted = useRef(false)
 
-    useEffect(() => {
-        let isMounted = true
+    const fetchDashboard = (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true)
 
-        axios
+        return axios
             .get(route("service.admin.dashboard"))
             .then(({ data }) => {
-                if (isMounted) setDashboardData(data)
+                if (isMounted.current) {
+                    setDashboardData(data)
+                    setDashboardError("")
+                }
             })
             .catch(() => {
-                if (isMounted) {
+                if (isMounted.current) {
                     setDashboardError("Dashboard data could not be loaded. Please refresh the page.")
                 }
             })
+            .finally(() => {
+                if (isMounted.current && isRefresh) setRefreshing(false)
+            })
+    }
+
+    useEffect(() => {
+        isMounted.current = true
+        fetchDashboard()
 
         return () => {
-            isMounted = false
+            isMounted.current = false
         }
     }, [])
 
     const stats = dashboardData?.stats ?? {
         users: 0,
         verifiedUsers: 0,
+        unverifiedUsers: 0,
         newUsers7Days: 0,
+        newUsersToday: 0,
         links: 0,
-        visits: 0
+        linksToday: 0,
+        visits: 0,
+        redirectsToday: 0
     }
     const redirectsDaily = dashboardData?.redirectsDaily ?? []
     const registrationsDaily = dashboardData?.registrationsDaily ?? []
@@ -231,8 +268,12 @@ export default function Dashboard({ auth }) {
     const cards = [
         { label: "Users", value: stats.users },
         { label: "Verified users", value: stats.verifiedUsers },
+        { label: "Unverified users", value: stats.unverifiedUsers },
         { label: "New · 7 days", value: stats.newUsers7Days },
+        { label: "Registered · today", value: stats.newUsersToday },
         { label: "Short links", value: stats.links },
+        { label: "Links created · today", value: stats.linksToday },
+        { label: "Redirects · today", value: stats.redirectsToday },
         { label: "Total visits", value: stats.visits }
     ]
 
@@ -240,12 +281,11 @@ export default function Dashboard({ auth }) {
         <AdminLayout
             user={auth.user}
             header={
-                <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                        Administration
-                    </p>
-                    <h2 className="mt-1 font-editorial text-3xl text-ink">Dashboard</h2>
-                </div>
+                <AdminPageHeader
+                    title="Dashboard"
+                    onRefresh={() => fetchDashboard(true)}
+                    refreshing={refreshing}
+                />
             }
         >
             <SeoHead
@@ -305,16 +345,18 @@ export default function Dashboard({ auth }) {
                     </div>
                 </section>
 
-                <section className="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-5">
+                <section className="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-9">
                     {cards.map((card) => (
                         <article
                             key={card.label}
-                            className="border-b border-r border-line bg-white/45 p-4 sm:p-5"
+                            className="flex min-h-28 flex-col border-b border-r border-line bg-white/45 p-4 sm:p-5"
                         >
-                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:text-[10px]">
+                            <p className="min-h-8 font-mono text-[8px] uppercase leading-tight tracking-[0.08em] text-muted sm:text-[9px]">
                                 {card.label}
                             </p>
-                            <p className="mt-3 font-mono text-3xl tabular-nums text-ink">{fmt(card.value)}</p>
+                            <p className="mt-auto pt-3 font-mono text-3xl tabular-nums text-ink">
+                                {fmt(card.value)}
+                            </p>
                         </article>
                     ))}
                 </section>
@@ -331,8 +373,8 @@ export default function Dashboard({ auth }) {
                             series={[
                                 {
                                     field: "total",
-                                    colorClass: "text-ink",
-                                    dotClass: "fill-ink",
+                                    label: "Redirects",
+                                    barClass: "fill-ink",
                                     titleSuffix: "redirects"
                                 }
                             ]}
@@ -350,8 +392,8 @@ export default function Dashboard({ auth }) {
                             series={[
                                 {
                                     field: "total",
-                                    colorClass: "text-accent",
-                                    dotClass: "fill-accent",
+                                    label: "Links",
+                                    barClass: "fill-accent",
                                     titleSuffix: "links created"
                                 }
                             ]}
@@ -383,15 +425,14 @@ export default function Dashboard({ auth }) {
                             series={[
                                 {
                                     field: "verified",
-                                    colorClass: "text-ink",
-                                    dotClass: "fill-ink",
+                                    label: "Verified",
+                                    barClass: "fill-ink",
                                     titleSuffix: "verified registrations"
                                 },
                                 {
                                     field: "nonVerified",
-                                    colorClass: "text-accent-dark",
-                                    dotClass: "fill-accent-dark",
-                                    strokeDasharray: "8 6",
+                                    label: "Non-verified",
+                                    barClass: "fill-accent-dark",
                                     titleSuffix: "non-verified registrations"
                                 }
                             ]}

@@ -25,19 +25,31 @@ test('it correctly parses pan names in various formats', function (string $input
 ]);
 
 test('it computes stats correctly', function () {
-    $verifiedUser = User::factory()->create(['email_verified_at' => now(), 'created_at' => now()->subDays(2)]);
+    $today = now()->startOfDay();
+    $verifiedUser = User::factory()->create(['email_verified_at' => now(), 'created_at' => $today]);
     $unverifiedUser = User::factory()->create(['email_verified_at' => null, 'created_at' => now()->subDays(10)]);
-    Hyperlink::factory()->for($verifiedUser)->create(['visits' => 10]);
-    Hyperlink::factory()->for($unverifiedUser)->create(['visits' => 5]);
+    $todayLink = Hyperlink::factory()->for($verifiedUser)->create([
+        'visits' => 10,
+        'created_at' => $today,
+    ]);
+    Hyperlink::factory()->for($unverifiedUser)->create([
+        'visits' => 5,
+        'created_at' => now()->subDays(10),
+    ]);
+    Analytic::factory()->for($todayLink)->create(['created_at' => $today]);
 
     $service = new AdminDashboardService;
     $stats = $service->getStats();
 
     expect($stats['users'])->toBe(2)
         ->and($stats['verifiedUsers'])->toBe(1)
+        ->and($stats['unverifiedUsers'])->toBe(1)
         ->and($stats['newUsers7Days'])->toBe(1)
+        ->and($stats['newUsersToday'])->toBe(1)
         ->and($stats['links'])->toBe(2)
-        ->and($stats['visits'])->toBe(15);
+        ->and($stats['linksToday'])->toBe(1)
+        ->and($stats['visits'])->toBe(15)
+        ->and($stats['redirectsToday'])->toBe(1);
 });
 
 test('it aggregates pan data and calculates totals', function () {

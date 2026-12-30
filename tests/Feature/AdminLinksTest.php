@@ -21,7 +21,7 @@ test('admin links data endpoint lists links with pagination and supports search'
     config(['admin.user_ids' => [$admin->id]]);
 
     $owner = User::factory()->create();
-    Hyperlink::factory()->for($owner)->count(15)->create();
+    Hyperlink::factory()->for($owner)->count(50)->create();
     Hyperlink::factory()->for($owner)->create([
         'url' => 'https://example.com/needle-destination',
         'shot_slug' => 'need',
@@ -31,10 +31,10 @@ test('admin links data endpoint lists links with pagination and supports search'
         ->getJson(route('service.admin.links'))
         ->assertOk()
         ->assertJsonPath('search', '')
-        ->assertJsonPath('links.total', 16)
+        ->assertJsonPath('links.total', 51)
         ->assertJsonPath('links.current_page', 1)
         ->assertJsonPath('links.last_page', 2)
-        ->assertJsonCount(15, 'links.data');
+        ->assertJsonCount(50, 'links.data');
 
     $this->actingAs($admin)
         ->getJson(route('service.admin.links', ['search' => 'needle']))

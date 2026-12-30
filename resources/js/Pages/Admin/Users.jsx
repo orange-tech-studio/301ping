@@ -1,4 +1,5 @@
 import AdminLayout from "@/Layouts/AdminLayout"
+import AdminPageHeader from "@/Components/AdminPageHeader"
 import SeoHead from "@/Components/SeoHead"
 import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
@@ -11,10 +12,13 @@ export default function Users({ auth }) {
     const [usersData, setUsersData] = useState(null)
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
 
-    const fetchUsers = (pageNumber = 1, searchQuery = query) => {
+    const fetchUsers = (pageNumber = 1, searchQuery = query, isRefresh = false) => {
         setLoading(true)
-        axios
+        if (isRefresh) setRefreshing(true)
+
+        return axios
             .get(route("service.admin.users"), {
                 params: {
                     page: pageNumber,
@@ -30,6 +34,7 @@ export default function Users({ auth }) {
             })
             .finally(() => {
                 setLoading(false)
+                if (isRefresh) setRefreshing(false)
             })
     }
 
@@ -44,22 +49,18 @@ export default function Users({ auth }) {
 
     const users = usersData?.users ?? { data: [], total: 0, current_page: 1, last_page: 1 }
     const adminIds = usersData?.adminIds ?? []
+    const refresh = () => fetchUsers(users.current_page, query, true)
 
     return (
         <AdminLayout
             user={auth.user}
             header={
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                            Administration
-                        </p>
-                        <h2 className="mt-1 font-editorial text-3xl text-ink">Users</h2>
-                    </div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                        {Number(users.total).toLocaleString()} total
-                    </span>
-                </div>
+                <AdminPageHeader
+                    title="Users"
+                    total={users.total}
+                    onRefresh={refresh}
+                    refreshing={refreshing}
+                />
             }
         >
             <SeoHead
@@ -91,7 +92,7 @@ export default function Users({ auth }) {
                         disabled={loading}
                         className="border border-ink bg-ink px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-50"
                     >
-                        {loading ? "Searching..." : "Search"}
+                        {loading && !refreshing ? "Searching..." : "Search"}
                     </button>
                 </form>
 

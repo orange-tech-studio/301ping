@@ -25,7 +25,7 @@ class LinkController extends Controller
                 });
             })
             ->latest()
-            ->paginate(15)
+            ->paginate(50)
             ->withQueryString()
             ->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails) {
                 $details = $link->is_premium_slug
