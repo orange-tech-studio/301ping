@@ -39,7 +39,7 @@ function TrendPanel({ eyebrow, title, totalLabel, legend, children }) {
                 </div>
                 <p className="font-mono text-xs tabular-nums text-muted">{totalLabel}</p>
             </div>
-            <div className="mt-5 overflow-x-auto">{children}</div>
+            <div className="mt-5">{children}</div>
         </section>
     )
 }
@@ -82,7 +82,7 @@ function TrendChart({ daily, ariaLabel, series }) {
                 viewBox={`0 0 ${CHART_BOX.width} ${CHART_BOX.height}`}
                 role="img"
                 aria-label={ariaLabel}
-                className="min-w-[760px] w-full"
+                className="w-full"
             >
                 {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
                     const y = top + chartHeight - fraction * chartHeight
@@ -221,6 +221,20 @@ export default function Dashboard({ auth }) {
     const redirectsDaily = dashboardData?.redirectsDaily ?? []
     const registrationsDaily = dashboardData?.registrationsDaily ?? []
     const linkCreationsDaily = dashboardData?.linkCreationsDaily ?? []
+    const activityDaily = useMemo(() => {
+        const days = new Map()
+
+        redirectsDaily.forEach((day) => {
+            days.set(day.date, { date: day.date, redirects: Number(day.total ?? 0), links: 0 })
+        })
+
+        linkCreationsDaily.forEach((day) => {
+            const current = days.get(day.date) ?? { date: day.date, redirects: 0, links: 0 }
+            days.set(day.date, { ...current, links: Number(day.total ?? 0) })
+        })
+
+        return Array.from(days.values()).sort((a, b) => a.date.localeCompare(b.date))
+    }, [linkCreationsDaily, redirectsDaily])
     const panTotals = dashboardData?.panTotals ?? { elements: 0, hovers: 0, clicks: 0 }
     const panAnalytics = dashboardData?.panAnalytics ?? []
 
@@ -361,38 +375,40 @@ export default function Dashboard({ auth }) {
                     ))}
                 </section>
 
-                <div className="mt-8 grid gap-8 xl:grid-cols-2">
+                <div className="mt-8">
                     <TrendPanel
-                        eyebrow="Traffic"
-                        title="Redirect trend"
-                        totalLabel={`${fmt(redirectsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
+                        eyebrow="Activity"
+                        title="Redirect & link creation trend"
+                        totalLabel={`${fmt(
+                            redirectsDaily.reduce((sum, day) => sum + day.total, 0) +
+                                linkCreationsDaily.reduce((sum, day) => sum + day.total, 0)
+                        )} total events`}
+                        legend={
+                            <p className="flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                                <span className="inline-flex items-center gap-2">
+                                    <span className="h-2 w-2 rounded-full bg-ink" />
+                                    Redirects
+                                </span>
+                                <span className="inline-flex items-center gap-2">
+                                    <span className="h-2 w-2 rounded-full bg-accent" />
+                                    Links created
+                                </span>
+                            </p>
+                        }
                     >
                         <TrendChart
-                            daily={redirectsDaily}
-                            ariaLabel="Daily redirect counts over the last 30 days"
+                            daily={activityDaily}
+                            ariaLabel="Daily redirect and short-link creation counts over the last 30 days"
                             series={[
                                 {
-                                    field: "total",
+                                    field: "redirects",
                                     label: "Redirects",
                                     barClass: "fill-ink",
                                     titleSuffix: "redirects"
-                                }
-                            ]}
-                        />
-                    </TrendPanel>
-
-                    <TrendPanel
-                        eyebrow="Creation"
-                        title="Link creation trend"
-                        totalLabel={`${fmt(linkCreationsDaily.reduce((sum, day) => sum + day.total, 0))} total`}
-                    >
-                        <TrendChart
-                            daily={linkCreationsDaily}
-                            ariaLabel="Daily short-link creation counts over the last 30 days"
-                            series={[
+                                },
                                 {
-                                    field: "total",
-                                    label: "Links",
+                                    field: "links",
+                                    label: "Links created",
                                     barClass: "fill-accent",
                                     titleSuffix: "links created"
                                 }
