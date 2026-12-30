@@ -58,6 +58,7 @@ The platform is built for operational reliability and secure link delivery:
 - Create, update, search, and delete tags.
 - Attach tags to links for consistent organization.
 - Track visits and view recent activity for individual links.
+- Receive email notifications when owned links reach 5, 10, 20, 40, and subsequent doubling visit milestones.
 - Review account-level link and visit summaries from the dashboard.
 - Use platform analytics for operational monitoring and product insights.
 
