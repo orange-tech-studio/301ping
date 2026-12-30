@@ -1,5 +1,7 @@
 <?php
 
+use App\Mail\WelcomeMail;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('registration screen can be rendered', function () {
@@ -19,6 +21,8 @@ test('registration accepts an email to prefill the form', function () {
 });
 
 test('new users can register', function () {
+    Mail::fake();
+
     $response = $this->post('/register', [
         'name' => 'Test User',
         'email' => 'test@example.com',
@@ -28,6 +32,8 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('links.claim', absolute: false));
+    Mail::assertQueuedTimes(WelcomeMail::class, 1);
+    Mail::assertQueued(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('test@example.com'));
 });
 
 test('registration blocks disposable emails when safety rule is enforced', function () {
