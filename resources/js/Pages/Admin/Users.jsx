@@ -9,12 +9,18 @@ const th = "px-4 py-3 text-left font-mono text-[10px] font-normal uppercase trac
 
 export default function Users({ auth }) {
     const [query, setQuery] = useState("")
+    const [verificationStatus, setVerificationStatus] = useState("")
     const [usersData, setUsersData] = useState(null)
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
 
-    const fetchUsers = (pageNumber = 1, searchQuery = query, isRefresh = false) => {
+    const fetchUsers = (
+        pageNumber = 1,
+        searchQuery = query,
+        status = verificationStatus,
+        isRefresh = false
+    ) => {
         setLoading(true)
         if (isRefresh) setRefreshing(true)
 
@@ -22,7 +28,8 @@ export default function Users({ auth }) {
             .get(route("service.admin.users"), {
                 params: {
                     page: pageNumber,
-                    search: searchQuery.trim() || undefined
+                    search: searchQuery.trim() || undefined,
+                    verification_status: status || undefined
                 }
             })
             .then(({ data }) => {
@@ -44,12 +51,12 @@ export default function Users({ auth }) {
 
     const submit = (e) => {
         e.preventDefault()
-        fetchUsers(1, query)
+        fetchUsers(1, query, verificationStatus)
     }
 
     const users = usersData?.users ?? { data: [], total: 0, current_page: 1, last_page: 1 }
     const adminIds = usersData?.adminIds ?? []
-    const refresh = () => fetchUsers(users.current_page, query, true)
+    const refresh = () => fetchUsers(users.current_page, query, verificationStatus, true)
 
     return (
         <AdminLayout
@@ -79,18 +86,37 @@ export default function Users({ auth }) {
                     </p>
                 )}
 
-                <form onSubmit={submit} className="flex max-w-md gap-2">
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search name or email"
-                        className="w-full border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:ring-0"
-                    />
+                <form onSubmit={submit} className="flex flex-col gap-3 md:flex-row md:items-end">
+                    <label className="flex w-full max-w-md flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Search users
+                        </span>
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search name or email"
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        />
+                    </label>
+                    <label className="flex w-full max-w-[10rem] flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Verification
+                        </span>
+                        <select
+                            value={verificationStatus}
+                            onChange={(e) => setVerificationStatus(e.target.value)}
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        >
+                            <option value="">All users</option>
+                            <option value="verified">Verified</option>
+                            <option value="unverified">Unverified</option>
+                        </select>
+                    </label>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="border border-ink bg-ink px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-50"
+                        className="h-10 border border-ink bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-50 md:mb-0"
                     >
                         {loading && !refreshing ? "Searching..." : "Search"}
                     </button>
@@ -112,6 +138,7 @@ export default function Users({ auth }) {
                                         <th className={th}>Subscription</th>
                                         <th className={th}>Verified</th>
                                         <th className={th}>Links</th>
+                                        <th className={th}>Visits</th>
                                         <th className={th}>Joined</th>
                                     </tr>
                                 </thead>
@@ -149,6 +176,9 @@ export default function Users({ auth }) {
                                                 <td className="px-4 py-3 font-mono tabular-nums">
                                                     {u.hyperlinks_count}
                                                 </td>
+                                                <td className="px-4 py-3 font-mono tabular-nums">
+                                                    {u.hyperlinks_sum_visits}
+                                                </td>
                                                 <td className="px-4 py-3 font-mono text-xs text-muted">
                                                     {formatDate(u.created_at)}
                                                 </td>
@@ -157,7 +187,7 @@ export default function Users({ auth }) {
                                     })}
                                     {users.data.length === 0 && (
                                         <tr>
-                                            <td colSpan={7} className="px-4 py-8 text-center text-muted">
+                                            <td colSpan={8} className="px-4 py-8 text-center text-muted">
                                                 No users found.
                                             </td>
                                         </tr>
@@ -171,7 +201,9 @@ export default function Users({ auth }) {
                                 {users.current_page > 1 ? (
                                     <button
                                         type="button"
-                                        onClick={() => fetchUsers(users.current_page - 1, query)}
+                                        onClick={() =>
+                                            fetchUsers(users.current_page - 1, query, verificationStatus)
+                                        }
                                         className="text-ink hover:text-accent-dark"
                                     >
                                         ← Previous
@@ -185,7 +217,9 @@ export default function Users({ auth }) {
                                 {users.current_page < users.last_page ? (
                                     <button
                                         type="button"
-                                        onClick={() => fetchUsers(users.current_page + 1, query)}
+                                        onClick={() =>
+                                            fetchUsers(users.current_page + 1, query, verificationStatus)
+                                        }
                                         className="text-ink hover:text-accent-dark"
                                     >
                                         Next →

@@ -12,14 +12,18 @@ class UserController extends Controller
     public function index(Request $request): JsonResponse
     {
         $search = trim((string) $request->query('search', ''));
+        $verificationStatus = $request->query('verification_status');
 
         $users = User::query()
             ->with(['subscriptions.items'])
             ->withCount('hyperlinks')
+            ->withSum('hyperlinks', 'visits')
             ->when($search !== '', function ($query) use ($search) {
                 $like = '%' . addcslashes($search, '%_\\') . '%';
                 $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
             })
+            ->when($verificationStatus === 'verified', fn ($query) => $query->whereNotNull('email_verified_at'))
+            ->when($verificationStatus === 'unverified', fn ($query) => $query->whereNull('email_verified_at'))
             ->latest()
             ->paginate(50, ['id', 'name', 'email', 'email_verified_at', 'created_at'])
             ->withQueryString()
@@ -31,6 +35,7 @@ class UserController extends Controller
                     'email_verified_at' => $user->email_verified_at,
                     'created_at' => $user->created_at,
                     'hyperlinks_count' => $user->hyperlinks_count,
+                    'hyperlinks_sum_visits' => (int) $user->hyperlinks_sum_visits,
                     'subscription' => $user->subscriptionSummary(),
                 ];
             });
@@ -38,6 +43,9 @@ class UserController extends Controller
         return response()->json([
             'users' => $users,
             'search' => $search,
+            'verificationStatus' => in_array($verificationStatus, ['verified', 'unverified'], true)
+                ? $verificationStatus
+                : '',
             'adminIds' => config('admin.user_ids'),
         ]);
     }
