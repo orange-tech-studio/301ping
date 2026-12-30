@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import AdminLayout from "@/Layouts/AdminLayout"
+import AdminPageHeader from "@/Components/AdminPageHeader"
 import SeoHead from "@/Components/SeoHead"
 import { formatDate } from "@/Utils/date"
 import axios from "axios"
@@ -150,27 +151,40 @@ function TrendChart({ daily, ariaLabel, series }) {
 export default function Dashboard({ auth }) {
     const [dashboardData, setDashboardData] = useState(null)
     const [dashboardError, setDashboardError] = useState("")
+    const [refreshing, setRefreshing] = useState(false)
     const [panSearch, setPanSearch] = useState("")
     const [panFilter, setPanFilter] = useState("all") // 'all', 'link', 'button'
     const [panPageFilter, setPanPageFilter] = useState("all")
     const [panCurrentPage, setPanCurrentPage] = useState(1)
+    const isMounted = useRef(false)
 
-    useEffect(() => {
-        let isMounted = true
+    const fetchDashboard = (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true)
 
-        axios
+        return axios
             .get(route("service.admin.dashboard"))
             .then(({ data }) => {
-                if (isMounted) setDashboardData(data)
+                if (isMounted.current) {
+                    setDashboardData(data)
+                    setDashboardError("")
+                }
             })
             .catch(() => {
-                if (isMounted) {
+                if (isMounted.current) {
                     setDashboardError("Dashboard data could not be loaded. Please refresh the page.")
                 }
             })
+            .finally(() => {
+                if (isMounted.current && isRefresh) setRefreshing(false)
+            })
+    }
+
+    useEffect(() => {
+        isMounted.current = true
+        fetchDashboard()
 
         return () => {
-            isMounted = false
+            isMounted.current = false
         }
     }, [])
 
@@ -240,12 +254,11 @@ export default function Dashboard({ auth }) {
         <AdminLayout
             user={auth.user}
             header={
-                <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-                        Administration
-                    </p>
-                    <h2 className="mt-1 font-editorial text-3xl text-ink">Dashboard</h2>
-                </div>
+                <AdminPageHeader
+                    title="Dashboard"
+                    onRefresh={() => fetchDashboard(true)}
+                    refreshing={refreshing}
+                />
             }
         >
             <SeoHead
