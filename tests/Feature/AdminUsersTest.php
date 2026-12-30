@@ -30,19 +30,24 @@ test('admin users data endpoint lists users with subscription type, hyperlinks c
         'email' => 'alice@example.com',
         'created_at' => now()->subDay(),
     ]);
-    Hyperlink::factory()->for($freeUser)->count(3)->create();
+    Hyperlink::factory()->for($freeUser)->count(3)->create(['visits' => 2]);
 
     $paidUser = User::factory()->create([
         'name' => 'Bob Subscriber',
         'email' => 'bob@example.com',
         'created_at' => now(),
     ]);
-    Hyperlink::factory()->for($paidUser)->count(5)->create();
+    Hyperlink::factory()->for($paidUser)->count(5)->create(['visits' => 3]);
 
     $plusUser = User::factory()->create([
         'name' => 'Charlie Plus',
         'email' => 'charlie@example.com',
         'created_at' => now()->addMinutes(5),
+    ]);
+    $unverifiedUser = User::factory()->unverified()->create([
+        'name' => 'Unverified User',
+        'email' => 'unverified@example.com',
+        'created_at' => now()->addMinutes(10),
     ]);
 
     $subscription = Subscription::create([
@@ -81,21 +86,24 @@ test('admin users data endpoint lists users with subscription type, hyperlinks c
         ->getJson(route('service.admin.users'))
         ->assertOk()
         ->assertJsonPath('search', '')
-        ->assertJsonPath('users.total', 4)
-        ->assertJsonCount(4, 'users.data')
-        ->assertJsonPath('users.data.0.id', $plusUser->id)
-        ->assertJsonPath('users.data.0.subscription.tier', 'Redirect Plus')
-        ->assertJsonPath('users.data.0.subscription.is_subscribed', true)
-        ->assertJsonPath('users.data.1.id', $paidUser->id)
-        ->assertJsonPath('users.data.1.hyperlinks_count', 5)
-        ->assertJsonPath('users.data.1.subscription.tier', 'Redirect')
+        ->assertJsonPath('users.total', 5)
+        ->assertJsonCount(5, 'users.data')
+        ->assertJsonPath('users.data.0.id', $unverifiedUser->id)
+        ->assertJsonPath('users.data.1.id', $plusUser->id)
+        ->assertJsonPath('users.data.1.subscription.tier', 'Redirect Plus')
         ->assertJsonPath('users.data.1.subscription.is_subscribed', true)
-        ->assertJsonPath('users.data.2.id', $freeUser->id)
-        ->assertJsonPath('users.data.2.hyperlinks_count', 3)
-        ->assertJsonPath('users.data.2.subscription.tier', 'Free')
-        ->assertJsonPath('users.data.2.subscription.is_subscribed', false)
-        ->assertJsonPath('users.data.3.id', $admin->id)
-        ->assertJsonPath('users.data.3.subscription.tier', 'Free');
+        ->assertJsonPath('users.data.2.id', $paidUser->id)
+        ->assertJsonPath('users.data.2.hyperlinks_count', 5)
+        ->assertJsonPath('users.data.2.hyperlinks_sum_visits', 15)
+        ->assertJsonPath('users.data.2.subscription.tier', 'Redirect')
+        ->assertJsonPath('users.data.2.subscription.is_subscribed', true)
+        ->assertJsonPath('users.data.3.id', $freeUser->id)
+        ->assertJsonPath('users.data.3.hyperlinks_count', 3)
+        ->assertJsonPath('users.data.3.hyperlinks_sum_visits', 6)
+        ->assertJsonPath('users.data.3.subscription.tier', 'Free')
+        ->assertJsonPath('users.data.3.subscription.is_subscribed', false)
+        ->assertJsonPath('users.data.4.id', $admin->id)
+        ->assertJsonPath('users.data.4.subscription.tier', 'Free');
 
     $this->actingAs($admin)
         ->getJson(route('service.admin.users', ['search' => 'bob@example.com']))
@@ -106,4 +114,21 @@ test('admin users data endpoint lists users with subscription type, hyperlinks c
         ->assertJsonPath('users.data.0.name', 'Bob Subscriber')
         ->assertJsonPath('users.data.0.subscription.tier', 'Redirect')
         ->assertJsonPath('users.data.0.subscription.is_subscribed', true);
+
+    $this->actingAs($admin)
+        ->getJson(route('service.admin.users', ['verification_status' => 'verified']))
+        ->assertOk()
+        ->assertJsonPath('verificationStatus', 'verified')
+        ->assertJsonPath('users.total', 4)
+        ->assertJsonCount(4, 'users.data')
+        ->assertJsonMissing(['email' => 'unverified@example.com']);
+
+    $this->actingAs($admin)
+        ->getJson(route('service.admin.users', ['verification_status' => 'unverified']))
+        ->assertOk()
+        ->assertJsonPath('verificationStatus', 'unverified')
+        ->assertJsonPath('users.total', 1)
+        ->assertJsonCount(1, 'users.data')
+        ->assertJsonPath('users.data.0.email', 'unverified@example.com')
+        ->assertJsonPath('users.data.0.email_verified_at', null);
 });
