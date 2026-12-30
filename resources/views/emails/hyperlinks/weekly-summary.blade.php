@@ -55,7 +55,7 @@ Here is the latest movement across the links you created or visited this week.
                         {{ $link['slug'] }}
                     </a>
                     <div style="color: #6b675f; font-size: 12px; margin-top: 3px;">
-                        Created {{ $link['created_at'] }}
+                        Created: {{ $link['created_at'] }}
                     </div>
                 </td>
                 <td align="right" style="border-bottom: 1px solid #d7d4cc; color: #101a2d; font-size: 14px; font-weight: 700; padding: 13px 0 13px 8px; vertical-align: top;">
