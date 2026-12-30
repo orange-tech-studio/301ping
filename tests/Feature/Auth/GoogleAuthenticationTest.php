@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\LoginNotificationMail;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
@@ -68,6 +69,8 @@ test('google callback registers and logs in a new user', function () {
 
     Mail::assertQueuedTimes(WelcomeMail::class, 1);
     Mail::assertQueued(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('newuser@example.com'));
+    Mail::assertQueuedTimes(LoginNotificationMail::class, 1);
+    Mail::assertQueued(LoginNotificationMail::class, fn (LoginNotificationMail $mail) => $mail->hasTo('newuser@example.com'));
 });
 
 test('google callback logs in an existing user with email and links google_id', function () {
