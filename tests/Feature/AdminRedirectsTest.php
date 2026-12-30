@@ -25,8 +25,8 @@ test('admin redirects data endpoint lists redirects in latest order with paginat
         'shot_slug' => 'testslug',
     ]);
 
-    // Create 15 older analytics
-    for ($i = 0; $i < 15; $i++) {
+    // Create 50 older analytics
+    for ($i = 0; $i < 50; $i++) {
         Analytic::factory()->for($link)->create([
             'url' => 'https://example.com/target-destination',
             'created_at' => now()->subMinutes(100 - $i),
@@ -45,10 +45,10 @@ test('admin redirects data endpoint lists redirects in latest order with paginat
         ->getJson(route('service.admin.redirects'))
         ->assertOk()
         ->assertJsonPath('search', '')
-        ->assertJsonPath('redirects.total', 16)
+        ->assertJsonPath('redirects.total', 51)
         ->assertJsonPath('redirects.current_page', 1)
         ->assertJsonPath('redirects.last_page', 2)
-        ->assertJsonCount(15, 'redirects.data')
+        ->assertJsonCount(50, 'redirects.data')
         ->assertJsonPath('redirects.data.0.id', $needleAnalytic->id);
 
     $this->actingAs($admin)

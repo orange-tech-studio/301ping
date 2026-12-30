@@ -21,7 +21,7 @@ class UserController extends Controller
                 $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
             })
             ->latest()
-            ->paginate(15, ['id', 'name', 'email', 'email_verified_at', 'created_at'])
+            ->paginate(50, ['id', 'name', 'email', 'email_verified_at', 'created_at'])
             ->withQueryString()
             ->through(function (User $user) {
                 return [
