@@ -191,9 +191,13 @@ export default function Dashboard({ auth }) {
     const stats = dashboardData?.stats ?? {
         users: 0,
         verifiedUsers: 0,
+        unverifiedUsers: 0,
         newUsers7Days: 0,
+        newUsersToday: 0,
         links: 0,
-        visits: 0
+        linksToday: 0,
+        visits: 0,
+        redirectsToday: 0
     }
     const redirectsDaily = dashboardData?.redirectsDaily ?? []
     const registrationsDaily = dashboardData?.registrationsDaily ?? []
@@ -245,8 +249,12 @@ export default function Dashboard({ auth }) {
     const cards = [
         { label: "Users", value: stats.users },
         { label: "Verified users", value: stats.verifiedUsers },
+        { label: "Unverified users", value: stats.unverifiedUsers },
         { label: "New · 7 days", value: stats.newUsers7Days },
+        { label: "Registered · today", value: stats.newUsersToday },
         { label: "Short links", value: stats.links },
+        { label: "Links created · today", value: stats.linksToday },
+        { label: "Redirects · today", value: stats.redirectsToday },
         { label: "Total visits", value: stats.visits }
     ]
 
@@ -318,16 +326,18 @@ export default function Dashboard({ auth }) {
                     </div>
                 </section>
 
-                <section className="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-5">
+                <section className="mt-8 grid grid-cols-2 border-l border-t border-line lg:grid-cols-9">
                     {cards.map((card) => (
                         <article
                             key={card.label}
-                            className="border-b border-r border-line bg-white/45 p-4 sm:p-5"
+                            className="flex min-h-28 flex-col border-b border-r border-line bg-white/45 p-4 sm:p-5"
                         >
-                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted sm:text-[10px]">
+                            <p className="min-h-8 font-mono text-[8px] uppercase leading-tight tracking-[0.08em] text-muted sm:text-[9px]">
                                 {card.label}
                             </p>
-                            <p className="mt-3 font-mono text-3xl tabular-nums text-ink">{fmt(card.value)}</p>
+                            <p className="mt-auto pt-3 font-mono text-3xl tabular-nums text-ink">
+                                {fmt(card.value)}
+                            </p>
                         </article>
                     ))}
                 </section>
