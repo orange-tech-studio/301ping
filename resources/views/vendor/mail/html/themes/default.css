@@ -46,18 +46,24 @@ h3 {
 }
 
 h1 {
-    font-size: 28px;
+    background-color: #101a2d;
+    border-bottom: 4px solid #e66054;
+    color: #ffffff;
+    font-size: 27px;
     letter-spacing: -0.02em;
     line-height: 1.2;
-    margin-bottom: 22px;
-    margin-top: 0;
+    margin: -42px -44px 30px;
+    padding: 27px 44px 25px;
 }
 
 h2 {
-    font-size: 19px;
+    color: #101a2d;
+    font-size: 20px;
     line-height: 1.3;
     margin-bottom: 12px;
     margin-top: 30px;
+    padding-top: 21px;
+    border-top: 1px solid #d7d4cc;
 }
 
 h3 {
@@ -68,6 +74,7 @@ h3 {
 }
 
 p {
+    color: #6b675f;
     font-size: 16px;
     line-height: 1.65em;
     margin-top: 0;
@@ -79,7 +86,7 @@ p.sub {
 }
 
 strong {
-    color: #111111;
+    color: #101a2d;
 }
 
 img {
@@ -133,7 +140,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #ffffff;
+    background-color: #f5f3ed;
     border-bottom: 1px solid #d7d4cc;
     border-top: 4px solid #e66054;
     margin: 0;
@@ -145,11 +152,8 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
-    background-color: #ffffff;
-    border-color: #d7d4cc;
-    border-left: 1px solid #d7d4cc;
+    background-color: #f5f3ed;
     border-radius: 0;
-    border-right: 1px solid #d7d4cc;
     margin: 0 auto;
     padding: 0;
     width: 570px;
@@ -224,8 +228,22 @@ img {
 }
 
 .content-cell {
+    background-color: #f5f3ed;
     max-width: 100vw;
     padding: 42px 44px;
+}
+
+ul {
+    list-style: none;
+    margin: 22px 0 28px;
+    padding: 0;
+}
+
+li {
+    background-color: #fffdf8;
+    border-left: 3px solid #46d8ff;
+    margin: 10px 0;
+    padding: 13px 16px;
 }
 
 /* Buttons */
@@ -313,6 +331,13 @@ img {
 
     .content-cell {
         padding: 32px 24px !important;
+    }
+
+    h1 {
+        margin-left: -24px;
+        margin-right: -24px;
+        padding-left: 24px;
+        padding-right: 24px;
     }
 }
 
