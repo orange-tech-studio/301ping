@@ -10,6 +10,8 @@ const th = "px-4 py-3 text-left font-mono text-[10px] font-normal uppercase trac
 export default function Users({ auth }) {
     const [query, setQuery] = useState("")
     const [verificationStatus, setVerificationStatus] = useState("")
+    const [sort, setSort] = useState("created_at")
+    const [direction, setDirection] = useState("desc")
     const [usersData, setUsersData] = useState(null)
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
@@ -19,6 +21,8 @@ export default function Users({ auth }) {
         pageNumber = 1,
         searchQuery = query,
         status = verificationStatus,
+        sortField = sort,
+        sortDirection = direction,
         isRefresh = false
     ) => {
         setLoading(true)
@@ -29,7 +33,9 @@ export default function Users({ auth }) {
                 params: {
                     page: pageNumber,
                     search: searchQuery.trim() || undefined,
-                    verification_status: status || undefined
+                    verification_status: status || undefined,
+                    sort: sortField,
+                    direction: sortDirection
                 }
             })
             .then(({ data }) => {
@@ -51,12 +57,20 @@ export default function Users({ auth }) {
 
     const submit = (e) => {
         e.preventDefault()
-        fetchUsers(1, query, verificationStatus)
+        fetchUsers(1, query, verificationStatus, sort, direction)
     }
 
     const users = usersData?.users ?? { data: [], total: 0, current_page: 1, last_page: 1 }
     const adminIds = usersData?.adminIds ?? []
-    const refresh = () => fetchUsers(users.current_page, query, verificationStatus, true)
+    const refresh = () => fetchUsers(users.current_page, query, verificationStatus, sort, direction, true)
+
+    const changeSort = (field) => {
+        setSort(field)
+    }
+
+    const changeDirection = (value) => {
+        setDirection(value)
+    }
 
     return (
         <AdminLayout
@@ -111,6 +125,35 @@ export default function Users({ auth }) {
                             <option value="">All users</option>
                             <option value="verified">Verified</option>
                             <option value="unverified">Unverified</option>
+                        </select>
+                    </label>
+                    <label className="flex w-full max-w-[11rem] flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Sort by
+                        </span>
+                        <select
+                            value={sort}
+                            onChange={(e) => changeSort(e.target.value)}
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        >
+                            <option value="created_at">Joined date</option>
+                            <option value="name">Name</option>
+                            <option value="links">Links created</option>
+                            <option value="visits">Visits</option>
+                            <option value="verification">Verification</option>
+                        </select>
+                    </label>
+                    <label className="flex w-full max-w-[9rem] flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Order
+                        </span>
+                        <select
+                            value={direction}
+                            onChange={(e) => changeDirection(e.target.value)}
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        >
+                            <option value="desc">Highest / newest</option>
+                            <option value="asc">Lowest / oldest</option>
                         </select>
                     </label>
                     <button
@@ -202,7 +245,13 @@ export default function Users({ auth }) {
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            fetchUsers(users.current_page - 1, query, verificationStatus)
+                                            fetchUsers(
+                                                users.current_page - 1,
+                                                query,
+                                                verificationStatus,
+                                                sort,
+                                                direction
+                                            )
                                         }
                                         className="text-ink hover:text-accent-dark"
                                     >
@@ -218,7 +267,13 @@ export default function Users({ auth }) {
                                     <button
                                         type="button"
                                         onClick={() =>
-                                            fetchUsers(users.current_page + 1, query, verificationStatus)
+                                            fetchUsers(
+                                                users.current_page + 1,
+                                                query,
+                                                verificationStatus,
+                                                sort,
+                                                direction
+                                            )
                                         }
                                         className="text-ink hover:text-accent-dark"
                                     >

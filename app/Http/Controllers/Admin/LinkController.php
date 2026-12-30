@@ -13,6 +13,23 @@ class LinkController extends Controller
     public function index(Request $request, BuildPremiumSlugSubscriptionDetails $buildPremiumSlugSubscriptionDetails): JsonResponse
     {
         $search = trim((string) $request->query('search', ''));
+        $sort = (string) $request->query('sort', 'created_at');
+        $direction = (string) $request->query('direction', 'desc');
+        $sortColumns = [
+            'created_at' => 'created_at',
+            'slug' => 'shot_slug',
+            'destination' => 'url',
+            'visits' => 'visits',
+            'premium' => 'is_premium_slug',
+        ];
+
+        if (! array_key_exists($sort, $sortColumns)) {
+            $sort = 'created_at';
+        }
+
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'desc';
+        }
 
         $links = Hyperlink::query()
             ->with(['user:id,name,email', 'user.subscriptions'])
@@ -24,7 +41,8 @@ class LinkController extends Controller
                         ->orWhereHas('user', fn ($userQuery) => $userQuery->where('name', 'like', $like)->orWhere('email', 'like', $like));
                 });
             })
-            ->latest()
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderByDesc('id')
             ->paginate(50)
             ->withQueryString()
             ->through(function (Hyperlink $link) use ($buildPremiumSlugSubscriptionDetails) {
@@ -42,6 +60,8 @@ class LinkController extends Controller
         return response()->json([
             'links' => $links,
             'search' => $search,
+            'sort' => $sort,
+            'direction' => $direction,
         ]);
     }
 }

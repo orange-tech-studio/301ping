@@ -132,3 +132,23 @@ test('admin users data endpoint lists users with subscription type, hyperlinks c
         ->assertJsonPath('users.data.0.email', 'unverified@example.com')
         ->assertJsonPath('users.data.0.email_verified_at', null);
 });
+
+test('admin users data endpoint supports sorting by link and visit totals', function () {
+    $admin = User::factory()->create();
+    config(['admin.user_ids' => [$admin->id]]);
+
+    $fewVisits = User::factory()->create(['name' => 'Few Visits']);
+    Hyperlink::factory()->for($fewVisits)->count(2)->create(['visits' => 3]);
+
+    $manyVisits = User::factory()->create(['name' => 'Many Visits']);
+    Hyperlink::factory()->for($manyVisits)->count(4)->create(['visits' => 8]);
+
+    $response = $this->actingAs($admin)
+        ->getJson(route('service.admin.users', ['sort' => 'visits', 'direction' => 'desc']))
+        ->assertOk()
+        ->assertJsonPath('sort', 'visits')
+        ->assertJsonPath('direction', 'desc');
+
+    expect(collect($response->json('users.data'))->pluck('id')->take(2)->all())
+        ->toBe([$manyVisits->id, $fewVisits->id]);
+});

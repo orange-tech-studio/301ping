@@ -13,6 +13,23 @@ class UserController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
         $verificationStatus = $request->query('verification_status');
+        $sort = (string) $request->query('sort', 'created_at');
+        $direction = (string) $request->query('direction', 'desc');
+        $sortColumns = [
+            'created_at' => 'created_at',
+            'name' => 'name',
+            'links' => 'hyperlinks_count',
+            'visits' => 'hyperlinks_sum_visits',
+            'verification' => 'email_verified_at',
+        ];
+
+        if (! array_key_exists($sort, $sortColumns)) {
+            $sort = 'created_at';
+        }
+
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'desc';
+        }
 
         $users = User::query()
             ->with(['subscriptions.items'])
@@ -24,7 +41,8 @@ class UserController extends Controller
             })
             ->when($verificationStatus === 'verified', fn ($query) => $query->whereNotNull('email_verified_at'))
             ->when($verificationStatus === 'unverified', fn ($query) => $query->whereNull('email_verified_at'))
-            ->latest()
+            ->orderBy($sortColumns[$sort], $direction)
+            ->orderByDesc('id')
             ->paginate(50, ['id', 'name', 'email', 'email_verified_at', 'created_at'])
             ->withQueryString()
             ->through(function (User $user) {
@@ -46,6 +64,8 @@ class UserController extends Controller
             'verificationStatus' => in_array($verificationStatus, ['verified', 'unverified'], true)
                 ? $verificationStatus
                 : '',
+            'sort' => $sort,
+            'direction' => $direction,
             'adminIds' => config('admin.user_ids'),
         ]);
     }

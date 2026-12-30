@@ -45,6 +45,28 @@ test('admin links data endpoint lists links with pagination and supports search'
         ->assertJsonPath('links.data.0.shot_slug', 'need');
 });
 
+test('admin links data endpoint supports sorting by visits and slug', function () {
+    $admin = User::factory()->create();
+    config(['admin.user_ids' => [$admin->id]]);
+
+    $lowVisits = Hyperlink::factory()->create(['shot_slug' => 'zebra', 'visits' => 2]);
+    $highVisits = Hyperlink::factory()->create(['shot_slug' => 'alpha', 'visits' => 20]);
+
+    $this->actingAs($admin)
+        ->getJson(route('service.admin.links', ['sort' => 'visits', 'direction' => 'desc']))
+        ->assertOk()
+        ->assertJsonPath('sort', 'visits')
+        ->assertJsonPath('direction', 'desc')
+        ->assertJsonPath('links.data.0.id', $highVisits->id)
+        ->assertJsonPath('links.data.1.id', $lowVisits->id);
+
+    $this->actingAs($admin)
+        ->getJson(route('service.admin.links', ['sort' => 'slug', 'direction' => 'asc']))
+        ->assertOk()
+        ->assertJsonPath('links.data.0.id', $highVisits->id)
+        ->assertJsonPath('links.data.1.id', $lowVisits->id);
+});
+
 test('admin links data includes each owners premium expiry and renewal dates', function () {
     $admin = User::factory()->create();
     $owner = User::factory()->create();

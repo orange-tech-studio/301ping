@@ -9,12 +9,20 @@ const th = "px-4 py-3 text-left font-mono text-[10px] font-normal uppercase trac
 
 export default function Links({ auth }) {
     const [query, setQuery] = useState("")
+    const [sort, setSort] = useState("created_at")
+    const [direction, setDirection] = useState("desc")
     const [linksData, setLinksData] = useState(null)
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(false)
     const [refreshing, setRefreshing] = useState(false)
 
-    const fetchLinks = (pageNumber = 1, searchQuery = query, isRefresh = false) => {
+    const fetchLinks = (
+        pageNumber = 1,
+        searchQuery = query,
+        sortField = sort,
+        sortDirection = direction,
+        isRefresh = false
+    ) => {
         setLoading(true)
         if (isRefresh) setRefreshing(true)
 
@@ -22,7 +30,9 @@ export default function Links({ auth }) {
             .get(route("service.admin.links"), {
                 params: {
                     page: pageNumber,
-                    search: searchQuery.trim() || undefined
+                    search: searchQuery.trim() || undefined,
+                    sort: sortField,
+                    direction: sortDirection
                 }
             })
             .then(({ data }) => {
@@ -44,11 +54,19 @@ export default function Links({ auth }) {
 
     const submit = (e) => {
         e.preventDefault()
-        fetchLinks(1, query)
+        fetchLinks(1, query, sort, direction)
     }
 
     const links = linksData?.links ?? { data: [], total: 0, current_page: 1, last_page: 1 }
-    const refresh = () => fetchLinks(links.current_page, query, true)
+    const refresh = () => fetchLinks(links.current_page, query, sort, direction, true)
+
+    const changeSort = (field) => {
+        setSort(field)
+    }
+
+    const changeDirection = (value) => {
+        setDirection(value)
+    }
 
     return (
         <AdminLayout
@@ -78,14 +96,48 @@ export default function Links({ auth }) {
                     </p>
                 )}
 
-                <form onSubmit={submit} className="flex max-w-md gap-2">
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search slug, destination, or owner"
-                        className="w-full border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:ring-0"
-                    />
+                <form onSubmit={submit} className="flex flex-col gap-3 md:flex-row md:items-end">
+                    <label className="flex w-full max-w-md flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Search links
+                        </span>
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search slug, destination, or owner"
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        />
+                    </label>
+                    <label className="flex w-full max-w-[11rem] flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Sort by
+                        </span>
+                        <select
+                            value={sort}
+                            onChange={(e) => changeSort(e.target.value)}
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        >
+                            <option value="created_at">Created date</option>
+                            <option value="visits">Visits</option>
+                            <option value="slug">Slug</option>
+                            <option value="destination">Destination</option>
+                            <option value="premium">Premium status</option>
+                        </select>
+                    </label>
+                    <label className="flex w-full max-w-[9rem] flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                            Order
+                        </span>
+                        <select
+                            value={direction}
+                            onChange={(e) => changeDirection(e.target.value)}
+                            className="h-10 w-full border border-line bg-white px-3 text-sm text-ink focus:border-ink focus:ring-0"
+                        >
+                            <option value="desc">Highest / newest</option>
+                            <option value="asc">Lowest / oldest</option>
+                        </select>
+                    </label>
                     <button
                         type="submit"
                         disabled={loading}
@@ -173,7 +225,9 @@ export default function Links({ auth }) {
                                 {links.current_page > 1 ? (
                                     <button
                                         type="button"
-                                        onClick={() => fetchLinks(links.current_page - 1, query)}
+                                        onClick={() =>
+                                            fetchLinks(links.current_page - 1, query, sort, direction)
+                                        }
                                         className="text-ink hover:text-accent-dark"
                                     >
                                         ← Previous
@@ -187,7 +241,9 @@ export default function Links({ auth }) {
                                 {links.current_page < links.last_page ? (
                                     <button
                                         type="button"
-                                        onClick={() => fetchLinks(links.current_page + 1, query)}
+                                        onClick={() =>
+                                            fetchLinks(links.current_page + 1, query, sort, direction)
+                                        }
                                         className="text-ink hover:text-accent-dark"
                                     >
                                         Next →
