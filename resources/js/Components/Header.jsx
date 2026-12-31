@@ -120,8 +120,11 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
         href: route("use-cases.show", slug),
         label: useCase.title,
         icon: useCaseIcons[index],
-        activeKey: "use-cases.show"
+        activeKey: "use-cases.show",
+        activeParams: { slug }
     }))
+
+    const isNavItemActive = (item) => route().current(item.activeKey ?? item.key, item.activeParams)
 
     const navItems = [
         { key: "home", href: route("home"), label: "Home", icon: "home" },
@@ -281,7 +284,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             >
                                 <button
                                     type="button"
-                                    className={`${item.sections.some((section) => section.children.some((child) => route().current(child.key))) ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
+                                    className={`${item.sections.some((section) => section.children.some(isNavItemActive)) ? linkActiveClass : linkClass} inline-flex items-center gap-1.5`}
                                     aria-haspopup="true"
                                     aria-expanded={openNavGroup === item.key}
                                     onClick={() =>
@@ -338,9 +341,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                         }
                                                     >
                                                         {section.children.map((child) => {
-                                                            const isActive = route().current(
-                                                                child.activeKey ?? child.key
-                                                            )
+                                                            const isActive = isNavItemActive(child)
                                                             const childClassName = `flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm transition-colors ${isActive ? "bg-ink/5 text-accent-dark" : "text-ink hover:bg-ink/5 hover:text-accent-dark"}`
                                                             const childContent = (
                                                                 <>
@@ -562,7 +563,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                 </div>
                                             )}
                                             {section.children.map((child) => {
-                                                const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.activeKey ?? child.key) ? "text-accent-dark" : ""}`
+                                                const childClassName = `${mobileLinkClass} pl-9 ${isNavItemActive(child) ? "text-accent-dark" : ""}`
                                                 const childContent = (
                                                     <>
                                                         <MenuIcon
