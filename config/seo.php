@@ -15,6 +15,10 @@ return [
             'title' => 'Blog',
             'description' => 'Practical guides to short links, QR codes and link campaigns, plus product updates from 301 Ping.',
         ],
+        'whats-new.public' => [
+            'title' => "What's New",
+            'description' => 'A clear record of new features, improvements, and product changes in 301 Ping.',
+        ],
         'documentation.api' => [
             'title' => 'URL Shortener API Documentation',
             'description' => 'Use the 301 Ping API to create short links. See bearer-token setup, request and response examples, and error responses.',

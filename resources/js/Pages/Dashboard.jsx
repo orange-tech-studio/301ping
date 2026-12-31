@@ -4,6 +4,7 @@ import SeoHead from "@/Components/SeoHead"
 import { formatDate } from "@/Utils/date"
 import { useEffect, useState } from "react"
 import axios from "axios"
+import ProductUpdateSpotlight from "@/Components/ProductUpdateSpotlight"
 
 const formatNumber = (value) => (value === undefined ? "—" : Number(value).toLocaleString())
 
@@ -131,6 +132,7 @@ export default function Dashboard({ auth }) {
                 </div>
             }
         >
+            <ProductUpdateSpotlight />
             <SeoHead
                 title="Dashboard"
                 description="Review your short-link activity, click trends, and recent performance in one place. Use your dashboard to see how your links are working and decide what to optimize next."

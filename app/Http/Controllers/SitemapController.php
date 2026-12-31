@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Services\BlogService;
+use App\Services\ProductUpdateFileService;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    public function __construct(private readonly BlogService $blog) {}
+    public function __construct(
+        private readonly BlogService $blog,
+        private readonly ProductUpdateFileService $updates,
+    ) {}
 
     public function __invoke(): Response
     {
@@ -20,6 +24,7 @@ class SitemapController extends Controller
             'comparison.bitly',
             'comparison.tinyurl',
             'blog.index',
+            'whats-new.public',
             'documentation.api',
             'services.qr-code-logo',
             'services.link-tags',
@@ -42,6 +47,10 @@ class SitemapController extends Controller
 
         $urls = array_merge($urls, $this->blog->all()
             ->map(fn (array $post): string => $baseUrl . route('blog.show', $post['slug'], false))
+            ->all());
+
+        $urls = array_merge($urls, $this->updates->all()
+            ->map(fn (array $update): string => $baseUrl . route('whats-new.show', $update['slug'], false))
             ->all());
 
         return response()->view('sitemap', ['urls' => $urls])

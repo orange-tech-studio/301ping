@@ -11,6 +11,7 @@ use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProductUpdateController;
 use App\Http\Controllers\PremiumSlugController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
@@ -20,6 +21,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('/shorten', [HyperlinkController::class, 'store'])->name('service.shorten');
 Route::get('/plans', [SubscriptionController::class, 'plans'])->name('service.plans');
 Route::get('/home/active-link-count', [HomeController::class, 'activeLinkCount'])->name('service.home.active-link-count');
+Route::get('/product-updates', [ProductUpdateController::class, 'index'])->name('service.product-updates.index');
+Route::get('/product-updates/{slug}', [ProductUpdateController::class, 'show'])->name('service.product-updates.show');
+Route::post('/product-updates/{slug}/track', [ProductUpdateController::class, 'track'])
+    ->middleware('throttle:60,1')->name('service.product-updates.track');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');

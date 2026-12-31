@@ -2,6 +2,7 @@ import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
 import Dropdown from "@/Components/Dropdown"
 import NotificationBell from "@/Components/NotificationBell"
+import WhatsNewPanel from "@/Components/What'sNewPanel"
 import { useTranslation } from "@/i18n"
 
 const iconPaths = {
@@ -423,11 +424,13 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             </Dropdown.Content>
                         </Dropdown>
                     )}
+                    {isAuthenticated && <WhatsNewPanel />}
                     {isAuthenticated && <NotificationBell />}
                     {languageButton}
                 </nav>
 
                 <div className="flex items-center gap-2 md:hidden">
+                    {isAuthenticated && <WhatsNewPanel />}
                     {isAuthenticated && <NotificationBell />}
                     {languageButton}
                     <button
