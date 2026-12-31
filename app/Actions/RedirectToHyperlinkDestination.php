@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Jobs\RecordAnalyticsJob;
-use App\Jobs\SendVisitMilestoneMailJob;
+use App\Jobs\SendVisitMilestoneNotificationJob;
 use App\Models\Hyperlink;
 use App\Services\AnalyticsService;
 use Exception;
@@ -31,7 +31,7 @@ class RedirectToHyperlinkDestination
         RecordAnalyticsJob::dispatch($hyperlink, AnalyticsService::snapshotRequest($request));
 
         if ($this->resolveVisitMilestone->handle($hyperlink->visits) !== null) {
-            SendVisitMilestoneMailJob::dispatch($hyperlink, $hyperlink->visits);
+            SendVisitMilestoneNotificationJob::dispatch($hyperlink, $hyperlink->visits);
         }
 
         return redirect($buildDestinationUrl($hyperlink->url, $request));

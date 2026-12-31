@@ -1,14 +1,14 @@
 <?php
 
 use App\Enums\Health;
-use App\Mail\UnhealthyHyperlinkMail;
 use App\Models\Hyperlink;
 use App\Models\User;
+use App\Notifications\UnhealthyHyperlinkNotification;
 use App\Support\Plans;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 
@@ -213,6 +213,8 @@ test('it pings all users when All or no tier is specified', function () {
 });
 
 test('it correctly reports healthy, unreachable, and unhealthy destinations including errors and timeouts', function () {
+    Notification::fake();
+
     Http::fake([
         'https://healthy-200.com' => Http::response('OK', 200),
         'https://healthy-301.com' => Http::response('Redirected', 301),
@@ -322,8 +324,8 @@ test('it updates the health column of hyperlinks based on ping results', functio
         ->and($unhealthy->fresh()->health)->toBe(Health::Unhealthy);
 });
 
-test('it fires a queued email to the user when a hyperlink is unhealthy', function () {
-    Mail::fake();
+test('it sends a queued notification to the user when a hyperlink is unhealthy', function () {
+    Notification::fake();
 
     Http::fake([
         'https://unhealthy-link.com' => Http::response('Server Error', 500),
@@ -343,14 +345,29 @@ test('it fires a queued email to the user when a hyperlink is unhealthy', functi
     $this->artisan('hyperlinks:ping', ['tier' => 'Free'])
         ->assertSuccessful();
 
-    Mail::assertQueued(UnhealthyHyperlinkMail::class, function ($mail) use ($user, $hyperlink) {
-        return $mail->hasTo($user->email)
-            && $mail->hyperlink->id === $hyperlink->id;
-    });
+    Notification::assertSentTo($user, UnhealthyHyperlinkNotification::class, fn (UnhealthyHyperlinkNotification $notification) => $notification->hyperlink->is($hyperlink));
 });
 
-test('it does not fire an email when hyperlinks are healthy or unreachable', function () {
-    Mail::fake();
+test('the unhealthy hyperlink notification supports mail and in-app delivery', function () {
+    $hyperlink = Hyperlink::factory()->create([
+        'shot_slug' => 'unhealthy-slug',
+        'health' => Health::Unhealthy,
+    ]);
+    $notification = new UnhealthyHyperlinkNotification($hyperlink);
+
+    expect($notification->via(new User))->toBe(['mail', 'database'])
+        ->and((string) $notification->toMail(new User)->render())->toContain('unhealthy-slug')
+        ->and($notification->toArray(new User))->toMatchArray([
+            'type' => 'unhealthy_hyperlink',
+            'hyperlink_id' => $hyperlink->id,
+            'shot_slug' => 'unhealthy-slug',
+            'destination_url' => $hyperlink->url,
+            'health' => Health::Unhealthy->value,
+        ]);
+});
+
+test('it does not send a notification when hyperlinks are healthy or unreachable', function () {
+    Notification::fake();
 
     Http::fake([
         'https://healthy-link.com' => Http::response('OK', 200),
@@ -378,5 +395,5 @@ test('it does not fire an email when hyperlinks are healthy or unreachable', fun
     $this->artisan('hyperlinks:ping', ['tier' => 'Free'])
         ->assertSuccessful();
 
-    Mail::assertNotQueued(UnhealthyHyperlinkMail::class);
+    Notification::assertNothingSent();
 });

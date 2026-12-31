@@ -14,6 +14,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('/profile', 'Profile/Edit')->name('profile.edit');
     Route::inertia('/branding', 'Branding')->name('branding');
     Route::inertia('/billing', 'Billing')->name('billing');
+    Route::inertia('/notifications', 'Notifications')->name('notifications.index');
     Route::get('/billing/invoices/{transaction}/download', [BillingController::class, 'downloadInvoice'])
         ->name('billing.invoices.download');
     Route::inertia('/links/claim', 'ClaimLinks')->name('links.claim');

@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HyperlinkClaimController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\LogoController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PremiumSlugController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
@@ -24,6 +25,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('service.dashboard');
     Route::get('/api-token', [DashboardController::class, 'token'])->name('service.api-token');
     Route::get('/billing/invoices', [BillingController::class, 'invoices'])->name('service.billing.invoices');
+    Route::controller(NotificationController::class)->prefix('notifications')->name('service.notifications.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::patch('/{notification}/read', 'markAsRead')->name('read');
+        Route::patch('/{notification}/unread', 'markAsUnread')->name('unread');
+        Route::post('/read-all', 'markAllAsRead')->name('read-all');
+    });
 
     Route::get('/links/claimable', [HyperlinkClaimController::class, 'claimableLinks'])->name('service.links.claimable');
     Route::post('/links/claim-all', [HyperlinkClaimController::class, 'claimAll'])->name('service.links.claim-all');

@@ -1,8 +1,8 @@
 <?php
 
-use App\Mail\LoginNotificationMail;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
+use App\Notifications\LoginNotification;
+use Illuminate\Support\Facades\Notification;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -11,7 +11,7 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    Mail::fake();
+    Notification::fake();
     $user = User::factory()->create();
 
     $response = $this->withServerVariables([
@@ -27,18 +27,40 @@ test('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
-    Mail::assertQueuedTimes(LoginNotificationMail::class, 1);
-    Mail::assertQueued(LoginNotificationMail::class, function (LoginNotificationMail $mail) use ($user) {
-        return $mail->hasTo($user->email)
-            && $mail->loginDetails['ip'] === '203.0.113.42'
-            && $mail->loginDetails['location'] === 'New York, US'
-            && $mail->loginDetails['browser'] === 'Google Chrome'
-            && $mail->loginDetails['device'] === 'Desktop'
-            && $mail->loginDetails['operating_system'] === 'Windows'
-            && $mail->loginDetails['authentication_method'] === 'Email and password'
-            && $mail->loginDetails['guard'] === 'web'
-            && $mail->loginDetails['remember_me'] === 'No';
+    Notification::assertSentTo($user, LoginNotification::class, function (LoginNotification $notification) {
+        return $notification->loginDetails['ip'] === '203.0.113.42'
+            && $notification->loginDetails['location'] === 'New York, US'
+            && $notification->loginDetails['browser'] === 'Google Chrome'
+            && $notification->loginDetails['device'] === 'Desktop'
+            && $notification->loginDetails['operating_system'] === 'Windows'
+            && $notification->loginDetails['authentication_method'] === 'Email and password'
+            && $notification->loginDetails['guard'] === 'web'
+            && $notification->loginDetails['remember_me'] === 'No';
     });
+});
+
+test('the login notification supports mail and in-app delivery', function () {
+    $user = User::factory()->create(['name' => 'Taylor']);
+    $loginDetails = [
+        'ip' => '203.0.113.42',
+        'location' => 'New York, US',
+        'browser' => 'Google Chrome',
+        'device' => 'Desktop',
+        'operating_system' => 'Windows',
+        'authentication_method' => 'Email and password',
+        'guard' => 'web',
+        'remember_me' => 'No',
+        'logged_in_at' => 'December 31, 2026 at 9:30 AM EST',
+    ];
+    $notification = new LoginNotification($user, $loginDetails);
+
+    expect($notification->via($user))->toBe(['mail', 'database'])
+        ->and((string) $notification->toMail($user)->render())->toContain('New login to your 301 Ping account')
+        ->and($notification->toArray($user))->toMatchArray([
+            'type' => 'login',
+            'login_details' => $loginDetails,
+            'url' => route('dashboard'),
+        ]);
 });
 
 test('login from the claim prompt returns to the claim page', function () {

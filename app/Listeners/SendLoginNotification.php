@@ -2,12 +2,11 @@
 
 namespace App\Listeners;
 
-use App\Mail\LoginNotificationMail;
+use App\Notifications\LoginNotification;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
-class SendLoginNotificationEmail
+class SendLoginNotification
 {
     public function __construct(
         private Request $request,
@@ -15,7 +14,7 @@ class SendLoginNotificationEmail
 
     public function handle(Login $event): void
     {
-        Mail::to($event->user)->queue(new LoginNotificationMail(
+        $event->user->notify(new LoginNotification(
             $event->user,
             [
                 'ip' => $this->request->ip() ?? 'Unavailable',
