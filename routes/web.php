@@ -52,6 +52,8 @@ Route::inertia('/services/premium-short-links', 'Services/PremiumShortLinks')->n
 Route::inertia('/privacy', 'Privacy')->name('privacy');
 Route::inertia('/terms', 'Terms')->name('terms');
 Route::inertia('/refund-policy', 'RefundPolicy')->name('refund-policy');
+Route::inertia('/whats-new', 'WhatsNew')->name('whats-new.public');
+Route::inertia('/whats-new/{slug}', 'WhatsNew/Show')->name('whats-new.show');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

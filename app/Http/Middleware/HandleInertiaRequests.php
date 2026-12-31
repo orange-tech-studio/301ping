@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Hyperlink;
 use App\Services\BlogService;
 use App\Services\GuestSessionService;
+use App\Services\ProductUpdateFileService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -68,7 +69,7 @@ class HandleInertiaRequests extends Middleware
         $routeName = $route?->getName();
         $seo = $routeName === 'blog.show'
             ? $this->blogPostSeo($request)
-            : (config('seo.routes')[$routeName] ?? null);
+            : ($routeName === 'whats-new.show' ? $this->productUpdateSeo($request) : (config('seo.routes')[$routeName] ?? null));
 
         if ($seo === null || $routeName === null) {
             return null;
@@ -106,6 +107,27 @@ class HandleInertiaRequests extends Middleware
             'description' => $post['description'],
             'image' => $post['image'],
             'imageAlt' => $post['image_alt'],
+            'type' => 'article',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function productUpdateSeo(Request $request): ?array
+    {
+        $slug = $request->route('slug');
+        $update = is_string($slug) ? app(ProductUpdateFileService::class)->find($slug) : null;
+
+        if ($update === null) {
+            return null;
+        }
+
+        return [
+            'title' => $update['seo_title'] ?: $update['title'],
+            'description' => $update['meta_description'] ?: $update['summary'],
+            'image' => $update['image'],
+            'imageAlt' => $update['image_alt'],
             'type' => 'article',
         ];
     }
