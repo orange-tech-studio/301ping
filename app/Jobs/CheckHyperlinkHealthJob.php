@@ -4,11 +4,10 @@ namespace App\Jobs;
 
 use App\Console\Commands\PingHyperlinksCommand;
 use App\Enums\Health;
-use App\Mail\UnhealthyHyperlinkMail;
 use App\Models\Hyperlink;
+use App\Notifications\UnhealthyHyperlinkNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Mail;
 
 class CheckHyperlinkHealthJob implements ShouldQueue
 {
@@ -29,7 +28,7 @@ class CheckHyperlinkHealthJob implements ShouldQueue
         $this->hyperlink->update(['health' => $health]);
 
         if ($health === Health::Unhealthy && $this->hyperlink->user) {
-            Mail::to($this->hyperlink->user)->queue(new UnhealthyHyperlinkMail($this->hyperlink));
+            $this->hyperlink->user->notify(new UnhealthyHyperlinkNotification($this->hyperlink));
         }
     }
 }

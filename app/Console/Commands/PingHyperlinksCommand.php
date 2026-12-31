@@ -4,11 +4,10 @@ namespace App\Console\Commands;
 
 use App\Enums\Health;
 use App\Enums\Plan;
-use App\Mail\UnhealthyHyperlinkMail;
 use App\Models\User;
+use App\Notifications\UnhealthyHyperlinkNotification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class PingHyperlinksCommand extends Command
@@ -100,7 +99,7 @@ class PingHyperlinksCommand extends Command
                     $unreachableCount++;
                 } else {
                     $unhealthyCount++;
-                    Mail::to($user)->queue(new UnhealthyHyperlinkMail($hyperlink));
+                    $user->notify(new UnhealthyHyperlinkNotification($hyperlink));
                 }
 
                 $statusLabel = strtoupper($health['health']);
