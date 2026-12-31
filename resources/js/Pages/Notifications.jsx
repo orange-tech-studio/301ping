@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import axios from "axios"
 import { format, formatDistanceToNow, isThisMonth, isThisWeek, isToday, isYesterday, parseISO } from "date-fns"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
@@ -25,8 +25,21 @@ const iconPaths = {
     default: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-14v5m0 4h.01"
 }
 
+const actionIconPaths = {
+    review_account: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4m-5-4 4-4-4-4m4 4H3",
+    update_destination: "M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z",
+    view_link: "M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+    view_details: "M4 5h16M4 12h16M4 19h16",
+    mark_read: "m5 12 4 4L19 6",
+    mark_unread: "M4 6h16v12H4z M4 7l8 6 8-6"
+}
+
 function iconFor(notification) {
     return iconPaths[notification.category] || iconPaths[notification.severity] || iconPaths.default
+}
+
+function actionIconFor(action) {
+    return actionIconPaths[action.type] || actionIconPaths.view_details
 }
 
 function dateLabel(value) {
@@ -48,69 +61,255 @@ function timestamp(value) {
     }
 }
 
-function metadataEntries(notification) {
-    const metadata = notification.metadata ?? {}
-
-    return Object.entries(metadata).filter(
-        ([key, value]) =>
-            value !== null &&
-            value !== undefined &&
-            value !== "" &&
-            ![
-                "login_details",
-                "health",
-                "short_url",
-                "shot_slug",
-                "visits",
-                "next_milestone",
-                "destination"
-            ].includes(key)
-    )
-}
-
-function loginDetailsEntries(notification) {
-    const loginDetails = notification.metadata?.login_details ?? {}
-    const fields = [
-        ["logged_in_at", "Date"],
-        ["ip", "IP address"],
-        ["location", "Location"],
-        ["browser", "Browser"],
-        ["device", "Device"],
-        ["operating_system", "Operating system"],
-        ["authentication_method", "Sign-in method"]
-    ]
-
-    return fields
-        .map(([key, label]) => [label, loginDetails[key]])
-        .filter(([, value]) => value !== null && value !== undefined && value !== "")
-}
-
-function visitMilestoneEntries(notification) {
-    const metadata = notification.metadata ?? {}
-    const fields = [
-        ["short_url", "Short link"],
-        ["destination", "Destination"],
-        ["visits", "Visits"],
-        ["next_milestone", "Next milestone"]
-    ]
-
-    return fields
-        .map(([key, label]) => [label, metadata[key]])
-        .filter(([, value]) => value !== null && value !== undefined && value !== "")
-}
-
 function labelFor(key) {
     return key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
-function NotificationItem({ notification, onRead, onUnread }) {
+function NotificationIcon({ notification, className = "h-5 w-5" }) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d={iconFor(notification)}
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    )
+}
+
+function ActionIcon({ action, className = "h-4 w-4" }) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d={actionIconFor(action)}
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    )
+}
+
+function DetailValue({ value }) {
+    if (typeof value === "string" && value.startsWith("http")) {
+        return (
+            <a
+                href={value}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all underline decoration-accent underline-offset-4 hover:text-accent-dark"
+            >
+                {value}
+            </a>
+        )
+    }
+
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+        return (
+            <dl className="space-y-3">
+                {Object.entries(value)
+                    .filter(
+                        ([, nestedValue]) =>
+                            nestedValue !== null && nestedValue !== undefined && nestedValue !== ""
+                    )
+                    .map(([key, nestedValue]) => (
+                        <div key={key} className="grid gap-1 sm:grid-cols-[minmax(8rem,0.35fr)_1fr] sm:gap-2">
+                            <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                                {labelFor(key)}
+                            </dt>
+                            <dd className="min-w-0 break-words text-sm text-ink">
+                                <DetailValue value={nestedValue} />
+                            </dd>
+                        </div>
+                    ))}
+            </dl>
+        )
+    }
+
+    if (Array.isArray(value)) {
+        return (
+            <ul className="space-y-1">
+                {value.map((item, index) => (
+                    <li key={index} className="flex gap-2">
+                        <span className="text-muted" aria-hidden="true">
+                            •
+                        </span>
+                        <span className="min-w-0">
+                            <DetailValue value={item} />
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+
+    if (typeof value === "boolean") return value ? "Yes" : "No"
+
+    return String(value)
+}
+
+function NotificationDrawer({ notification, onClose, onRead, onUnread }) {
+    const closeButtonRef = useRef(null)
+    const time = timestamp(notification.created_at)
+    const isUnread = !notification.read_at
+    const category = categoryLabels[notification.category] || "Account update"
+    const metadata = Object.entries(notification.metadata ?? {}).filter(
+        ([, value]) => value !== null && value !== undefined && value !== ""
+    )
+
+    useEffect(() => {
+        closeButtonRef.current?.focus()
+
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") onClose()
+        }
+
+        document.addEventListener("keydown", handleKeyDown)
+        return () => document.removeEventListener("keydown", handleKeyDown)
+    }, [onClose])
+
+    return (
+        <div className="fixed inset-0 z-50" role="presentation">
+            <button
+                type="button"
+                className="absolute inset-0 h-full w-full cursor-default bg-ink/35"
+                onClick={onClose}
+                aria-label="Close notification details"
+            />
+            <aside
+                className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col border-l border-line bg-paper shadow-2xl shadow-ink/20"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="notification-drawer-title"
+            >
+                <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+                    <div className="flex min-w-0 items-start gap-3">
+                        <span
+                            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center ${
+                                severityStyles[notification.severity] || severityStyles.information
+                            }`}
+                            aria-hidden="true"
+                        >
+                            <NotificationIcon notification={notification} />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                {category}
+                            </p>
+                            <h2
+                                id="notification-drawer-title"
+                                className="mt-1 text-xl font-semibold leading-snug text-ink"
+                            >
+                                {notification.title}
+                            </h2>
+                        </div>
+                    </div>
+                    <button
+                        ref={closeButtonRef}
+                        type="button"
+                        onClick={onClose}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                        aria-label="Close notification details"
+                    >
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path
+                                d="m6 6 12 12M18 6 6 18"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </button>
+                </header>
+
+                <div className="flex-1 overflow-y-auto px-6 py-6">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                        <time dateTime={notification.created_at} title={time.exact}>
+                            {time.relative}
+                        </time>
+                        <span aria-hidden="true">·</span>
+                        <span>{notification.severity}</span>
+                        {notification.requires_action && !notification.resolved_at && (
+                            <>
+                                <span aria-hidden="true">·</span>
+                                <span className="text-accent-dark">Action required</span>
+                            </>
+                        )}
+                    </div>
+                    <p className="mt-5 text-sm leading-6 text-muted">{notification.description}</p>
+
+                    {notification.actions?.length > 0 && (
+                        <section className="mt-6 border-y border-line py-5">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                Actions
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-3">
+                                {notification.actions.map((action) => (
+                                    <a
+                                        key={`${notification.id}-drawer-${action.type}`}
+                                        href={action.url || notification.url || "#"}
+                                        onClick={() => onRead(notification)}
+                                        className={
+                                            action.variant === "primary"
+                                                ? "inline-flex min-h-11 items-center gap-2 bg-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper transition-colors hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                                                : "inline-flex min-h-11 items-center gap-2 border border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                                        }
+                                    >
+                                        <ActionIcon action={action} />
+                                        {action.label}
+                                    </a>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {metadata.length > 0 && (
+                        <section className="mt-6">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                                Information
+                            </p>
+                            <dl className="mt-3 divide-y divide-line border-y border-line">
+                                {metadata.map(([key, value]) => (
+                                    <div
+                                        key={key}
+                                        className="grid gap-2 py-3 sm:grid-cols-[minmax(8rem,0.35fr)_1fr]"
+                                    >
+                                        <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                                            {labelFor(key)}
+                                        </dt>
+                                        <dd className="min-w-0 break-words text-sm text-ink">
+                                            <DetailValue value={value} />
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+                    )}
+                </div>
+
+                <footer className="border-t border-line px-6 py-4">
+                    <button
+                        type="button"
+                        onClick={() => (isUnread ? onRead(notification) : onUnread(notification))}
+                        className="inline-flex min-h-11 items-center gap-2 text-sm text-muted underline underline-offset-4 hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                    >
+                        <ActionIcon action={{ type: isUnread ? "mark_read" : "mark_unread" }} />
+                        {isUnread ? "Mark as read" : "Mark as unread"}
+                    </button>
+                </footer>
+            </aside>
+        </div>
+    )
+}
+
+function NotificationItem({ notification, onRead, onUnread, onDetails }) {
     const [menuOpen, setMenuOpen] = useState(false)
     const time = timestamp(notification.created_at)
     const isUnread = !notification.read_at
     const category = categoryLabels[notification.category] || "Account update"
-    const metadata = metadataEntries(notification)
-    const loginDetails = loginDetailsEntries(notification)
-    const visitMilestoneDetails = visitMilestoneEntries(notification)
 
     return (
         <article
@@ -120,148 +319,93 @@ function NotificationItem({ notification, onRead, onUnread }) {
             aria-label={notification.title}
         >
             {isUnread && <span className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden="true" />}
-            <div className="p-5 sm:p-6">
-                <div className="flex items-start gap-4">
-                    <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center ${
-                            severityStyles[notification.severity] || severityStyles.information
-                        }`}
-                        aria-hidden="true"
-                    >
-                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
-                            <path
-                                d={iconFor(notification)}
-                                stroke="currentColor"
-                                strokeWidth="1.7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            />
-                        </svg>
-                    </span>
+            <div className="flex min-h-[88px] items-center gap-3 p-3 pl-5 sm:gap-4 sm:pr-4">
+                <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center ${
+                        severityStyles[notification.severity] || severityStyles.information
+                    }`}
+                    aria-hidden="true"
+                >
+                    <NotificationIcon notification={notification} className="h-[18px] w-[18px]" />
+                </span>
 
-                    <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                                {category}
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                            {category}
+                        </span>
+                        {notification.requires_action && !notification.resolved_at && (
+                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-dark">
+                                Action required
                             </span>
-                            {notification.requires_action && !notification.resolved_at && (
-                                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent-dark">
-                                    Action required
-                                </span>
-                            )}
-                        </div>
-                        <h2 className="mt-2 text-lg font-semibold leading-snug text-ink">
-                            {notification.title}
-                        </h2>
-                        <p className="mt-2 text-sm leading-6 text-muted">{notification.description}</p>
-
-                        {(loginDetails.length > 0 || visitMilestoneDetails.length > 0) && (
-                            <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">
-                                {[...loginDetails, ...visitMilestoneDetails].map(([label, value]) => (
-                                    <div key={label} className="min-w-0">
-                                        <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                                            {label}
-                                        </dt>
-                                        <dd className="mt-1 break-words text-sm text-ink">
-                                            {typeof value === "string" && value.startsWith("http") ? (
-                                                <a
-                                                    href={value}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="underline decoration-accent underline-offset-4 hover:text-accent-dark"
-                                                >
-                                                    {value}
-                                                </a>
-                                            ) : (
-                                                String(value)
-                                            )}
-                                        </dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        )}
-
-                        {metadata.length > 0 && (
-                            <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">
-                                {metadata.slice(0, 4).map(([key, value]) => (
-                                    <div key={key} className="min-w-0">
-                                        <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-                                            {labelFor(key)}
-                                        </dt>
-                                        <dd className="mt-1 break-words text-sm text-ink">
-                                            {typeof value === "string" && value.startsWith("http") ? (
-                                                <a
-                                                    href={value}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="underline decoration-accent underline-offset-4 hover:text-accent-dark"
-                                                >
-                                                    {value}
-                                                </a>
-                                            ) : (
-                                                String(value)
-                                            )}
-                                        </dd>
-                                    </div>
-                                ))}
-                            </dl>
-                        )}
-
-                        <div className="mt-5 flex flex-wrap items-center gap-3">
-                            {notification.actions?.map((action) => (
-                                <a
-                                    key={`${notification.id}-${action.type}`}
-                                    href={action.url || notification.url || "#"}
-                                    onClick={() => onRead(notification)}
-                                    className={
-                                        action.variant === "primary"
-                                            ? "inline-flex min-h-11 items-center bg-ink px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper transition-colors hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-                                            : "inline-flex min-h-11 items-center border border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-ink focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-                                    }
-                                >
-                                    {action.label}
-                                </a>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="relative shrink-0">
-                        <button
-                            type="button"
-                            onClick={() => setMenuOpen((open) => !open)}
-                            className="flex h-10 w-10 items-center justify-center text-muted transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-                            aria-label={`Manage notification: ${notification.title}`}
-                            aria-expanded={menuOpen}
-                        >
-                            <span aria-hidden="true">•••</span>
-                        </button>
-                        {menuOpen && (
-                            <div className="absolute right-0 top-10 z-10 w-40 border border-line bg-paper py-1 shadow-lg shadow-ink/10">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setMenuOpen(false)
-                                        isUnread ? onRead(notification) : onUnread(notification)
-                                    }}
-                                    className="block min-h-11 w-full px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
-                                >
-                                    {isUnread ? "Mark as read" : "Mark as unread"}
-                                </button>
-                            </div>
                         )}
                     </div>
+                    <h2 className="mt-1 truncate text-sm font-semibold leading-snug text-ink sm:text-base">
+                        {notification.title}
+                    </h2>
+                    <p className="mt-1 truncate text-xs text-muted">{notification.description}</p>
                 </div>
 
                 <time
                     dateTime={notification.created_at}
                     title={time.exact}
-                    className="mt-4 block pl-14 text-xs text-muted sm:pl-14"
+                    className="hidden shrink-0 text-xs text-muted lg:block"
                 >
                     {time.relative}
-                    {isUnread && (
-                        <span className="ml-2 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" />
-                    )}
                 </time>
+
+                <div className="relative shrink-0">
+                    <button
+                        type="button"
+                        onClick={() => setMenuOpen((open) => !open)}
+                        className="flex h-10 w-10 items-center justify-center text-muted transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+                        aria-label={`Manage notification: ${notification.title}`}
+                        aria-expanded={menuOpen}
+                    >
+                        <span aria-hidden="true">•••</span>
+                    </button>
+                    {menuOpen && (
+                        <div className="absolute right-0 top-10 z-10 w-52 border border-line bg-paper py-1 shadow-lg shadow-ink/10">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMenuOpen(false)
+                                    onRead(notification)
+                                    onDetails(notification)
+                                }}
+                                className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+                            >
+                                <ActionIcon action={{ type: "view_details" }} />
+                                View details
+                            </button>
+                            {notification.actions?.map((action) => (
+                                <a
+                                    key={`${notification.id}-menu-${action.type}`}
+                                    href={action.url || notification.url || "#"}
+                                    onClick={() => {
+                                        setMenuOpen(false)
+                                        onRead(notification)
+                                    }}
+                                    className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+                                >
+                                    <ActionIcon action={action} />
+                                    {action.label}
+                                </a>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMenuOpen(false)
+                                    isUnread ? onRead(notification) : onUnread(notification)
+                                }}
+                                className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-ink/5"
+                            >
+                                <ActionIcon action={{ type: isUnread ? "mark_read" : "mark_unread" }} />
+                                {isUnread ? "Mark as read" : "Mark as unread"}
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
         </article>
     )
@@ -269,6 +413,7 @@ function NotificationItem({ notification, onRead, onUnread }) {
 
 export default function Notifications({ auth }) {
     const [data, setData] = useState(null)
+    const [selectedNotification, setSelectedNotification] = useState(null)
     const [filter, setFilter] = useState("all")
     const [category, setCategory] = useState("")
     const [page, setPage] = useState(1)
@@ -493,6 +638,7 @@ export default function Notifications({ auth }) {
                                                 notification={notification}
                                                 onRead={markAsRead}
                                                 onUnread={markAsUnread}
+                                                onDetails={setSelectedNotification}
                                             />
                                         ))}
                                     </div>
@@ -526,6 +672,14 @@ export default function Notifications({ auth }) {
                     )}
                 </section>
             </main>
+            {selectedNotification && (
+                <NotificationDrawer
+                    notification={selectedNotification}
+                    onClose={() => setSelectedNotification(null)}
+                    onRead={markAsRead}
+                    onUnread={markAsUnread}
+                />
+            )}
         </AuthenticatedLayout>
     )
 }
