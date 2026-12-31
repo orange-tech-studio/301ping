@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import axios from "axios"
 import { format, formatDistanceToNow, isThisMonth, isThisWeek, isToday, isYesterday, parseISO } from "date-fns"
+import { Link } from "@inertiajs/react"
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout"
 import SeoHead from "@/Components/SeoHead"
 
@@ -248,7 +249,7 @@ function NotificationDrawer({ notification, onClose, onRead, onUnread }) {
                             </p>
                             <div className="mt-3 flex flex-wrap gap-3">
                                 {notification.actions.map((action) => (
-                                    <a
+                                    <Link
                                         key={`${notification.id}-drawer-${action.type}`}
                                         href={action.url || notification.url || "#"}
                                         onClick={() => onRead(notification)}
@@ -260,7 +261,7 @@ function NotificationDrawer({ notification, onClose, onRead, onUnread }) {
                                     >
                                         <ActionIcon action={action} />
                                         {action.label}
-                                    </a>
+                                    </Link>
                                 ))}
                             </div>
                         </section>
@@ -379,7 +380,7 @@ function NotificationItem({ notification, onRead, onUnread, onDetails }) {
                                 View details
                             </button>
                             {notification.actions?.map((action) => (
-                                <a
+                                <Link
                                     key={`${notification.id}-menu-${action.type}`}
                                     href={action.url || notification.url || "#"}
                                     onClick={() => {
@@ -390,7 +391,7 @@ function NotificationItem({ notification, onRead, onUnread, onDetails }) {
                                 >
                                     <ActionIcon action={action} />
                                     {action.label}
-                                </a>
+                                </Link>
                             ))}
                             <button
                                 type="button"
