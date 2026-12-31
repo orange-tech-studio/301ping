@@ -182,6 +182,12 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             href: route("services.link-expiration"),
                             label: "Link expiration",
                             icon: "calendar"
+                        },
+                        {
+                            key: "use-cases.index",
+                            href: route("use-cases.index"),
+                            label: "Use cases",
+                            icon: "services"
                         }
                     ]
                 },

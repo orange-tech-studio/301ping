@@ -25,6 +25,7 @@ export default {
     "Open link": "Abrir enlace",
     Language: "Idioma",
     "Toggle menu": "Abrir o cerrar el menú",
+    "Use cases": "Casos de uso",
     Home: "Inicio",
     Workspace: "Espacio de trabajo",
     Explore: "Explorar",
