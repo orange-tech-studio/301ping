@@ -82,6 +82,7 @@ class PingHyperlinksCommand extends Command
             foreach ($user->hyperlinks as $hyperlink) {
                 $totalLinks++;
                 $health = $this->checkDestinationHealth($hyperlink->url, $timeout);
+                $previousHealth = $hyperlink->health;
 
                 $healthEnum = match ($health['health']) {
                     'Healthy' => Health::Healthy,
@@ -99,7 +100,9 @@ class PingHyperlinksCommand extends Command
                     $unreachableCount++;
                 } else {
                     $unhealthyCount++;
-                    $user->notify(new UnhealthyHyperlinkNotification($hyperlink));
+                    if ($previousHealth !== Health::Unhealthy) {
+                        $user->notify(new UnhealthyHyperlinkNotification($hyperlink));
+                    }
                 }
 
                 $statusLabel = strtoupper($health['health']);

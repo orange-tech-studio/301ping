@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::controller(NotificationController::class)->prefix('notifications')->name('service.notifications.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::patch('/{notification}/read', 'markAsRead')->name('read');
+        Route::patch('/{notification}/unread', 'markAsUnread')->name('unread');
         Route::post('/read-all', 'markAllAsRead')->name('read-all');
     });
 

@@ -78,3 +78,44 @@ test('a user can mark all of their notifications as read', function () {
 
     expect($user->fresh()->unreadNotifications)->toHaveCount(0);
 });
+
+test('a user can filter notifications by category, unread state, and action requirement', function () {
+    $user = User::factory()->create();
+
+    $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'custom',
+        'data' => [
+            'title' => 'Needs attention',
+            'category' => 'link_health',
+            'requires_action' => true,
+        ],
+    ]);
+    $readNotification = $user->notifications()->create([
+        'id' => (string) Str::uuid(),
+        'type' => 'custom',
+        'data' => [
+            'title' => 'Activity update',
+            'category' => 'links',
+            'requires_action' => false,
+        ],
+        'read_at' => now(),
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('service.notifications.index', [
+            'category' => 'link_health',
+            'unread' => 1,
+            'action_required' => 1,
+        ]))
+        ->assertOk()
+        ->assertJsonCount(1, 'notifications.data')
+        ->assertJsonPath('notifications.data.0.title', 'Needs attention');
+
+    $this->actingAs($user)
+        ->patchJson(route('service.notifications.unread', $readNotification->id))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 2);
+
+    expect($readNotification->refresh()->read_at)->toBeNull();
+});

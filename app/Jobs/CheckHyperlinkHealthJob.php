@@ -18,6 +18,7 @@ class CheckHyperlinkHealthJob implements ShouldQueue
     public function handle(): void
     {
         $result = (new PingHyperlinksCommand)->checkDestinationHealth($this->hyperlink->url);
+        $previousHealth = $this->hyperlink->health;
 
         $health = match ($result['health']) {
             'Healthy' => Health::Healthy,
@@ -27,7 +28,9 @@ class CheckHyperlinkHealthJob implements ShouldQueue
 
         $this->hyperlink->update(['health' => $health]);
 
-        if ($health === Health::Unhealthy && $this->hyperlink->user) {
+        if ($health === Health::Unhealthy
+            && $previousHealth !== Health::Unhealthy
+            && $this->hyperlink->user) {
             $this->hyperlink->user->notify(new UnhealthyHyperlinkNotification($this->hyperlink));
         }
     }

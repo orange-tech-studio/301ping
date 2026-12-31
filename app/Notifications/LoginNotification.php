@@ -2,6 +2,12 @@
 
 namespace App\Notifications;
 
+use App\Enums\NotificationAction;
+use App\Enums\NotificationActionVariant;
+use App\Enums\NotificationCategory;
+use App\Enums\NotificationResourceType;
+use App\Enums\NotificationSeverity;
+use App\Enums\NotificationType;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,12 +49,35 @@ class LoginNotification extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
+        $url = route('profile.edit');
+
         return [
-            'type' => 'login',
+            'version' => 1,
+            'type' => NotificationType::Login->value,
+            'category' => NotificationCategory::AccountSecurity->value,
+            'severity' => NotificationSeverity::Information->value,
             'title' => 'New login to your 301 Ping account',
+            'description' => 'Your 301 Ping account was just used to sign in.',
             'message' => 'Your 301 Ping account was just used to sign in.',
+            'resource' => [
+                'type' => NotificationResourceType::Account->value,
+                'id' => $notifiable->getAuthIdentifier(),
+            ],
+            'metadata' => [
+                'login_details' => $this->loginDetails,
+            ],
+            'requires_action' => false,
+            'actions' => [
+                [
+                    'type' => NotificationAction::ReviewAccount->value,
+                    'label' => 'Review account',
+                    'variant' => NotificationActionVariant::Secondary->value,
+                    'url' => $url,
+                ],
+            ],
+            'resolved_at' => null,
             'login_details' => $this->loginDetails,
-            'url' => route('dashboard'),
+            'url' => $url,
         ];
     }
 }

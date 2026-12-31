@@ -137,7 +137,7 @@ export default function NotificationBell() {
                                                 {notification.title}
                                             </p>
                                             <p className="mt-1 line-clamp-2 font-grotesk text-xs leading-relaxed text-muted">
-                                                {notification.message}
+                                                {notification.description || notification.message}
                                             </p>
                                             <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
                                                 {relativeTime(notification.created_at)}
