@@ -4,6 +4,7 @@ import Dropdown from "@/Components/Dropdown"
 import NotificationBell from "@/Components/NotificationBell"
 import WhatsNewPanel from "@/Components/What'sNewPanel"
 import { useTranslation } from "@/i18n"
+import { useCases } from "@/Pages/UseCases/data"
 
 const iconPaths = {
     home: "M3 10.5 12 3l9 7.5M5.25 9v11h13.5V9M9 20v-6h6v6",
@@ -11,6 +12,7 @@ const iconPaths = {
     links: "M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.72",
     tag: "m20.59 13.41-7.18 7.18a2 2 0 0 1-2.82 0L3 13V3h10l7.59 7.59a2 2 0 0 1 0 2.82ZM7.5 7.5h.01",
     services: "M4 5h16M4 12h16M4 19h16M8 5h.01M8 12h.01M8 19h.01",
+    clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",
     qr: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v2M14 19h2M19 19h2v2",
     analytics: "M4 19V5M4 19h17M7 15l4-4 3 2 6-7M17 6h3v3",
     custom: "M12 5v14M5 12h14",
@@ -18,6 +20,7 @@ const iconPaths = {
     edit: "M12 21s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12ZM12 9h.01",
     lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
     calendar: "M4 5h16v16H4zM8 3v4M16 3v4M4 10h16",
+    message: "M4 5h16v11H8l-4 4V5ZM8 9h8M8 13h5",
     pricing: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
     blog: "M4 3h12l4 4v14H4zM16 3v5h4M8 12h8M8 16h8",
     register: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6",
@@ -93,6 +96,32 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
 
     const mobileLinkClass =
         "flex w-full items-center justify-start gap-3 px-6 py-4 font-grotesk text-base text-ink border-b border-line"
+
+    const useCaseIcons = [
+        "clock",
+        "edit",
+        "lock",
+        "qr",
+        "calendar",
+        "pricing",
+        "dashboard",
+        "analytics",
+        "links",
+        "custom",
+        "message",
+        "profile",
+        "tag",
+        "broken",
+        "api"
+    ]
+
+    const useCaseNavItems = Object.entries(useCases).map(([slug, useCase], index) => ({
+        key: `use-cases.${slug}`,
+        href: route("use-cases.show", slug),
+        label: useCase.title,
+        icon: useCaseIcons[index],
+        activeKey: "use-cases.show"
+    }))
 
     const navItems = [
         { key: "home", href: route("home"), label: "Home", icon: "home" },
@@ -182,12 +211,6 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             href: route("services.link-expiration"),
                             label: "Link expiration",
                             icon: "calendar"
-                        },
-                        {
-                            key: "use-cases.index",
-                            href: route("use-cases.index"),
-                            label: "Use cases",
-                            icon: "services"
                         }
                     ]
                 },
@@ -203,6 +226,25 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                             icon: "api",
                             external: true
                         }
+                    ]
+                }
+            ]
+        },
+        {
+            key: "use-cases",
+            label: "Use cases",
+            icon: "services",
+            sections: [
+                {
+                    columns: 3,
+                    children: [
+                        {
+                            key: "use-cases.index",
+                            href: route("use-cases.index"),
+                            label: "All use cases",
+                            icon: "services"
+                        },
+                        ...useCaseNavItems
                     ]
                 }
             ]
@@ -259,7 +301,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                 </button>
                                 {openNavGroup === item.key && (
                                     <div
-                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : item.sections.some((section) => section.columns === 2) ? "w-[56rem]" : "w-[36rem]"}`}
+                                        className={`absolute left-1/2 top-full z-50 mt-2 max-w-[calc(100vw-2rem)] -translate-x-1/2 border border-line bg-paper py-3 shadow-lg shadow-ink/10 ${item.compact ? "w-56" : item.sections.some((section) => section.columns === 3) ? "w-[72rem]" : item.sections.some((section) => section.columns === 2) ? "w-[56rem]" : "w-[36rem]"}`}
                                     >
                                         <div
                                             className={
@@ -288,13 +330,17 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                     )}
                                                     <div
                                                         className={
-                                                            section.columns === 2
-                                                                ? "grid grid-cols-2 gap-x-2"
-                                                                : "grid grid-cols-1"
+                                                            section.columns === 3
+                                                                ? "grid grid-cols-3 gap-x-2"
+                                                                : section.columns === 2
+                                                                  ? "grid grid-cols-2 gap-x-2"
+                                                                  : "grid grid-cols-1"
                                                         }
                                                     >
                                                         {section.children.map((child) => {
-                                                            const isActive = route().current(child.key)
+                                                            const isActive = route().current(
+                                                                child.activeKey ?? child.key
+                                                            )
                                                             const childClassName = `flex items-center gap-2.5 px-4 py-2.5 font-grotesk text-sm transition-colors ${isActive ? "bg-ink/5 text-accent-dark" : "text-ink hover:bg-ink/5 hover:text-accent-dark"}`
                                                             const childContent = (
                                                                 <>
@@ -516,7 +562,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                 </div>
                                             )}
                                             {section.children.map((child) => {
-                                                const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.key) ? "text-accent-dark" : ""}`
+                                                const childClassName = `${mobileLinkClass} pl-9 ${route().current(child.activeKey ?? child.key) ? "text-accent-dark" : ""}`
                                                 const childContent = (
                                                     <>
                                                         <MenuIcon
