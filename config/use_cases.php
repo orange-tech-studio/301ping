@@ -21,7 +21,7 @@ return [
         ],
         'change-qr-code-destination' => [
             'category' => 'qr',
-            'title' => 'Change a QR code destination without reprinting',
+            'title' => 'Change a QR code destination',
             'description' => 'Update the destination behind a managed QR code while the printed code stays the same.',
             'seo_title' => 'Change a QR Code Destination Without Reprinting',
             'seo_description' => 'Create an editable QR code with 301 Ping. Change its short-link destination later without replacing menus, packaging, signs, or printed materials.',

@@ -72,7 +72,7 @@ export const useCases = {
         ...shared,
         category: "qr",
         eyebrow: "QR codes / editable destinations",
-        title: "Change a QR code destination without reprinting",
+        title: "Change a QR code destination",
         headline: "Your QR code stays. The destination can change.",
         intro: "Use a QR code that points to a managed 301 Ping short link, then update the destination whenever the content moves.",
         problem:

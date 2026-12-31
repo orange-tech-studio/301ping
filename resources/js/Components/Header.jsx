@@ -371,6 +371,17 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                                                 </div>
                                             ))}
                                         </div>
+                                        {item.key === "use-cases" && (
+                                            <div className="mt-2 flex justify-end border-t border-line px-4 pt-2">
+                                                <Link
+                                                    href={route("use-cases.index")}
+                                                    className="font-grotesk text-xs text-muted transition-colors hover:text-ink"
+                                                    onClick={() => setOpenNavGroup(null)}
+                                                >
+                                                    View all
+                                                </Link>
+                                            </div>
+                                        )}
                                     </div>
                                 )}
                             </div>
