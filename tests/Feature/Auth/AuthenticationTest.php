@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Notifications\LoginNotification;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 
 test('login screen can be rendered', function () {
@@ -37,6 +38,26 @@ test('users can authenticate using the login screen', function () {
             && $notification->loginDetails['guard'] === 'web'
             && $notification->loginDetails['remember_me'] === 'No';
     });
+});
+
+test('remember me auto-login does not send another login notification', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+
+    $loginResponse = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => true,
+    ]);
+
+    Notification::assertSentTo($user, LoginNotification::class);
+    $rememberCookie = $loginResponse->getCookie(Auth::guard('web')->getRecallerName());
+
+    $this->post('/logout');
+    $this->withCookie($rememberCookie->getName(), $rememberCookie->getValue())
+        ->get(route('dashboard'));
+
+    Notification::assertSentToTimes($user, LoginNotification::class, 1);
 });
 
 test('the login notification supports mail and in-app delivery', function () {

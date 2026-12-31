@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Notifications\LoginNotification;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SendLoginNotification
 {
@@ -14,6 +15,10 @@ class SendLoginNotification
 
     public function handle(Login $event): void
     {
+        if (Auth::guard($event->guard)->viaRemember()) {
+            return;
+        }
+
         $event->user->notify(new LoginNotification(
             $event->user,
             [
