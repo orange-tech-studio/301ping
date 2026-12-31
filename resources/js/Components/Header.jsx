@@ -241,12 +241,6 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
                 {
                     columns: 3,
                     children: [
-                        {
-                            key: "use-cases.index",
-                            href: route("use-cases.index"),
-                            label: "All use cases",
-                            icon: "services"
-                        },
                         ...useCaseNavItems
                     ]
                 }
