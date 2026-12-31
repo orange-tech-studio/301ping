@@ -53,8 +53,50 @@ function metadataEntries(notification) {
 
     return Object.entries(metadata).filter(
         ([key, value]) =>
-            value !== null && value !== undefined && value !== "" && !["login_details", "health"].includes(key)
+            value !== null &&
+            value !== undefined &&
+            value !== "" &&
+            ![
+                "login_details",
+                "health",
+                "short_url",
+                "shot_slug",
+                "visits",
+                "next_milestone",
+                "destination"
+            ].includes(key)
     )
+}
+
+function loginDetailsEntries(notification) {
+    const loginDetails = notification.metadata?.login_details ?? {}
+    const fields = [
+        ["logged_in_at", "Date"],
+        ["ip", "IP address"],
+        ["location", "Location"],
+        ["browser", "Browser"],
+        ["device", "Device"],
+        ["operating_system", "Operating system"],
+        ["authentication_method", "Sign-in method"]
+    ]
+
+    return fields
+        .map(([key, label]) => [label, loginDetails[key]])
+        .filter(([, value]) => value !== null && value !== undefined && value !== "")
+}
+
+function visitMilestoneEntries(notification) {
+    const metadata = notification.metadata ?? {}
+    const fields = [
+        ["short_url", "Short link"],
+        ["destination", "Destination"],
+        ["visits", "Visits"],
+        ["next_milestone", "Next milestone"]
+    ]
+
+    return fields
+        .map(([key, label]) => [label, metadata[key]])
+        .filter(([, value]) => value !== null && value !== undefined && value !== "")
 }
 
 function labelFor(key) {
@@ -67,6 +109,8 @@ function NotificationItem({ notification, onRead, onUnread }) {
     const isUnread = !notification.read_at
     const category = categoryLabels[notification.category] || "Account update"
     const metadata = metadataEntries(notification)
+    const loginDetails = loginDetailsEntries(notification)
+    const visitMilestoneDetails = visitMilestoneEntries(notification)
 
     return (
         <article
@@ -110,6 +154,32 @@ function NotificationItem({ notification, onRead, onUnread }) {
                             {notification.title}
                         </h2>
                         <p className="mt-2 text-sm leading-6 text-muted">{notification.description}</p>
+
+                        {(loginDetails.length > 0 || visitMilestoneDetails.length > 0) && (
+                            <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">
+                                {[...loginDetails, ...visitMilestoneDetails].map(([label, value]) => (
+                                    <div key={label} className="min-w-0">
+                                        <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                                            {label}
+                                        </dt>
+                                        <dd className="mt-1 break-words text-sm text-ink">
+                                            {typeof value === "string" && value.startsWith("http") ? (
+                                                <a
+                                                    href={value}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="underline decoration-accent underline-offset-4 hover:text-accent-dark"
+                                                >
+                                                    {value}
+                                                </a>
+                                            ) : (
+                                                String(value)
+                                            )}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
 
                         {metadata.length > 0 && (
                             <dl className="mt-4 grid gap-x-6 gap-y-3 border-t border-line pt-4 sm:grid-cols-2">

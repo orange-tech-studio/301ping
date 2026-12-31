@@ -126,4 +126,6 @@ test('the notification supports mail and in-app delivery', function () {
             'visits' => 5,
             'next_milestone' => 10,
         ]);
+
+    expect($notification->toArray(new User)['metadata']['destination'])->toBe($hyperlink->url);
 });

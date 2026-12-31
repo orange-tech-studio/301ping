@@ -65,6 +65,7 @@ class VisitMilestoneNotification extends Notification implements ShouldQueue
             'metadata' => [
                 'short_url' => $url,
                 'shot_slug' => $this->hyperlink->shot_slug,
+                'destination' => $this->hyperlink->url,
                 'visits' => $this->visits,
                 'next_milestone' => $this->nextMilestone,
             ],
