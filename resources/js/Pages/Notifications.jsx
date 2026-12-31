@@ -422,7 +422,7 @@ export default function Notifications({ auth }) {
 
     const loadNotifications = (nextPage = page) => {
         setLoading(true)
-        const params = { page: nextPage, per_page: 15 }
+        const params = { page: nextPage, per_page: 50 }
 
         if (filter === "unread") params.unread = true
         if (filter === "action_required") params.action_required = true
