@@ -3,17 +3,16 @@
 namespace App\Jobs;
 
 use App\Actions\ResolveVisitMilestone;
-use App\Mail\VisitMilestoneMail;
 use App\Models\Hyperlink;
+use App\Notifications\VisitMilestoneNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-class SendVisitMilestoneMailJob implements ShouldQueue
+class SendVisitMilestoneNotificationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -38,7 +37,7 @@ class SendVisitMilestoneMailJob implements ShouldQueue
                 return;
             }
 
-            Mail::to($user)->queue(new VisitMilestoneMail(
+            $user->notify(new VisitMilestoneNotification(
                 $this->hyperlink,
                 $this->visits,
                 $resolveVisitMilestone->threshold($milestone + 1),
