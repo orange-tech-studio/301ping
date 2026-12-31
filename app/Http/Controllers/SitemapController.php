@@ -26,6 +26,7 @@ class SitemapController extends Controller
             'blog.index',
             'whats-new.public',
             'documentation.api',
+            'use-cases.index',
             'services.qr-code-logo',
             'services.link-tags',
             'services.link-analytics',
@@ -52,6 +53,11 @@ class SitemapController extends Controller
         $urls = array_merge($urls, $this->updates->all()
             ->map(fn (array $update): string => $baseUrl . route('whats-new.show', $update['slug'], false))
             ->all());
+
+        $urls = array_merge($urls, array_map(
+            fn (string $slug): string => $baseUrl . route('use-cases.show', $slug, false),
+            array_keys(config('use_cases.published', [])),
+        ));
 
         return response()->view('sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml; charset=UTF-8');

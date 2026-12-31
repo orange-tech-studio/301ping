@@ -26,6 +26,7 @@ export default {
     "Switch language to Arabic": "التبديل إلى العربية",
     "Switch language to English": "التبديل إلى الإنجليزية",
     "Toggle menu": "فتح القائمة أو إغلاقها",
+    "Use cases": "حالات الاستخدام",
     Capabilities: "الإمكانات",
     Process: "الخطوات",
     "active short links": "روابط مختصرة نشطة",

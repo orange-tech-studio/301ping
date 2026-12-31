@@ -5,6 +5,7 @@ const footerLinks = [
     { label: "Founder", href: () => route("founder") },
     { label: "Link safety", href: () => route("safety") },
     { label: "Pricing", href: () => route("pricing") },
+    { label: "Use cases", href: () => route("use-cases.index") },
     { label: "Compare Bitly", href: () => route("comparison.bitly") },
     { label: "Compare TinyURL", href: () => route("comparison.tinyurl") },
     { label: "Blog", href: () => route("blog.index") },

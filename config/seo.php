@@ -23,6 +23,10 @@ return [
             'title' => 'URL Shortener API Documentation',
             'description' => 'Use the 301 Ping API to create short links. See bearer-token setup, request and response examples, and error responses.',
         ],
+        'use-cases.index' => [
+            'title' => 'Use Cases for Short Links and QR Codes',
+            'description' => 'See how people use 301 Ping to share, control, organize, monitor, and measure links across campaigns, print, events, and everyday work.',
+        ],
         'services.qr-code-logo' => [
             'title' => 'URL Shortener with QR Codes',
             'description' => 'Create a short link and downloadable QR code for menus, packaging, events, or campaigns. Add your logo on paid plans, then share a code that keeps working.',

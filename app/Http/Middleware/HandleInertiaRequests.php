@@ -67,9 +67,12 @@ class HandleInertiaRequests extends Middleware
     {
         $route = $request->route();
         $routeName = $route?->getName();
-        $seo = $routeName === 'blog.show'
-            ? $this->blogPostSeo($request)
-            : ($routeName === 'whats-new.show' ? $this->productUpdateSeo($request) : (config('seo.routes')[$routeName] ?? null));
+        $seo = match ($routeName) {
+            'blog.show' => $this->blogPostSeo($request),
+            'whats-new.show' => $this->productUpdateSeo($request),
+            'use-cases.show' => $this->useCaseSeo($request),
+            default => config('seo.routes')[$routeName] ?? null,
+        };
 
         if ($seo === null || $routeName === null) {
             return null;
@@ -133,6 +136,25 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
+     * @return array<string, mixed>|null
+     */
+    private function useCaseSeo(Request $request): ?array
+    {
+        $slug = $request->route('slug');
+        $useCase = is_string($slug) ? config("use_cases.published.{$slug}") : null;
+
+        if (!is_array($useCase)) {
+            return null;
+        }
+
+        return [
+            'title' => $useCase['seo_title'],
+            'description' => $useCase['seo_description'],
+            'imageAlt' => $useCase['title'],
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $seo
      * @return array<string, mixed>|null
      */
@@ -153,6 +175,45 @@ class HandleInertiaRequests extends Middleware
                     ],
                     $seo['faqs'],
                 ),
+            ];
+        }
+
+        if ($routeName === 'use-cases.index') {
+            $items = [];
+            foreach (config('use_cases.published', []) as $slug => $useCase) {
+                $items[] = [
+                    '@type' => 'ListItem',
+                    'position' => count($items) + 1,
+                    'url' => $baseUrl . route('use-cases.show', $slug, false),
+                    'name' => $useCase['title'],
+                ];
+            }
+
+            return [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                'name' => $seo['title'],
+                'description' => $seo['description'],
+                'url' => $canonicalUrl,
+                'mainEntity' => [
+                    '@type' => 'ItemList',
+                    'itemListElement' => $items,
+                ],
+            ];
+        }
+
+        if ($routeName === 'use-cases.show') {
+            return [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebPage',
+                'name' => $seo['title'],
+                'description' => $seo['description'],
+                'url' => $canonicalUrl,
+                'isPartOf' => [
+                    '@type' => 'CollectionPage',
+                    'url' => $baseUrl . route('use-cases.index', absolute: false),
+                    'name' => '301 Ping use cases',
+                ],
             ];
         }
 

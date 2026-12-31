@@ -5,6 +5,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HyperlinkController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\UseCaseController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -37,6 +38,8 @@ Route::inertia('/documentation/api', 'ApiDocumentation')->name('documentation.ap
 Route::inertia('/founder', 'Founder')->name('founder');
 Route::inertia('/safety', 'Safety')->name('safety');
 Route::inertia('/pricing', 'Pricing')->name('pricing');
+Route::get('/use-cases', [UseCaseController::class, 'index'])->name('use-cases.index');
+Route::get('/use-cases/{slug}', [UseCaseController::class, 'show'])->name('use-cases.show');
 Route::inertia('/vs/bitly', 'Comparisons/Show', ['competitor' => 'Bitly'])->name('comparison.bitly');
 Route::inertia('/vs/tinyurl', 'Comparisons/Show', ['competitor' => 'TinyURL'])->name('comparison.tinyurl');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
