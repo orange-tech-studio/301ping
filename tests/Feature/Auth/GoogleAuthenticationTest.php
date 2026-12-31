@@ -1,9 +1,10 @@
 <?php
 
-use App\Mail\LoginNotificationMail;
 use App\Mail\WelcomeMail;
 use App\Models\User;
+use App\Notifications\LoginNotification;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -38,6 +39,7 @@ test('google sign in from the claim prompt returns an existing user to their lin
 
 test('google callback registers and logs in a new user', function () {
     Mail::fake();
+    Notification::fake();
 
     $abstractUser = Mockery::mock(SocialiteUser::class);
     $abstractUser->shouldReceive('getId')->andReturn('google-123456');
@@ -69,8 +71,7 @@ test('google callback registers and logs in a new user', function () {
 
     Mail::assertQueuedTimes(WelcomeMail::class, 1);
     Mail::assertQueued(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('newuser@example.com'));
-    Mail::assertQueuedTimes(LoginNotificationMail::class, 1);
-    Mail::assertQueued(LoginNotificationMail::class, fn (LoginNotificationMail $mail) => $mail->hasTo('newuser@example.com'));
+    Notification::assertSentTo($user, LoginNotification::class);
 });
 
 test('google callback logs in an existing user with email and links google_id', function () {
