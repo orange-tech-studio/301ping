@@ -126,5 +126,4 @@ class ProductUpdateFileService
             ? $value
             : rtrim(config('app.url'), '/') . '/' . ltrim($value, '/');
     }
-
 }

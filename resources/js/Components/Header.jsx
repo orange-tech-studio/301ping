@@ -240,9 +240,7 @@ export default function Header({ isAuthenticated = false, user = null, unclaimed
             sections: [
                 {
                     columns: 3,
-                    children: [
-                        ...useCaseNavItems
-                    ]
+                    children: [...useCaseNavItems]
                 }
             ]
         },

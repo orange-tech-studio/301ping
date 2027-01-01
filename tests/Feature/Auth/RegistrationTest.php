@@ -24,13 +24,17 @@ test('new users can register', function () {
     Mail::fake();
 
     $response = $this->post('/register', [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
+        'name' => 'tEST uSER',
+        'email' => 'TEST@EXAMPLE.COM',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $this->assertAuthenticated();
+    $this->assertDatabaseHas('users', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+    ]);
     $response->assertRedirect(route('links.claim', absolute: false));
     Mail::assertQueuedTimes(WelcomeMail::class, 1);
     Mail::assertQueued(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('test@example.com'));

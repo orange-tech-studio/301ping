@@ -7,12 +7,12 @@ service: Notifications
 status: published
 date: 2026-12-31
 channels:
-  - public
-  - in_app
-  - email
+    - public
+    - in_app
+    - email
 primary_cta:
-  label: Open notifications
-  url: /notifications
+    label: Open notifications
+    url: /notifications
 ---
 
 The new notification system gives 301 Ping a dedicated place for important account and link updates.

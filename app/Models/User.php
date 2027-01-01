@@ -54,6 +54,26 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public static function normalizeName(string $name): string
+    {
+        return mb_convert_case($name, MB_CASE_TITLE, 'UTF-8');
+    }
+
+    public static function normalizeEmail(string $email): string
+    {
+        return mb_strtolower($email, 'UTF-8');
+    }
+
+    public function setNameAttribute(string $name): void
+    {
+        $this->attributes['name'] = self::normalizeName($name);
+    }
+
+    public function setEmailAttribute(string $email): void
+    {
+        $this->attributes['email'] = self::normalizeEmail($email);
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->getKey(), config('admin.user_ids'), true);

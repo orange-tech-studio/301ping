@@ -143,7 +143,7 @@ class HandleInertiaRequests extends Middleware
         $slug = $request->route('slug');
         $useCase = is_string($slug) ? config("use_cases.published.{$slug}") : null;
 
-        if (!is_array($useCase)) {
+        if (! is_array($useCase)) {
             return null;
         }
 

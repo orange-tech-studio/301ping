@@ -18,14 +18,14 @@ service: QR codes
 status: published
 date: 2027-01-15
 channels:
-  - public
-  - in_app
+    - public
+    - in_app
 primary_cta:
-  label: Try it
-  url: https://301p.ing/services/qr-code-logo
+    label: Try it
+    url: https://301p.ing/services/qr-code-logo
 targeting:
-  plans:
-    - Redirect
+    plans:
+        - Redirect
 ---
 
 Explain the benefit and how to use the feature.

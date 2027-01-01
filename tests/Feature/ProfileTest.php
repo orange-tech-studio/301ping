@@ -41,8 +41,8 @@ test('profile information can be updated', function () {
     $response = $this
         ->actingAs($user)
         ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'tEST uSER',
+            'email' => 'TEST@EXAMPLE.COM',
         ]);
 
     $response

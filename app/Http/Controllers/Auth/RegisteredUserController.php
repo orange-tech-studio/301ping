@@ -27,6 +27,11 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'name' => User::normalizeName((string) $request->input('name')),
+            'email' => User::normalizeEmail((string) $request->input('email')),
+        ]);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => [

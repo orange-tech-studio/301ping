@@ -74,16 +74,16 @@ The platform is built for operational reliability and secure link delivery:
 
 ## Technology
 
-| Layer | Technology |
-| --- | --- |
-| Backend | PHP 8.4+, Laravel 13 |
-| Web application | Inertia.js, React 18, Tailwind CSS |
-| Asset pipeline | Vite |
-| Database | MySQL or another Laravel-supported database |
-| Authentication | Laravel authentication, email verification, Sanctum-compatible access tokens |
-| API documentation | OpenAPI through L5-Swagger |
-| Testing | Pest, PHPUnit, in-memory SQLite |
-| Observability | Sentry for Laravel and React |
+| Layer             | Technology                                                                   |
+| ----------------- | ---------------------------------------------------------------------------- |
+| Backend           | PHP 8.4+, Laravel 13                                                         |
+| Web application   | Inertia.js, React 18, Tailwind CSS                                           |
+| Asset pipeline    | Vite                                                                         |
+| Database          | MySQL or another Laravel-supported database                                  |
+| Authentication    | Laravel authentication, email verification, Sanctum-compatible access tokens |
+| API documentation | OpenAPI through L5-Swagger                                                   |
+| Testing           | Pest, PHPUnit, in-memory SQLite                                              |
+| Observability     | Sentry for Laravel and React                                                 |
 
 ## Requirements
 
