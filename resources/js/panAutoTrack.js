@@ -209,6 +209,20 @@ export function tagElements(root = document, forcePageUpdate = false) {
 let isInitialized = false
 
 /**
+ * Prevent Pan's delegated listener from calling Element.closest on non-elements.
+ */
+function installPanEventTargetGuard() {
+    const guard = (event) => {
+        if (event.target && typeof event.target.closest !== "function") {
+            event.stopPropagation()
+        }
+    }
+
+    window.addEventListener("click", guard, true)
+    window.addEventListener("mouseover", guard, true)
+}
+
+/**
  * Initialize global auto-tracking for all links and buttons.
  */
 export function initPanAutoTracking() {
@@ -216,6 +230,8 @@ export function initPanAutoTracking() {
         return
     }
     isInitialized = true
+
+    installPanEventTargetGuard()
 
     // Initial pass
     if (document.readyState === "loading") {
