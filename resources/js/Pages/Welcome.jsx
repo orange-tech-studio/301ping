@@ -3,6 +3,7 @@ import Header from "@/Components/Header.jsx"
 import Footer from "@/Components/Footer.jsx"
 import SeoHead from "@/Components/SeoHead"
 import Hero from "@/Components/Home/Hero"
+import Featured from "@/Components/Home/Featured"
 import PremiumShortLinks from "@/Components/Home/PremiumShortLinks"
 import BrowserExtension from "@/Components/Home/BrowserExtension"
 import Features from "@/Components/Home/Features"
@@ -46,6 +47,7 @@ export default function Welcome() {
                 <ApiFeature />
                 <Process />
                 <LinkPromise />
+                <Featured />
                 <Testimonial />
                 <AccountPanel isAuthenticated={isAuthenticated} user={user} />
             </main>
