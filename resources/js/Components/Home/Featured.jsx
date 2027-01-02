@@ -75,7 +75,7 @@ export default function Featured() {
                             <img
                                 src="https://www.sideprojectors.com/img/badges/badge_show_black.png"
                                 alt="Check out Free URL and Link Shortener & Branded QR Codes at SideProjectors"
-                                className="h-auto max-w-full"
+                                className="h-[65px] w-auto max-w-full object-contain"
                                 loading="lazy"
                             />
                         </a>
