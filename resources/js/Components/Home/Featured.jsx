@@ -50,6 +50,21 @@ export default function Featured() {
                                 loading="lazy"
                             />
                         </a>
+                        <a
+                            href="https://peerpush.com/p/301-ping"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex max-w-full items-center bg-paper p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                        >
+                            <img
+                                src="https://peerpush.com/p/301-ping/badge.png"
+                                width="230"
+                                height="65"
+                                alt="301 Ping on PeerPush"
+                                className="h-auto w-[230px]"
+                                loading="lazy"
+                            />
+                        </a>
                     </Reveal>
                 </div>
             </div>

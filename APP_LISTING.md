@@ -53,6 +53,14 @@ Shorten URLs, create QR codes, organize links, and track visits with 301 Ping.
 4. Generate QR codes and add a custom logo on eligible plans.
 5. Track visits and monitor broken destinations.
 
+## Use cases
+
+1. Share temporary links for events, forms, downloads, and limited-time resources.
+2. Create editable QR codes for restaurant menus, product packaging, reviews, signs, and brochures.
+3. Track marketing, affiliate, SMS, and social media campaign links.
+4. Manage client, channel, and campaign links for marketing agencies.
+5. Keep permanent resume, portfolio, and professional profile links up to date.
+
 ## Brand assets
 
 ### Square logo
