@@ -65,6 +65,20 @@ export default function Featured() {
                                 loading="lazy"
                             />
                         </a>
+                        <a
+                            href="https://www.sideprojectors.com/project/132786/free-url-and-link-shortener-and-branded-qr-codes"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Check out Free URL and Link Shortener & Branded QR Codes at SideProjectors"
+                            className="inline-flex max-w-full items-center bg-paper p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                        >
+                            <img
+                                src="https://www.sideprojectors.com/img/badges/badge_show_black.png"
+                                alt="Check out Free URL and Link Shortener & Branded QR Codes at SideProjectors"
+                                className="h-auto max-w-full"
+                                loading="lazy"
+                            />
+                        </a>
                     </Reveal>
                 </div>
             </div>
